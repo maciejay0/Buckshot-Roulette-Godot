@@ -402,7 +402,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v26';
+const VERSION = 'v27';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -1159,6 +1159,7 @@ TEXT.zh.rb_more[TEXT.zh.rb_more.length - 1] = '<b>恶魔台词</b>：每只恶�
 TEXT.en.rb_more[TEXT.en.rb_more.length - 1] = '<b>Demon lines</b>: each demon talks at the start, when hurt, at low HP, when it hits you, uses items, when a deal appears, if you idle, on enrage, in overtime and at the end, with its own voice. Menu “Voice”: babble (sound effect, default), speech (your device\'s text-to-speech), or off.';
 TEXT.zh.rb_dmg[1] = TEXT.zh.rb_dmg[1].replace('用来打破拉锯。', '用来打破拉锯。加时层数只在当前这场对决里累计，打败恶魔进入下一关后从 0 重新计算。');
 TEXT.en.rb_dmg[1] = TEXT.en.rb_dmg[1].replace('to break stalemates.', 'to break stalemates. It only counts loads within the current duel and resets to 0 for the next demon.');
+Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v27'}); Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v27'});
 /* ---------- boss lines: intro, hurt, hit, dodge, miss, youBlank, item, enrage, lowYou, overtime, die, win ---------- */
 const TAUNT = {
   zh: {
@@ -1356,7 +1357,355 @@ const VOICE = {
   digger: {f: 110, ty: 'sawtooth', v: 0.1, jit: 0.22, grit: 1, pitch: 0.1, rate: 0.72},
   dealer: {f: 205, ty: 'triangle', v: 0.2, jit: 0.18, pitch: 0.6, rate: 0.9}
 };
-let lang = store.get('br_lang', 'zh');
+/* ---------- 日本語 (v27): falls back to English for any key not listed ---------- */
+TEXT.en.langbtn = '🌐 日本語';
+TEXT.ja = Object.assign({}, TEXT.en, {
+  langbtn: '🌐 中文', sub: 'BUCKSHOT REBORN · v27', title: 'BUCKSHOT<br>REBORN',
+  cont: '▶ 続きから', versus: '⚔️ 対戦（同じ端末）', snd_on: '🔊 サウンド オン', snd_off: '🔇 サウンド オフ',
+  diff_easy: 'イージー', diff_normal: 'ノーマル', diff_hard: 'ハード',
+  diffd_easy: 'あなた 10 HP、悪魔 3→7 HP。ステージ間で全回復、悪魔は装填ごとにアイテム1個でミスも多い',
+  diffd_normal: 'おすすめ：あなた 9 HP、悪魔 4→9 HP。ステージ間で HP+3、悪魔はステージ2から弾を数える',
+  diffd_hard: 'あなた 7 HP、悪魔 4→10 HP。悪魔はステージ1から弾を数え、最後の2ステージではアイテム3個',
+  twisted: '☣ ツイストモード', twistd: '実弾ダメージ+1 · 空砲のたびに弾倉シャッフル · 悪魔 HP+2',
+  close: '閉じる', menu: 'メインメニュー', again: 'もう一度', stage_fmt: 'ステージ{n}/5', pvp_title: '対戦', you: 'あなた', p1: 'P1', p2: 'P2',
+  your_turn: '— あなたの番 —', their_turn: '{who}が考えている…', turn_of: '— {who}の番 —',
+  shoot_self: '自分を撃つ', shoot_enemy: '{who}を撃つ', sub_self: '空砲 → もう一度行動', sub_self_blood: '血の代償：空砲でも番が終わる',
+  sub_deal: '😈 契約：空砲でアイテム+2 / 実弾は×2', sub_enemy: 'どちらでも番が移る', not_now: '自分の番を待とう',
+  ammo_fmt: '実弾{l} · 空砲{b}', ammo_fog: '🌫 残弾数は不明', live: '実弾', blank: '空砲', load_title: '装填 #{n}',
+  st_saw: '🪚 次の一発 ×{n}', st_cuffed: '🔗 {who}は手錠中', st_jam: '🚫 {who}の次のアイテムは無効', st_heat: '🔥 過熱 +{n}', st_trap: '♟️ 次のアイテムは読まれている',
+  talent_title: '才能を選ぶ', talent_sub: 'このランの間ずっと有効',
+  reward_title: '{who}を倒した', reward_sub: 'HP {hp}/{max} · 次のステージ前に{heal}回復', reward_full: '全回復',
+  win: '勝利', lose: '死亡', run_clear: '生還', run_clear_d: 'ディーラーは倒れた。扉が開く。', lose_d: 'ステージ{n}で倒れた · {who}に殺された',
+  pvp_win: '{who}の勝ち', pvp_win_d: '残り HP：{hp}', run_stats: '{d} · {tw}与ダメージ{dmg} · {sh}発',
+  handoff_t: '{who}の番', handoff_d: '端末を{who}に渡してください。虫眼鏡と携帯電話の結果は今のプレイヤーにしか見えません。', handoff_b: '{who}です、始める',
+  enrage_title: '⚠ 暴走',
+  b_butcher: 'ブッチャー', p_butcher: '装填ごとにノコギリを1本追加で得る', en_butcher: '暴走：実弾ダメージ+1、さらにノコギリをもう1本',
+  b_gambler: 'ギャンブラー', p_gambler: '最後の1発は必ず実弾（双方に公開）', en_gambler: '暴走：アイテムを1つ盗み、弾倉をシャッフルし、双方共通の悪魔の契約を開く',
+  b_doctor: 'ペスト医師', p_doctor: '毎ターン20%の確率で HP を1回復', en_doctor: '暴走：すぐに HP を2回復',
+  b_tactician: '戦術家', p_tactician: '各装填で最初に使ったアイテムが無効。虫眼鏡で見た弾を反転させてくる', en_tactician: '暴走：手錠を手に入れ、次のアイテムを妨害する',
+  b_dealer: 'ディーラー', p_dealer: '装填ごとにあなたの遺物を1つコピーする。携帯電話とビールを好む弾数えの達人', en_dealer: '暴走：ルールを書き換え、以後は装填ごとにイベントが2つ起き、すぐにアイテムを2個得る',
+  b_digger: '墓掘り', p_digger: '空砲が2発撃たれるごとに（誰が撃っても）アーマー+1（最大2）', en_digger: '暴走：すぐにアーマー+2、上限が3に。以後は空砲1発ごとにアーマー+1',
+  b_p2: 'P2', p_p2: '公平な勝負',
+  ev_normal: '平穏', evd_normal: '特別なルールなし',
+  ev_overheat: '銃身過熱', evd_overheat: '連続した実弾のダメージが +0/+1/+2… と増える。空砲でリセット',
+  ev_blood: '血の代償', evd_blood: '自分への実弾は×2。自分を撃って空砲でも番が終わる',
+  ev_supply: '補給投下', evd_supply: '双方がアイテムを2個追加で得る',
+  ev_vision: 'ホロサイト', evd_vision: '最初の1発が双方に公開される',
+  ev_fog: '濃霧', evd_fog: '装填後は残弾数が表示されない。記憶が頼り',
+  ev_golden: '黄金の弾', evd_golden: '1発が金メッキ（★）：実弾ならダメージ+2、空砲なら撃った側がアイテム+2',
+  ev_swap: 'ブラインド交換', evd_swap: '双方がランダムにアイテムを2個交換し、それぞれ1個引く',
+  ev_stakes: '大勝負', evd_stakes: 'この装填の実弾ダメージはすべて×2',
+  ev_misfire: 'ジャム排莢', evd_misfire: 'この装填で最初に引き金を引くと必ずジャム：その弾は排出（公開）、ノコギリは残り、撃った側の番が続く',
+  ev_echo: 'エコー', evd_echo: '空砲を撃った側がアイテムを1個得る',
+  i_magnifier: '虫眼鏡', d_magnifier: '今の弾を確認（自分だけ）',
+  i_beer: 'ビール', d_beer: '今の弾を排出し、全員に公開',
+  i_saw: 'ノコギリ', d_saw: 'このターンの次の一発のダメージ×2',
+  i_smoke: 'タバコ', d_smoke: 'HP を1回復',
+  i_cuffs: '手錠', d_cuffs: '相手は次のターンを休む（連続使用不可）',
+  i_inverter: '反転器', d_inverter: '今の弾の実弾↔空砲を反転',
+  i_phone: '携帯電話', d_phone: '後のどれか1発の中身を知る',
+  i_pills: '古い薬', d_pills: '50%：HP+2、50%：HP−1（死ぬこともある）',
+  i_jammer: 'ジャマー', d_jammer: '相手の次のアイテムを無効化',
+  i_mirror: '魔鏡', d_mirror: '相手のアイテムをランダムに1つ奪う',
+  t_eye: '鷹の目', td_eye: '装填ごとにランダムな1発を見抜く',
+  t_pack: '溜め込み屋', td_pack: '装填ごとにアイテム+1',
+  t_luck: '賭聖', td_luck: '自分を撃って空砲ならアイテム+1。悪魔の契約が2倍出やすい',
+  log_loaded: '🔄 装填：実弾{l} / 空砲{b}',
+  log_live_self: '💥 実弾！{who}は自分を撃った -{d}', log_live_enemy: '💥 実弾！{who}が{tg}に命中 -{d}',
+  log_blank_self: '💨 空砲。{who}はもう一度行動', log_blank_blood: '💨 空砲 — だが血の代償で番が終わる', log_blank_enemy: '💨 空砲。{who}は外した',
+  log_skip: '🔗 {who}は手錠で番を飛ばす', log_twist: '☣ 弾倉がシャッフルされた',
+  log_mag_self: '🔍 今の弾：{r}', log_mag_ai: '🔍 {who}が弾倉を覗き込む…', log_insight: '👁 表情を読んだ：{r}',
+  log_beer: '🍺 {who}は{r}を排出した', log_saw: '🪚 {who}が銃身を切り詰めた', log_smoke: '🚬 {who} HP+{n}',
+  log_cuffs: '🔗 {who}が{tg}に手錠をかけた', log_inv: '🔄 {who}が反転器を使った', log_jammer: '🚫 {who}が{tg}を妨害した',
+  log_mirror: '🔮 {who}が{tg}の{it}を奪った',
+  log_phone: '📱 「{n}発目は…{r}」', log_phone_ai: '📱 {who}が電話に出た…', log_phone_none: '📱 電話は沈黙している',
+  log_pills_good: '💊 {who}が薬を飲んだ：HP+2', log_pills_bad: '💊 {who}が悪い薬を飲んだ：HP−1',
+  log_jammed: '🚫 {who}の{it}は妨害された', log_trap: '♟️ 戦術家に読まれていた：{it}は無効', log_doctor: '🩺 ペスト医師が自分を手当て +1',
+  log_coin: '🪙 幸運のコインが弾を止めた！', log_adren: '💉 アドレナリン！アイテム+2', log_deal_win: '😈 契約成立：アイテム+2', log_deal_lose: '😈 契約失敗：ダメージ2倍',
+  log_eye: '👁 鷹の目：{n}発目は{r}', log_cant_cuff: '🔗 すでに手錠中／連続では使えない', log_cant_saw: '🪚 ノコギリはもう効いている', log_no_target: '🔮 相手はアイテムを持っていない',
+  log_full: '🎒 バッグが満杯', log_stolen: '🎲 ギャンブラーにあなたの{it}を盗まれた',
+  ach_t: '実績',
+  ach_1: 'ファーストブラッド', ad_1: '実弾を相手に当てる', ach_2: 'サバイバー', ad_2: 'タバコを使う', ach_3: 'ギャンブラー', ad_3: '自分を撃って2回連続で空砲',
+  ach_4: '外科手術', ad_4: '1発で4以上のダメージ', ach_5: '名探偵', ad_5: '1回の対戦で虫眼鏡を3回使う', ach_6: '土壇場', ad_6: 'HP1で対戦に勝つ',
+  ach_7: 'ツイスト', ad_7: 'ツイストモードでキャンペーンをクリア', ach_8: 'ブッチャー殺し', ad_8: 'ブッチャーを倒す', ach_9: '戦術の達人', ad_9: 'ジャマーで相手のアイテムを潰す',
+  ach_10: 'パーフェクト', ad_10: 'HP満タンで対戦に勝つ', ach_11: '生還', ad_11: 'キャンペーンをクリア', ach_12: '鉄の神経', ad_12: 'ハードでキャンペーンをクリア',
+  ach_13: '卓をひっくり返す', ad_13: 'ディーラーを倒す', ach_14: '悪魔との取引', ad_14: '悪魔の契約に勝つ', ach_15: '効いた薬', ad_15: '古い薬で HP を2回復',
+  ach_16: '友達と一局', ad_16: '対戦を1回終える',
+  ach_17: '精錬師', ad_17: '溶鉱炉を累計5回使う', ach_18: '魂の富豪', ad_18: 'ソウルチップを同時に10枚持つ', ach_19: '度胸の塊', ad_19: '度胸ゲージを満タンにする',
+  ach_20: '鉄壁', ad_20: 'アーマーを3つ重ねる', ach_21: 'セットマスター', ad_21: 'どれかの流派で4セットを揃える', ach_22: 'ハイブリッド', ad_22: '1回のランでハイブリッド遺物を2つ持つ',
+  ach_23: '伝説の収集家', ad_23: '1回のランで伝説の遺物を2つ持つ', ach_24: 'ジャムの悪夢', ad_24: 'ジャムで実弾を排出する', ach_25: '一撃必殺', ad_25: '1発で6以上のダメージ',
+  ach_26: '威嚇射撃', ad_26: '悪魔を警戒状態にする', ach_27: '速攻', ad_27: '最初の装填のうちに悪魔を倒す', ach_28: '古参の射手', ad_28: '累計100発撃つ',
+  ach_29: '悪魔狩り', ad_29: '累計25体の悪魔を倒す', ach_30: '博物学者', ad_30: '図鑑のアイテムと悪魔をすべて集める（墓掘りを含む）', ach_31: '無傷', ad_31: 'HP を減らさずに対戦に勝つ',
+  ach_32: '旧友', ad_32: '対戦を10回終える',
+  rules_t: '📖 遊び方', use: '使う', empty_hand: 'アイテムなし', skip: 'タップでスキップ', boss_tip: 'HP 半分で暴走：{e}', build: 'ビルド',
+  fate_title: '運命を引く', fate_sub: '運命はラン全体を左右する。1つ選べ。', fate_lbl: '運命', talent_lbl: '才能', relics_lbl: '遺物', sets_lbl: '流派とセット',
+  no_relics: 'まだ遺物はない — 対戦に勝って手に入れよう', skip_heal: '何も取らずに HP を2回復', pick_more: 'あと{n}個選ぶ',
+  tag_fire: '火力', tag_intel: '情報', tag_luck: '運', tag_tank: '生存', tag_ctrl: '制御',
+  rl_sharp: '砥石', rld_sharp: 'ノコギリのダメージが×3（通常×2）',
+  rl_chainsaw: 'チェーンソー', rld_chainsaw: '切り詰めた一発が空砲なら、ノコギリの効果が次の一発まで残る',
+  rl_slaughter: '屠殺場', rld_slaughter: '装填ごとにノコギリを得る',
+  rl_hollow: 'ホローポイント', rld_hollow: '悪魔の HP が満タンのとき、あなたの実弾ダメージ+1',
+  rl_overkill: 'ベルト給弾', rld_overkill: '同じ装填中に悪魔へ命中するたび、以後の実弾ダメージ+1',
+  rl_insight: '読心術', rld_insight: '悪魔が虫眼鏡を使うと、50%で結果を読み取れる',
+  rl_prophet: '予言者', rld_prophet: '装填ごとに最後の1発の中身がわかる',
+  rl_scope: 'スコープ', rld_scope: '虫眼鏡で次の1発も見える',
+  rl_calc: '弾数カウンター', rld_calc: '撃つボタンに実弾の確率を表示',
+  rl_oracle: '神託ホットライン', rld_oracle: '装填ごとに最初の携帯電話で2発わかる',
+  rl_coin: '幸運のコイン', rld_coin: '各対戦で、自分に当たった最初の実弾を無効化',
+  rl_dice: 'イカサマサイコロ', rld_dice: '悪魔の契約が2倍出やすい',
+  rl_jackpot: 'ジャックポット', rld_jackpot: '契約に勝つとアイテム+3、HP+1',
+  rl_streak: '四つ葉のクローバー', rld_streak: '自分を撃って空砲ならアイテム+1',
+  rl_allin: 'オールイン', rld_allin: 'HP2以下のとき、悪魔への実弾ダメージ×2',
+  rl_maxhp: '防弾ベスト', rld_maxhp: '最大 HP+1、HP+1（重複可）',
+  rl_chain: 'ヘビースモーカー', rld_chain: 'タバコの回復量が2になる',
+  rl_adren: 'アドレナリン', rld_adren: '各対戦で初めて HP2以下になったとき、アイテムを2個得る',
+  rl_leech: 'ヴァンパイア', rld_leech: '装填ごとに、最初に悪魔へダメージを与えたとき HP+1',
+  rl_thorns: '茨のベスト', rld_thorns: '悪魔の実弾があなたに当たると、悪魔も1ダメージ',
+  rl_bag: '大きなバッグ', rld_bag: '装填ごとにアイテム+1（最大2個）',
+  rl_keys: 'マスターキー', rld_keys: '手錠の悪魔が番を飛ばすたび、アイテムを1個得る',
+  rl_thief: 'スリ', rld_thief: '装填ごとに悪魔からアイテムを1個盗む',
+  rl_stock: '備蓄', rld_stock: '各対戦の最初の装填でアイテム+2',
+  rl_jamsteal: '妨害の達人', rld_jamsteal: '妨害で無効にした悪魔のアイテムが自分のものになる',
+  rl_golden: '金の弾丸', rld_golden: '装填ごとに、悪魔への最初の実弾ダメージ×2',
+  rl_horn: '悪魔の角', rld_horn: 'あなたの番には毎回悪魔の契約が出る',
+  rl_thirdeye: '第三の目', rld_thirdeye: '装填ごとに1発を見抜き、前半にある実弾の数もわかる',
+  rl_phoenix: '不死鳥の羽', rld_phoenix: 'ランで1回：死んだとき HP 満タンで復活',
+  rl_puppet: '操り糸', rld_puppet: '悪魔は毎回の装填を手錠状態で始める',
+  rl_mark: '弱点マーク', rld_mark: '実弾だとわかっていた弾（虫眼鏡や予言などで確認済み）は悪魔へのダメージ+1',
+  rl_gshield: 'ギャンブラーの盾', rld_gshield: '自分を撃って空砲ならアーマー+1',
+  rl_recycler: 'リサイクル炉', rld_recycler: '溶鉱炉を使うたび HP+1',
+  rl_coldshot: '冷たい一撃', rld_coldshot: '悪魔が手錠中のとき、あなたの実弾ダメージ+1',
+  rl_readbet: '読み手', rld_readbet: '悪魔の契約が出るたびに今の弾を見抜く',
+  rl_reactive: 'リアクティブ装甲', rld_reactive: '実弾でダメージを受けた後、悪魔への次の実弾+1',
+  f_bloodmoon: '血の月', fd_bloodmoon: '双方の実弾ダメージ+1。あなたの最大 HP+2',
+  f_arsenal: '軍拡競争', fd_arsenal: '双方とも装填ごとにアイテム+2。バッグ上限10',
+  f_casino: '眠らない賭場', fd_casino: '悪魔の契約が2倍出やすい。報酬の選択肢が1つ増える',
+  f_blind: '盲撃ち', fd_blind: '残弾数が常に見えない。そのかわり装填ごとに1発多く見抜く',
+  f_glass: 'ガラスの大砲', fd_glass: '最大 HP−2。あなたの実弾ダメージ+1',
+  f_greedy: '強欲', fd_greedy: 'ステージごとに遺物を2つ取れる。悪魔の HP+1',
+  f_russian: 'ロシアンルーレット', fd_russian: '装填ごとに実弾は1発だけ。ただし基礎ダメージは3',
+  f_chaos: '混沌の夜', fd_chaos: '毎回の装填で必ず特別なイベントが起きる',
+  log_misfire: '🔧 ジャム！{r}が排出された。{who}の番が続く', log_golden_blank: '★ 黄金の空砲：{who}アイテム+2', log_golden_live: '★ 黄金の実弾！ダメージ+2',
+  log_echo: '🔊 エコー：{who}アイテム+1', log_swap: '🎁 ブラインド交換：2個ずつ交換し、それぞれ+1', log_reveal: '👁 {n}発を見抜いた',
+  log_prophet: '🔮 予言：最後の1発は{r}', log_scope: '🔭 次の弾：{r}', log_oracle: '☎️ {a}発目は{r1}、{b}発目は{r2}',
+  log_leech: '🦇 吸血 +1', log_thorns: '🌵 茨：{who} −1', log_undying: '🛡 不死身！HP1で踏みとどまった', log_phoenix: '🪶 羽が燃え上がる — HP満タンで復活！',
+  log_gambler_god: '🎲 賽の神：{who} −1', log_free: '🧰 修理屋：{it}は消費されなかった', log_jamsteal: '📡 {it}を横取りした', log_keys: '🗝️ マスターキー：アイテム+1',
+  log_thief: '🧤 {it}をスリ取った', log_chainsaw: '⛓️ チェーンソー：ノコギリの効果が残る', log_puppet: '🪆 操り糸：悪魔は手錠状態',
+  cont_btn: '続ける', enc_kick: '道中',
+  en_merchant: '謎の商人', end_merchant: 'フードの人物がきらめく品を広げる。「チップでも血でも、どちらでも受け取るよ」',
+  en_table: '地下賭博場', end_table: '古いルーレット台。ディーラーが手招きする。「一回勝負だ」',
+  en_clinic: '闇診療所', end_clinic: '薬瓶だらけの棚。マスクの人物が針を研いでいる。',
+  en_pact: '悪魔の契約書', end_pact: '血文字の羊皮紙がひとりでに広がる。',
+  en_armory: '廃れた武器庫', end_armory: '錆びたロッカーにまだ少し物が残っている。',
+  en_shrine: '名もなき祠', end_shrine: '風もないのに蝋燭の火が揺れている。',
+  en_smith: '鍛冶屋', end_smith: '炉が唸る。鍛冶屋は顔も上げない。「鎧か、金か？」',
+  en_seer: '盲目の予言者', end_seer: '空っぽの眼窩で彼女があなたを「見る」。「次の弾が見えるよ」',
+  en_ghost: 'ギャンブラーの亡霊', end_ghost: '半透明の男が卓でカードを切っている。「最後にもう一勝負どうだ？」',
+  eo_merchant_buy: '4💠払う：レア／ハイブリッド遺物を3つから1つ（1💠で引き直し）', eo_merchant_blood: '最大 HP−1：レア／ハイブリッド遺物を3つから1つ', eo_merchant_leave: '立ち去る',
+  eo_table_bet: '血を賭ける：50%でレア遺物 / 50%で HP−2', eo_table_chips: '3💠賭ける：50%で6💠 / 50%で没収', eo_table_leave: '立ち去る',
+  eo_clinic_heal: '治療：HP 全回復', eo_clinic_max: '強化：最大 HP+1',
+  eo_pact_sign: '署名：伝説の遺物を2つから1つ。以後の悪魔は HP+1', eo_pact_leave: '立ち去る',
+  eo_armory_haul: '運び出す：次の対戦の最初の装填でアイテム+4', eo_armory_search: '探す：ランダムな上質の遺物',
+  eo_shrine_purge: '3💠を供える：契約の呪いを1つ解く（呪いがなければ最大 HP+1）', eo_shrine_sacrifice: '最大 HP−2を捧げる：伝説の遺物を2つから1つ', eo_shrine_leave: '立ち去る',
+  eo_smith_armor: '2💠払う：以後の対戦開始時にアーマー+1（重複可）', eo_smith_melt: '遺物を溶かして5💠', eo_smith_leave: '立ち去る', melt_t: '溶かす遺物を選ぶ',
+  eo_seer_foresee: '1💠払う：次の対戦の最初の装填がすべて見える', eo_seer_refate: '2💠払う：運命を選び直す', eo_seer_leave: '立ち去る',
+  eo_ghost_allin: 'チップを全部賭ける：50%で倍 / 50%でゼロ', eo_ghost_swaprel: 'ランダムな遺物を1つ渡し、ランダムな遺物を2つもらう', eo_ghost_leave: '立ち去る',
+  res_win: '勝った：「{r}」', res_lose: '負けた。HP−2', res_got: '「{r}」を手に入れた', res_heal: '全回復した', res_maxhp: '最大 HP+1', res_box: '次の対戦でアイテム+4', res_leave: 'あなたは歩き続ける。',
+  res_chips_win: '勝った！6💠が戻ってきた', res_chips_lose: 'チップは持っていかれた。', res_purge: '呪いが1つ消えた', res_bless: '祠が応えた：最大 HP+1',
+  res_smith: '以後の対戦開始時にアーマー+1', res_foresee: '次の対戦の最初の装填がすべて見える', res_refate: '新しい運命：「{f}」',
+  res_allin_win: '倍になった！今は{n}💠', res_allin_lose: '全部失った。', res_swaprel: '「{a}」を渡し、「{b}」を得た', res_melt: '「{r}」は5💠に溶けた',
+  log_capped: '⚖️ 倍率の上限：余った倍率{n}個は+1になった', log_alert_gain: '⚠️ 悪魔が警戒状態に：次の拘束はアイテムを封じるだけ', log_alert_use: '⚠️ 警戒中：悪魔は手錠をすり抜けた — このターンはアイテム使用不可',
+  log_hint: '🧿 前の{n}発のうち実弾は{l}発', log_react_inv: '♟️ 戦術家が、あなたが確認した弾を反転させた！', log_shared_deal: '😈 共有の契約：この装填では、自分を撃つと常に契約ルール',
+  st_alert: '⚠️ 悪魔の警戒 ×{n}', st_noitems: '🔒 {who}はアイテムを使えない', st_hint: '🧿 前の{n}発に実弾{l}', st_shared: '😈 共有の契約', st_jamfirst: '🔧 次の引き金はジャム',
+  m_tag: 'ショットガン1丁、悪魔1体、命を賭けた卓。', m_stats: '最高ステージ{b} · クリア{c} · 撃破{k}', m_start: '💀 キャンペーン開始',
+  m_rules: '遊び方', m_codex: '図鑑', m_ach: '実績', m_cos: '外見',
+  rt_basic: '基本', rt_dmg: 'ダメージ', rt_items: 'アイテム', rt_boss: '悪魔', rt_ev: 'イベント', rt_build: 'ビルド', rt_more: 'その他',
+  th_diff: '難易度', th_php: 'あなたの HP', th_bhp: '悪魔 HP 1→5', th_heal: '回復', th_items: 'アイテム 自分/悪魔', th_mist: 'ミス率',
+  rb_basic: [
+    'キャンペーンは全5ステージ。ステージ1〜4はブッチャー、ギャンブラー、ペスト医師、戦術家、墓掘りからランダムに4体、ステージ5は必ず<b>ディーラー</b>。相手の HP を0にすれば勝ち。',
+    '装填ごとに3〜8発。実弾（赤）と空砲（青）の数が公開されてからシャッフルされる。双方がアイテムを引く。',
+    '自分の番では好きなだけアイテムを使ってから撃つ。<b>悪魔を撃つ</b>：どちらでも番が移る。<b>自分を撃つ</b>：空砲なら番が続き、実弾なら自分がダメージを受ける。',
+    '弾がなくなると再装填。<b>薬莢トレイ</b>にはこの装填で撃った／排出した弾が順に並ぶ（赤＝実弾、青＝空砲、縦線＝ジャムかシャッフル）。',
+    'HP が半分を切ると悪魔は<b>暴走</b>する。暴走の効果は悪魔ごとに違う。',
+    '最初に<b>才能</b>と<b>運命</b>を選び、ステージごとに<b>遺物</b>を選び、道中で<b>イベント</b>に出会う。これらがあなたのビルドになる。'
+  ],
+  rb_dmg: [
+    '実弾の基礎ダメージは<b>1</b>。加算：ツイスト+1、血の月+1、ガラスの大砲（あなた）+1、暴走ブッチャー+1、過熱1段ごとに+1、黄金の弾+2。ロシアンルーレットの運命では基礎が3。',
+    '<b>延長戦</b>：同じ対戦の3回目の装填から、装填ごとに実弾ダメージ+1（3回目+1、4回目+2…）。倍率のあとに加算されるのでノコギリでは倍にならない。双方に適用され、膠着を崩す。対戦内でだけ数え、悪魔を倒すと0に戻る。',
+    '倍率（×2）：ノコギリ（砥石なら×3）、大勝負、契約の反動／血の代償（自分撃ちのみ）、金の弾丸、オールイン。<b>1発に適用される倍率は最大2つ</b>。余りは1つにつき+1。',
+    '撃つボタンには、実弾だった場合に減る HP がすべての補正込みで表示される。',
+    '<b>アーマー</b>（🛡）は HP より先にダメージを受け止める。1つにつき1、最大3。',
+    '<b>悪魔の契約</b>：あなたの番に18%で出る（運の流派で上がる）。契約中に自分を撃つと、空砲でアイテム+2、実弾はダメージ×2。'
+  ],
+  rb_items_lead: 'アイテムは強さで4段階に分かれ、色が上のものほど強くて出にくい。％は1個引くごとの確率（火力2セットでノコギリの確率×3）。',
+  rb_ev_note: 'キャンペーン最初の装填は必ず平穏。ディーラーが暴走すると、以後は毎回イベントが2つ同時に起きる。',
+  rb_build_lead: '才能と遺物は5つの流派に属する。同じ流派を2個／4個揃えるとセット効果。ハイブリッド遺物は両方の流派に数える。才能は1個として数える。',
+  rb_more: [
+    '<b>溶鉱炉</b>：手札の最後の🔥ボタン。アイテム2個を、通常の確率でランダムなアイテム1個にする。装填ごとに1回（制御2セットなら2回）。',
+    '<b>あふれ</b>：アイテム上限は8（軍拡競争なら10）。満杯でさらに得たアイテムは、かわりにアーマー+1（最大3）。',
+    '<b>度胸ゲージ</b>：契約がないとき、自分を撃って空砲を出すたびに1つ溜まる。3つで次の自分撃ちが<b>ミニ契約</b>：空砲ならアイテム+1、実弾は2倍にならない。撃つとリセット。',
+    '<b>ソウルチップ</b> 💠：ステージに勝つと、残ったアイテム1個につき1枚、HP満タンならさらに+2。イベント（商人、賭博場、鍛冶屋、予言者、祠、亡霊）で使う。',
+    '<b>警戒</b>：手錠で番を飛ばされた悪魔は警戒状態になり、次の手錠ではアイテムを封じられるだけで撃ってくる。',
+    '<b>ディーラー</b>は装填ごとにあなたの遺物を1つコピーする（コピーできないときはランダム）。',
+    '<b>実績</b>で銃のスキン、テーブルクロス、マズルフラッシュの色、アイテムエフェクトが解放される。「外見」で切り替え。',
+    '<b>アイテムスキン</b>：アイテムを12回使うと専用の3D外見と発動エフェクトが解放される。「外見」でオン／オフ。',
+    '<b>悪魔のセリフ</b>：悪魔は開幕、被弾、瀕死、命中、アイテム使用、契約の出現、あなたの長考、暴走、延長戦、決着のときに、それぞれの声でしゃべる。メニューの「ボイス」で、つぶやき（効果音・既定）／読み上げ（端末の音声合成）／オフを選べる。'
+  ],
+  lb_final: '最終戦', lb_stage14: 'ステージ1〜4でランダム', lb_passive: 'パッシブ', lb_enrage: '暴走', lb_style: 'スタイル',
+  ai_aggressive: '攻撃的：五分五分でも撃つ、ノコギリ好き', ai_chaotic: '混沌：撃つかどうかの基準が毎ターン変わる', ai_defensive: '守備的：自分撃ちが多く、回復優先',
+  ai_control: '制御：まずあなたのアイテムを妨害', ai_card: 'カード読み：携帯とビールを使い、ほぼミスしない', ai_digger: '穴掘り：アーマーを溜めるため自分を撃ちたがる', ai_standard: '標準',
+  tier_0: '普通', tier_1: '上質', tier_2: 'レア', tier_3: 'エピック', tier_4: '伝説',
+  cx_title: '図鑑', cx_items: 'アイテム', cx_rel: '遺物', cx_boss: '悪魔', cx_ev: 'イベント', cx_fate: '運命',
+  cx_unknown: '？？？ まだ出会っていない', cx_kills: '撃破{n}回', cx_prog: '収録{n}/{m}',
+  ach_reward: '報酬：{n}', cos_unlock: '外見「{n}」を解放',
+  cos_lead: '外見は実績で解放される。見た目だけで、性能は変わらない。', cos_on: '使用中', cos_locked: '実績「{a}」で解放',
+  cos_gun: '銃', cos_felt: 'テーブルクロス', cos_flash: 'マズルフラッシュ', cos_itemfx: 'アイテムエフェクト',
+  cos_gun_classic: '古いクルミ材', cos_gun_black: 'ミッドナイト', cos_gun_gold: '金メッキ', cos_gun_neon: 'ネオン', cos_gun_bone: '白骨',
+  cos_felt_green: 'カジノグリーン', cos_felt_wine: 'ワインレッド', cos_felt_navy: '深海ブルー', cos_felt_onyx: 'ブラック＆ゴールド',
+  cos_flash_orange: '火薬オレンジ', cos_flash_blue: '冷炎ブルー', cos_flash_violet: '魔炎バイオレット', cos_flash_toxic: '毒霧グリーン',
+  cos_itemfx_none: 'なし', cos_itemfx_gold: '金粉', cos_itemfx_flame: '炎', cos_itemfx_volt: '電撃',
+  st_double: 'ダブルイベント', chips_gain: '💠 +{n}（アイテム{i} + HP満タン{f}）', chips_total: '💠 ソウルチップ{n}',
+  refresh: '🔄 引き直し（{n}💠）', curse_n: '契約の呪い ×{n}', need_more: '条件不足',
+  forge: '溶鉱炉', forge_hint: 'アイテム2個をランダムな1個に · この装填の残り{n}回', forge_none: 'この装填では使い切った', forge_need: 'あと{n}個選ぶ', forge_go: '🔥 溶かす',
+  guts: '度胸', tray_lbl: '撃った弾', mini_sub: 'ミニ契約：空砲でアイテム+1',
+  pv_self: '実弾 自分−{d}', pv_enemy: '実弾 → 悪魔−{d}', pv_keep: '空砲なら続行', pv_blankp: '空砲{p}%', pv_livep: '実弾{p}%',
+  st_dcopy: '🃏 ディーラーがコピー：{r}', st_reactive: '⚡ リアクティブ：次の命中+1',
+  setd_fire_2: 'ノコギリの出現率×3', setd_fire_4: '悪魔への実弾+1',
+  setd_intel_2: '装填ごとに前半の実弾数がわかる', setd_intel_4: '装填ごとにさらに2発を見抜く',
+  setd_luck_2: '悪魔の契約の出現率×1.5', setd_luck_4: '自分を撃って空砲なら悪魔に1ダメージ',
+  setd_tank_2: '各対戦の開始時にアーマー+1', setd_tank_4: '対戦ごとに1回：致命傷を受けても HP1で耐える',
+  setd_ctrl_2: '溶鉱炉を装填ごとに2回使える', setd_ctrl_4: 'アイテムを使っても25%で消費されない',
+  log_overflow: '🎒 あふれ → 🛡 アーマー+1', log_armor: '🛡 {who}のアーマーが{n}を防いだ', log_dcopy: '🃏 ディーラーがあなたの「{r}」をコピーした',
+  log_stolen_d: '🧤 ディーラーにあなたの{it}を盗まれた', log_readbet: '🎴 読み：今の弾は{r}', log_coin_b: '🪙 ディーラーのコインが弾を止めた', log_leech_b: '🦇 ディーラーの吸血 +1',
+  log_thorns_b: '🌵 ディーラーの茨：あなた −1', log_mini_win: '🔥 ミニ契約成立：{who}アイテム+1', log_guts_full: '🔥 度胸が満タン：次の自分撃ちはミニ契約',
+  log_gshield: '🛡️ ギャンブラーの盾 アーマー+1', log_double: '🃏 ディーラーがルールを書き換えた：ダブルイベント！', log_forge: '🔥 溶鉱炉：{a} + {b} → {c}', log_recycler: '♻️ リサイクル炉 HP+1',
+  log_dig: '⚰️ 墓掘りがまた一掘り：🛡 +1', st_dig: '⚰️ 掘削{n}/{m}',
+  cos_items: 'アイテムスキンとエフェクト', cos_items_lead: '各アイテムを{n}回使うと、専用スキン（3Dモデル）と発動エフェクトが解放される。手札で ✦ がついたアイテムは専用外見になる。',
+  sk_off: 'タップで装備', sk_prog: '{i}を使う{n}/{m}', skin_unlock: '{i}のスキン「{n}」を解放',
+  sk_magnifier: '鷹の片眼鏡', skd_magnifier: '金縁と赤いレンズ · 赤いスキャン波',
+  sk_beer: '黒ビール', skd_beer: '黒と金の缶 · 湧き上がる泡',
+  sk_saw: '黒曜石のノコギリ', skd_saw: '光る刃 · 紫の火花',
+  sk_smoke: 'キューバ葉巻', skd_smoke: '太い葉巻 · 煙の輪',
+  sk_cuffs: '黄金の手錠', skd_cuffs: '金の枷 · 鎖の火花',
+  sk_inverter: '陰陽盤', skd_inverter: '白黒の二色 · 回る太極',
+  sk_phone: '黄金のレンガ携帯', skd_phone: '金の折りたたみ＋アンテナ · 電波の波紋',
+  sk_pills: '幸運のカプセル', skd_pills: '青と金の薬瓶 · ハート／ドクロ',
+  sk_jammer: '軍用ジャマー', skd_jammer: '二本アンテナ · 青い電弧',
+  sk_mirror: '黒曜の魔鏡', skd_mirror: '銀の枠と紫の鏡 · 砕ける破片',
+  st_ot: '⏳ 延長戦：実弾 +{n}', ot_load: '⏳ 延長戦：実弾ダメージ +{n}', log_ot: '⏳ 延長戦{n}回目：この装填の実弾はすべて +{n}',
+  voice_blip: '🗣 ボイス：つぶやき', voice_tts: '🗣 ボイス：読み上げ', voice_off: '🗣 ボイス：オフ'
+});
+TAUNT.ja = {
+  butcher: {
+    intro: ['新鮮な肉だ。座れ、震えるな。', 'この包丁はずっとお前を待っていた。', '今日の献立はお前だ。'],
+    hurt: ['はっ！その程度か？', '痛い……痛いと腹が減る。', 'くすぐってるのか？'],
+    hit: ['薄切りか、厚切りか？', '肉はこう叩くもんだ。', '骨の鳴る音が聞こえたか？'],
+    dodge: ['空だ。刃はまだ研いである。', '銃でさえ俺は殺せねえ。'],
+    miss: ['手が震えてるな、匂いでわかる。', '弾の無駄だ。時間の無駄だ。'],
+    youBlank: ['運だ。肉の運はいつか尽きる。', 'もう一回やってみろ、まだ笑えるか。'],
+    item: ['おもちゃじゃ助からねえよ。', '調味料ならもっと持ってこい。'],
+    enrage: ['もういい！挽き肉にしてやる！', '血だ！もっと血をよこせ！'],
+    lowYou: ['あと一太刀で鍋行きだ。', 'そろそろ火が通った匂いがする。'],
+    overtime: ['長引くほど、傷は深くなる。', '待つほど肉は柔らかくなる。'],
+    die: ['まだ……食い足りねえ……', '包丁が……落ちた……'],
+    win: ['盛り付けろ。', '次の肉だ。'],
+    bossItem: ['研ぎの時間だ。', 'ちょいと味付けだ。'],
+    deal: ['署名しろ。その方がきれいに切れる。', '悪魔の取引か。血の匂いがする。'],
+    idle: ['早くしろ、肉が傷む。', '迷う肉が一番切りにくい。'],
+    bossLow: ['まだ……もう一太刀……！', '血が抜けきる前に、お前が死ね！']
+  },
+  gambler: {
+    intro: ['いらっしゃい！賭け金？いいや、賭けるのはあんたの命さ。', '最後の1発は必ず実弾。それがルールで、贈り物だ。', 'さあ、どっちの運が強いか見せてもらおう。'],
+    hurt: ['おやおや、胴元も負けるのか？', 'いい手だ！一回きりだがね。', 'この勝負はあんたの勝ちだ。'],
+    hit: ['賭場は嘘をつかないよ、友よ。', '確率は俺の味方さ。', '賭ける前に、自分の命を数えな。'],
+    dodge: ['見たか？幸運の女神は俺に惚れてる。', '空砲！もう一回、もう一回！'],
+    miss: ['残念、サイコロはあんたの味方じゃない。', '賭け間違いだ。もう一度張るかい？'],
+    youBlank: ['いい度胸だ！気に入った！', 'もう一回？拍手してやるよ。'],
+    item: ['イカサマ？いやいや、戦略さ。', 'あんたの小細工は全部見えてるよ。'],
+    enrage: ['卓はひっくり返った！ルールは俺が決める！', 'オールイン！あんたの分も賭けてやる！'],
+    lowYou: ['チップがだいぶ減ったねえ。', '最後の勝負、レイズするかい？'],
+    overtime: ['賭け金倍増！これぞスリル！', 'レイズの時間だ — 鼓動が速くなってきたか？'],
+    die: ['はは……この勝負は……降りるよ。', '胴元だって……破産するんだな……'],
+    win: ['どうも、ご馳走さま。', '次のお客さん！'],
+    bossItem: ['俺の伏せ札だ！', 'ちょっとしたイカサマ、大きな楽しみ。'],
+    deal: ['契約だ！張る度胸はあるか？', '悪魔がカードを配ったぞ。受けるかい？'],
+    idle: ['早く張りな、カードが冷めちまう。', '考えすぎると運が逃げるぜ。'],
+    bossLow: ['まだ一文無しじゃない！最後の勝負だ！', '心臓が……たまらないねえ……']
+  },
+  doctor: {
+    intro: ['お掛けなさい。では……診察を始めましょう。', '力を抜いて。この注射はそれほど痛くありません。', '患者さん、予後はあまり良くないですな。'],
+    hurt: ['かすり傷です、処置できます。', '興味深い症状だ。', '記録：患者に攻撃性あり。'],
+    hit: ['瀉血療法。古いが、効果的です。', '反応は記録しておきますよ。', '痛みも治療の一部です。'],
+    dodge: ['ほら、私は健康そのものです。', 'プラセボ効果ですな。'],
+    miss: ['判断力が落ちていますね。熱でも？', '用量を間違えましたね。'],
+    youBlank: ['心拍数が高いですよ、患者さん。', '幸運は治療法ではありません。'],
+    item: ['自己判断の服薬？危険ですよ。', 'その薬、誰が処方したんです？'],
+    enrage: ['どうやら投与量を増やす必要がありそうだ。', '手術開始。麻酔はなしです。'],
+    lowYou: ['バイタル低下……死亡時刻の記録を準備。', '横になった方がいい。永遠にね。'],
+    overtime: ['病状悪化。投与量を倍に。', '治療が長引けば、苦痛も長引く。'],
+    die: ['診断……ミス……', 'そうか……患者は……私だったか……'],
+    win: ['死亡時刻：今。', '次の患者さん。'],
+    bossItem: ['医者の不養生、とはいきませんよ。', '少し用量を調整しましょう。'],
+    deal: ['実験的治療です。同意書に署名を。', '副作用？それは後で話しましょう。'],
+    idle: ['患者さん、治療を先延ばしにしないで。', '待ち時間は終わりです。'],
+    bossLow: ['救急……処置を……', 'この症例は……厄介だ……']
+  },
+  tactician: {
+    intro: ['お前の手はすべて読み切った。', '盤は整った。先手を取っても無駄だ。', '一手一手が、私の計算のうちだ。'],
+    hurt: ['計算誤差だ。修正できる。', '面白い。再計算する。', '捨て駒だ。局面のためのな。'],
+    hit: ['王手。', '予測どおりだ。', 'この一手、見えていたはずだ。'],
+    dodge: ['空砲。確率62%、読みどおり。', '計算は正しい。'],
+    miss: ['お前の選択は三番目の最善手だ。', '次の一手で、もっと焦ることになる。'],
+    youBlank: ['運は戦略ではない。', '運も計算に入れておこう。'],
+    item: ['想定内だ。', 'その道具への対策は用意してある。'],
+    enrage: ['推演は終わりだ。清算の時間だ。', 'もう手加減はしない。'],
+    lowYou: ['三手で詰みだ。', '投了しろ。それが最善手だ。'],
+    overtime: ['終盤戦だ。一手ごとが致命傷になる。', '時間は私の味方だ。'],
+    die: ['ありえない……どの手を誤った……', 'これは……想定外だ……'],
+    win: ['終局。', 'お前は序盤から負けていた。'],
+    bossItem: ['布石完了。', 'この一手の意味は、まだわかるまい。'],
+    deal: ['契約？ただの餌だ。', '期待値はマイナスだ。署名はやめておけ。'],
+    idle: ['持ち時間が減っているぞ。', '長考しても局面は救えない。'],
+    bossLow: ['局面は……まだ挽回できる……', '方針を変える必要がある。']
+  },
+  digger: {
+    intro: ['また寸法を測られに来たか。', '穴はもう掘ってある。お前の足元にな。', '横になる前に、何発か付き合え。'],
+    hurt: ['土が傷を埋めてくれる。', 'もっと深く掘れ。まだ耐えられる。', '……今のは数に入らない。'],
+    hit: ['もう一すくい。', '土の匂いがしてきたか？', '墓石には何と刻もうか。'],
+    dodge: ['空だ。土がまた一層厚くなった。', 'どすん。空砲だ。土が重なる。'],
+    miss: ['弾は土に落ちた。', '空砲の一発一発が、俺の穴掘りを手伝う。'],
+    youBlank: ['空砲をありがとう。大事に使わせてもらう。', 'また一すくい分の土だ、ありがとう。'],
+    item: ['その道具も、最後はお前と一緒に埋まる。', 'いい副葬品だ。'],
+    enrage: ['穴は十分深い。お前が横たわる番だ。', '生き埋めは、いちばん静かな死に方だ。'],
+    lowYou: ['寸法ぴったりだ。', 'もう名前は彫ってある。'],
+    overtime: ['日が暮れる。そろそろ仕舞いだ。', '掘るほどに、穴は深くなる。'],
+    die: ['そうか……この穴は……俺のためのものだったか……', '浅めに……埋めてくれ……'],
+    win: ['安らかに眠れ。', '土をかけろ。'],
+    bossItem: ['道具は多いに越したことはない。', 'シャベルの角度を変えてみるか。'],
+    deal: ['署名すれば、穴は早く掘れる。', '契約は墓碑銘と同じだ。刻んだら消えない。'],
+    idle: ['急がなくていい。死人には時間がある。', '自分の墓石を選んでいるのか？'],
+    bossLow: ['土が……俺に届きそうだ……', 'この穴は……深いな……']
+  },
+  dealer: {
+    intro: ['ようやく最後の卓だ。', 'お前の手札は、すべて私も一枚ずつ持っている。', 'ルール？今夜は私が決める。'],
+    hurt: ['いいぞ。最後の卓にふさわしい。', '覚えが早いな。', '記録しておこう。'],
+    hit: ['胴元の総取りだ。', 'ルールはルールだ。', 'そのカードは、とうの昔に配っておいた。'],
+    dodge: ['胴元はバーストしない。', 'ほら、カードは私に嘘をつかない。'],
+    miss: ['賭け違いだ。', '胴元の優位は消えない。'],
+    youBlank: ['度胸はあるな。だが卓は度胸に報いない。', '続けろ。お前が危ない橋を渡るのを見るのは好きだ。'],
+    item: ['同じものを私も持っている。', 'お前の手札は写させてもらった。'],
+    enrage: ['では — ルールを書き換えよう。', '二枚同時にめくる。ついて来られるか？'],
+    lowYou: ['チップが底をついたな。', '最後に、もう一勝負どうだ？'],
+    overtime: ['勝負はまだ終わらない。先に賭け金が上がる。', '一巡ごとに、代償は重くなる。'],
+    die: ['見事だ……卓ごと持っていかれたな。', '胴元は……席を立つ。'],
+    win: ['ゲームオーバーだ。', 'この卓は、永遠に胴元のものだ。'],
+    bossItem: ['胴元のカードだ。', 'これも持っているか？'],
+    deal: ['契約を一枚配った。受けるか？', '最高のカードには、いつも代償がつく。'],
+    idle: ['お賭けください。', '卓は誰も待ってはくれない。'],
+    bossLow: ['面白い……実に面白い……', 'この勝負、思ったより長いな。']
+  }
+};
+let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
 let menuDiff = store.get('br_diff', 'normal');
@@ -1412,6 +1761,7 @@ function tone(at, freq, d, ty, vol, to) {
   g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + d);
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
 }
+const HTML_LANG = {zh: 'zh-CN', en: 'en', ja: 'ja'};
 let voiceMode = store.get('br_voice', 'blip');
 function voiceBlip(id, ch, i) {
   if (!sound || !actx || SPEED < 0.5 || voiceMode !== 'blip') return;
@@ -1427,7 +1777,7 @@ function voiceSpeak(id, text) {
   if (!sound || voiceMode !== 'tts' || SPEED < 0.5 || !('speechSynthesis' in window)) return;
   try {
     const V = VOICE[id] || VOICE.dealer, u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'zh' ? 'zh-CN' : 'en-US'; u.pitch = V.pitch; u.rate = V.rate; u.volume = 0.9;
+    u.lang = {zh: 'zh-CN', en: 'en-US', ja: 'ja-JP'}[lang] || 'en-US'; u.pitch = V.pitch; u.rate = V.rate; u.volume = 0.9;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -2634,7 +2984,7 @@ function renderMenu() {
   $('m-codex').onclick = () => showCodex();
   $('m-ach').onclick = showAch;
   $('m-cos').onclick = showCos;
-  $('m-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('br_lang', lang); document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'; renderMenu(); render(); };
+  $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
   $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
   $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
 }
@@ -3796,7 +4146,8 @@ function render() {
 }
 
 window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg)};
-document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+if (!TEXT[lang]) lang = 'zh';
+document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();
 }
 </script></body></html>

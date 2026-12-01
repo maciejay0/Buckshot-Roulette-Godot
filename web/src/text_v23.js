@@ -285,3 +285,4 @@ TEXT.zh.rb_more[TEXT.zh.rb_more.length - 1] = '<b>恶魔台词</b>：每只恶�
 TEXT.en.rb_more[TEXT.en.rb_more.length - 1] = '<b>Demon lines</b>: each demon talks at the start, when hurt, at low HP, when it hits you, uses items, when a deal appears, if you idle, on enrage, in overtime and at the end, with its own voice. Menu “Voice”: babble (sound effect, default), speech (your device\'s text-to-speech), or off.';
 TEXT.zh.rb_dmg[1] = TEXT.zh.rb_dmg[1].replace('用来打破拉锯。', '用来打破拉锯。加时层数只在当前这场对决里累计，打败恶魔进入下一关后从 0 重新计算。');
 TEXT.en.rb_dmg[1] = TEXT.en.rb_dmg[1].replace('to break stalemates.', 'to break stalemates. It only counts loads within the current duel and resets to 0 for the next demon.');
+Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v27'}); Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v27'});
