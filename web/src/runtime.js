@@ -16,7 +16,7 @@ function tickTweens(now) {
   }
 }
 function flushTweens() { const all = TW.splice(0); all.forEach(w => { try { w.fn(1); } catch (e) {} w.res(); }); }
-const wait = ms => new Promise(r => setTimeout(r, D(ms * TSCALE)));
+const wait = ms => new Promise(r => sched(r, D(ms * TSCALE)));
 
 /* ================= 3D scene ================= */
 const SC = {cv: $('scene'), W: 340, H: 380, flashC: [1, 0.78, 0.45], hpGhost: 1, dust: [], t: 0, last: 0,
@@ -151,17 +151,18 @@ function drawScene() {
     {pos: SC.flashPos, c: SC.flashC, i: SC.flash * 7, k: 2.5}
   ];
   if (SC.temp) lights.push(SC.temp);
+  if (LOWPOWER) lights.splice(1, 2);
   const roots = [SC.table, SC.lamp, SC.gunShadow];
   if (SC.boss) roots.push(SC.boss.root, SC.handShadow);
   roots.push(SC.gun.g, SC.cuffs, ...SC.spent, ...SC.props);
-  render3D(c, W, H, roots, SC.cam, {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights});
+  render3D(c, W, H, roots, SC.cam, LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights});
   c.globalCompositeOperation = 'lighter';
   const bulb = project(SC.cam, [0, 2.18, -0.7], W, H);
   if (bulb) {
     const g = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], 44); g.addColorStop(0, 'rgba(255,220,150,.38)'); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(bulb[0] - 44, bulb[1] - 44, 88, 88);
     const by = bulb[1], bh = H * 0.52, lg = c.createLinearGradient(0, by, 0, by + bh); lg.addColorStop(0, 'rgba(255,214,150,.10)'); lg.addColorStop(1, 'rgba(255,214,150,0)');
     c.fillStyle = lg; c.beginPath(); c.moveTo(bulb[0] - 14, by); c.lineTo(bulb[0] + 14, by); c.lineTo(bulb[0] + W * 0.34, by + bh); c.lineTo(bulb[0] - W * 0.34, by + bh); c.closePath(); c.fill();
-    for (const d of SC.dust) { d.y += d.v * 0.016; if (d.y > 1) { d.y = 0; d.x = Math.random(); } const yy = by + d.y * bh, xx = bulb[0] + (d.x - 0.5) * (28 + d.y * W * 0.62) + Math.sin(SC.t + d.p) * 3; c.fillStyle = `rgba(255,230,190,${0.22 * (1 - d.y)})`; c.fillRect(xx, yy, 1.2, 1.2); }
+    if (!LOWPOWER) for (const d of SC.dust) { d.y += d.v * 0.016; if (d.y > 1) { d.y = 0; d.x = Math.random(); } const yy = by + d.y * bh, xx = bulb[0] + (d.x - 0.5) * (28 + d.y * W * 0.62) + Math.sin(SC.t + d.p) * 3; c.fillStyle = `rgba(255,230,190,${0.22 * (1 - d.y)})`; c.fillRect(xx, yy, 1.2, 1.2); }
   }
   if (SC.flash > 0.04) {
     const p = project(SC.cam, SC.flashPos, W, H);
@@ -214,9 +215,11 @@ function drawMenu(dt) {
 function scLoop(now) {
   requestAnimationFrame(scLoop);
   tickTweens(now);
-  if (now - SC.last < 28) return;
+  if (BOT) return;
+  const menuOn = $('ov-menu').classList.contains('show');
+  if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
-  if ($('ov-menu').classList.contains('show')) { drawMenu(dt); return; }
+  if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();
 }

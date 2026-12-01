@@ -9,7 +9,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v27';
+const VERSION = 'v28';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -37,6 +37,7 @@ const BOSS_POOL = ['butcher','gambler','doctor','tactician','digger'];
 const EVENTS = [['normal',30],['overheat',8],['blood',8],['supply',8],['vision',8],['fog',6],['golden',9],['swap',6],['stakes',7],['misfire',7],['echo',8]];
 const EV_ICON = {normal:'🌙',overheat:'🔥',blood:'🩸',supply:'📦',vision:'👁️',fog:'🌫️',golden:'⭐',swap:'🎁',stakes:'💰',misfire:'⚙️',echo:'🔔'};
 const ITEM_SKIN_NEED = 12;
+const GENTLE_EV = ['normal','supply','vision','golden','echo'];
 const EV_COMBOS = [['stakes','fog'],['overheat','blood'],['golden','stakes'],['echo','misfire'],['vision','stakes'],['overheat','fog']];
 
 /* ---------- relics: r 1 common(blue) · 2 rare(purple) · 4 hybrid(gold) · 3 legendary(red) ---------- */
@@ -47,8 +48,8 @@ const REL = {
   insight:{icon:'🧠',tag:'intel',r:1}, prophet:{icon:'🔮',tag:'intel',r:1}, scope:{icon:'🔭',tag:'intel',r:2}, calc:{icon:'🧮',tag:'intel',r:1}, oracle:{icon:'☎️',tag:'intel',r:2},
   coin:{icon:'🪙',tag:'luck',r:1}, dice:{icon:'🎲',tag:'luck',r:1}, jackpot:{icon:'🎰',tag:'luck',r:2}, streak:{icon:'🍀',tag:'luck',r:1}, allin:{icon:'♠️',tag:'luck',r:2},
   maxhp:{icon:'🦺',tag:'tank',r:1,rep:true}, chain:{icon:'🚬',tag:'tank',r:1}, adren:{icon:'💉',tag:'tank',r:1}, leech:{icon:'🦇',tag:'tank',r:2}, thorns:{icon:'🌵',tag:'tank',r:2},
-  bag:{icon:'🎒',tag:'ctrl',r:1,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
-  mark:{icon:'🩸',tags:['intel','fire'],r:4}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
+  bag:{icon:'🎒',tag:'ctrl',r:2,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
+  mark:{icon:'🩸',tags:['intel','fire'],r:4}, gunsmith:{icon:'🔧',tags:['ctrl','intel'],r:4}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
   coldshot:{icon:'❄️',tags:['fire','ctrl'],r:4}, readbet:{icon:'🎴',tags:['intel','luck'],r:4}, reactive:{icon:'⚡',tags:['tank','fire'],r:4},
   golden:{icon:'🌟',tag:'fire',r:3}, horn:{icon:'😈',tag:'luck',r:3}, thirdeye:{icon:'🧿',tag:'intel',r:3}, phoenix:{icon:'🪶',tag:'tank',r:3}, puppet:{icon:'🪆',tag:'ctrl',r:3}
 };

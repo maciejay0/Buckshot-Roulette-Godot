@@ -10,7 +10,14 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function weighted(list) { let s = list.reduce((x, e) => x + e[1], 0), r = Math.random() * s; for (const e of list) { r -= e[1]; if (r < 0) return e[0]; } return list[0][0]; }
-function later(fn, ms) { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms * SPEED); }
+/* zero-delay scheduler for headless bot runs (avoids the browser's 4 ms setTimeout clamp) */
+const FASTQ = []; let fastCh = null;
+function fastTimeout(fn) {
+  if (!fastCh) { fastCh = new MessageChannel(); fastCh.port1.onmessage = () => { const f = FASTQ.shift(); if (f) f(); }; }
+  FASTQ.push(fn); fastCh.port2.postMessage(0);
+}
+const sched = (fn, ms) => (SPEED === 0 ? fastTimeout(fn) : setTimeout(fn, ms));
+function later(fn, ms) { const g = gen; sched(() => { if (g === gen) fn(); }, ms * SPEED); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const D = ms => RM ? 1 : ms * SPEED;
 function anim(el, kf, ms, opt) {
@@ -54,6 +61,7 @@ function tone(at, freq, d, ty, vol, to) {
   g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + d);
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
 }
+let LOWPOWER = store.get('br_lowpower', false);
 const HTML_LANG = {zh: 'zh-CN', en: 'en', ja: 'ja'};
 let voiceMode = store.get('br_voice', 'blip');
 function voiceBlip(id, ch, i) {
