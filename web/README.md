@@ -1,4 +1,4 @@
-# 恶魔轮盘 Buckshot Reborn · 网页版 v26
+# 恶魔轮盘 Buckshot Reborn · 网页版 v27
 
 单文件 HTML 游戏，手机竖屏优先。直接用浏览器打开 `index.html` 就能玩，不依赖任何引擎或外部资源。
 
@@ -37,6 +37,7 @@ web/
     a_head.js     # 常量与数据表：道具、恶魔、事件、遗物、难度、外观
     text.js       # 中英文文本（基础）
     text_v23.js   # 中英文文本（v23 之后的新增和覆盖）
+    text_ja.js    # 日文文本与日文台词（缺的键自动回退到英文）
     taunts.js     # 恶魔台词与音色
     b_core.js     # 工具函数、音效、粒子
     engine.js     # Canvas 3D 引擎与所有模型

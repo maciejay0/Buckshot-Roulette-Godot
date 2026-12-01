@@ -8,6 +8,6 @@ cd "$(dirname "$0")/src"
   printf '</style></head><body>\n'
   cat body.html
   printf '<script>\n'
-  cat a_head.js text.js text_v23.js taunts.js b_core.js engine.js runtime.js game.js
+  cat a_head.js text.js text_v23.js taunts.js text_ja.js b_core.js engine.js runtime.js game.js
   printf '</script></body></html>\n'
 } > ../index.html

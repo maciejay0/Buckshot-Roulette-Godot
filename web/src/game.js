@@ -200,7 +200,7 @@ function renderMenu() {
   $('m-codex').onclick = () => showCodex();
   $('m-ach').onclick = showAch;
   $('m-cos').onclick = showCos;
-  $('m-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('br_lang', lang); document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'; renderMenu(); render(); };
+  $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
   $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
   $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
 }
@@ -1362,6 +1362,7 @@ function render() {
 }
 
 window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg)};
-document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+if (!TEXT[lang]) lang = 'zh';
+document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();
 }

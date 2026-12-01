@@ -1,4 +1,4 @@
-let lang = store.get('br_lang', 'zh');
+let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
 let menuDiff = store.get('br_diff', 'normal');
@@ -54,6 +54,7 @@ function tone(at, freq, d, ty, vol, to) {
   g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + d);
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
 }
+const HTML_LANG = {zh: 'zh-CN', en: 'en', ja: 'ja'};
 let voiceMode = store.get('br_voice', 'blip');
 function voiceBlip(id, ch, i) {
   if (!sound || !actx || SPEED < 0.5 || voiceMode !== 'blip') return;
@@ -69,7 +70,7 @@ function voiceSpeak(id, text) {
   if (!sound || voiceMode !== 'tts' || SPEED < 0.5 || !('speechSynthesis' in window)) return;
   try {
     const V = VOICE[id] || VOICE.dealer, u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'zh' ? 'zh-CN' : 'en-US'; u.pitch = V.pitch; u.rate = V.rate; u.volume = 0.9;
+    u.lang = {zh: 'zh-CN', en: 'en-US', ja: 'ja-JP'}[lang] || 'en-US'; u.pitch = V.pitch; u.rate = V.rate; u.volume = 0.9;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }

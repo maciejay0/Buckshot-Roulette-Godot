@@ -9,7 +9,7 @@
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v26**. The game itself is available in Chinese and English; switch the language in the main menu.
+Current version: **v27**. The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
 
 ---
 
@@ -85,7 +85,7 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 ### 6. More
 - **Difficulty:** Easy, Normal and Hard, plus a Twisted mode. Hard aims to be "hard, not hopeless".
 - **Local versus mode:** Two players share one device. A hand-off screen between turns keeps each player's intel private.
-- Chinese/English UI, autosave, and Continue from the main menu.
+- Chinese / English / Japanese UI, autosave, and Continue from the main menu.
 
 ## 🛠️ Tech
 - Vanilla JavaScript, HTML and CSS. No external dependencies or asset files.
@@ -110,7 +110,7 @@ See [web/README.md](web/README.md) for details (in Chinese).
 ## 📁 Repository layout
 | Path | Contents |
 | :--- | :--- |
-| `web/` | **Current web edition v26**: playable `index.html`, `src/` source code, build script |
+| `web/` | **Current web edition v27**: playable `index.html`, `src/` source code, build script |
 | `恶魔轮盘/buckshot-roguelike/` | Godot prototype |
 | `恶魔轮盘日志/` | Earlier web versions, design notes, icons and sound files |
 
