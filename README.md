@@ -4,6 +4,20 @@
 >
 > A web-based strategic reconstruction of the cult classic "Buckshot Roulette", expanded with Roguelite elements, unique boss mechanics, and multiplayer support.
 
+## 🆕 最新网页版 v26（`web/` 文件夹）
+
+- **在线试玩**：https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
+  - 需要先在仓库 Settings → Pages 里开启：Source 选 main 分支、根目录。
+- **离线玩**：下载 `web/index.html`，直接用浏览器打开。
+- **说明文档**：玩法、目录结构和构建方法见 [web/README.md](web/README.md)。
+- **v26 主要内容**：
+  - 6 只恶魔，各有 3D 模型、台词音色和倒下动画。
+  - 天赋、命运、5 个流派的遗物套装，熔炉和灵魂筹码。
+  - 9 种奇遇，加时机制。
+  - 图鉴、32 个成就，道具专属皮肤。
+
+> 下面是早期版本的说明，部分规则已经和 v26 不同；以游戏内「玩法」页为准。
+
 ## 📖 简介 (Introduction)
 
 **Buckshot Reborn** 是对《Buckshot Roulette》核心玩法的深度重构与扩展。本项目不再局限于单纯的“记牌与概率计算”，而是引入了 **Roguelite (肉鸽)** 元素、角色构建（Build）以及动态环境系统。
