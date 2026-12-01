@@ -1,4 +1,4 @@
-# 恶魔轮盘 Buckshot Reborn · 网页版 v27
+# 恶魔轮盘 Buckshot Reborn · 网页版 v28
 
 单文件 HTML 游戏，手机竖屏优先。直接用浏览器打开 `index.html` 就能玩，不依赖任何引擎或外部资源。
 
@@ -35,9 +35,15 @@ web/
   build.sh     # 把 src/ 拼成 index.html
   src/
     a_head.js     # 常量与数据表：道具、恶魔、事件、遗物、难度、外观
+    rules.js      # 纯规则函数（伤害结算、护甲），不依赖界面
     text.js       # 中英文文本（基础）
     text_v23.js   # 中英文文本（v23 之后的新增和覆盖）
     text_ja.js    # 日文文本与日文台词（缺的键自动回退到英文）
+    text_v28.js   # v28 新增文本（三种语言）
+  tools/
+    test_rules.js # 规则单元测试：node tools/test_rules.js
+    bigsim.py     # 无界面 bot 批量模拟
+    analyze.py    # 汇总模拟结果（难度、流派、命运、遗物）
     taunts.js     # 恶魔台词与音色
     b_core.js     # 工具函数、音效、粒子
     engine.js     # Canvas 3D 引擎与所有模型
@@ -55,6 +61,21 @@ web/
 ./build.sh
 ```
 
-脚本会重新生成 `index.html`。`a_head.js` 以 `{` 开头、`game.js` 以 `}` 结尾，整个游戏包在一个块作用域里，所以拼接顺序不能变。
+脚本会重新生成 `index.html`。
+
+跑规则单元测试（需要 Node.js）：
+
+```sh
+node tools/test_rules.js
+```
+
+用 bot 批量模拟对局（需要 Python 和 Playwright，`pip install playwright && playwright install chromium`）：
+
+```sh
+python tools/bigsim.py out.json 300 normal:base hard:base normal:luck
+python tools/analyze.py out.json
+```
+
+`style` 可选 `base`（基础）、`fire`（火力流）、`ctrl`（控场流）、`luck`（赌运流）。`a_head.js` 以 `{` 开头、`game.js` 以 `}` 结尾，整个游戏包在一个块作用域里，所以拼接顺序不能变。
 
 存档、成就和外观都存在浏览器的 localStorage 里。

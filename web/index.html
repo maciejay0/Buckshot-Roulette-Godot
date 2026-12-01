@@ -332,6 +332,16 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #taunt.big{font-size:16px;background:rgba(255,240,214,.98);box-shadow:0 0 0 2px #a8241f,0 8px 26px rgba(0,0,0,.7)}
 .bline{display:block;color:#ffb3a8!important;font-style:italic;font-size:15px;margin-top:6px}
 .lsub .ot{display:block;font-style:normal;color:#ff7a5a;font-weight:700;margin-top:4px;font-size:14px}
+/* v28 peek card */
+#peek{position:absolute;left:50%;top:44%;z-index:80;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;
+  width:min(88%,360px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:rgba(14,12,10,.93);border:1px solid #6b5a2c;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.75);-webkit-user-select:none;user-select:none}
+#peek.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#peek .pk-i{font-size:34px;line-height:1}
+#peek b{display:block;color:var(--gold);font-size:17px;margin-bottom:4px}
+#peek span{display:block;color:#d8cfbb;font-size:13.5px;line-height:1.45;margin-top:3px}
+#peek .pk-f{font-family:ui-monospace,Menlo,monospace;color:#fff;font-size:14px;background:#221d16;border-radius:8px;padding:6px 8px;margin:4px 0 6px;word-break:break-word}
+#peek .tierb{display:inline-block;margin:0 0 2px}
+#b-self,#b-enemy,#evt,#fatep,#boss,#hand .it,#oppitems .oi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -402,7 +412,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v27';
+const VERSION = 'v28';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -430,6 +440,7 @@ const BOSS_POOL = ['butcher','gambler','doctor','tactician','digger'];
 const EVENTS = [['normal',30],['overheat',8],['blood',8],['supply',8],['vision',8],['fog',6],['golden',9],['swap',6],['stakes',7],['misfire',7],['echo',8]];
 const EV_ICON = {normal:'🌙',overheat:'🔥',blood:'🩸',supply:'📦',vision:'👁️',fog:'🌫️',golden:'⭐',swap:'🎁',stakes:'💰',misfire:'⚙️',echo:'🔔'};
 const ITEM_SKIN_NEED = 12;
+const GENTLE_EV = ['normal','supply','vision','golden','echo'];
 const EV_COMBOS = [['stakes','fog'],['overheat','blood'],['golden','stakes'],['echo','misfire'],['vision','stakes'],['overheat','fog']];
 
 /* ---------- relics: r 1 common(blue) · 2 rare(purple) · 4 hybrid(gold) · 3 legendary(red) ---------- */
@@ -440,8 +451,8 @@ const REL = {
   insight:{icon:'🧠',tag:'intel',r:1}, prophet:{icon:'🔮',tag:'intel',r:1}, scope:{icon:'🔭',tag:'intel',r:2}, calc:{icon:'🧮',tag:'intel',r:1}, oracle:{icon:'☎️',tag:'intel',r:2},
   coin:{icon:'🪙',tag:'luck',r:1}, dice:{icon:'🎲',tag:'luck',r:1}, jackpot:{icon:'🎰',tag:'luck',r:2}, streak:{icon:'🍀',tag:'luck',r:1}, allin:{icon:'♠️',tag:'luck',r:2},
   maxhp:{icon:'🦺',tag:'tank',r:1,rep:true}, chain:{icon:'🚬',tag:'tank',r:1}, adren:{icon:'💉',tag:'tank',r:1}, leech:{icon:'🦇',tag:'tank',r:2}, thorns:{icon:'🌵',tag:'tank',r:2},
-  bag:{icon:'🎒',tag:'ctrl',r:1,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
-  mark:{icon:'🩸',tags:['intel','fire'],r:4}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
+  bag:{icon:'🎒',tag:'ctrl',r:2,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
+  mark:{icon:'🩸',tags:['intel','fire'],r:4}, gunsmith:{icon:'🔧',tags:['ctrl','intel'],r:4}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
   coldshot:{icon:'❄️',tags:['fire','ctrl'],r:4}, readbet:{icon:'🎴',tags:['intel','luck'],r:4}, reactive:{icon:'⚡',tags:['tank','fire'],r:4},
   golden:{icon:'🌟',tag:'fire',r:3}, horn:{icon:'😈',tag:'luck',r:3}, thirdeye:{icon:'🧿',tag:'intel',r:3}, phoenix:{icon:'🪶',tag:'tank',r:3}, puppet:{icon:'🪆',tag:'ctrl',r:3}
 };
@@ -470,6 +481,28 @@ const GUN_SKIN = {
 };
 const FELT_SKIN = {green: [[38, 78, 54], [28, 58, 40]], wine: [[92, 26, 36], [64, 16, 24]], navy: [[24, 42, 82], [16, 28, 58]], onyx: [[26, 25, 22], [180, 140, 60]]};
 const FLASH_SKIN = {orange: {c: [1, 0.78, 0.45], hue: [25, 55]}, blue: {c: [0.45, 0.7, 1], hue: [190, 220]}, violet: {c: [0.8, 0.45, 1], hue: [268, 300]}, toxic: {c: [0.5, 1, 0.45], hue: [95, 130]}};
+/* ---------- pure damage rules (no DOM, no game state) — unit-tested by tools/test_rules.js ----------
+   Order: base → + additive bonuses → × up to `cap` multipliers (largest first; each extra one is +1 instead)
+          → + overtime (after multipliers) → armor absorbs from the result. */
+function calcDamage(c) {
+  const cap = c.cap === undefined ? 2 : c.cap, steps = [['base', c.base]];
+  let v = c.base;
+  for (const [k, n] of c.adds || []) { if (!n) continue; v += n; steps.push(['+' + k, n]); }
+  const ms = (c.mults || []).filter(m => m[1] > 1).slice().sort((a, b) => b[1] - a[1]);
+  for (const [k, x] of ms.slice(0, cap)) { v *= x; steps.push(['x' + k, x]); }
+  const extra = Math.max(0, ms.length - cap);
+  if (extra) { v += extra; steps.push(['+cap', extra]); }
+  if (c.overtime) { v += c.overtime; steps.push(['+overtime', c.overtime]); }
+  const raw = v, absorbed = Math.min(Math.max(0, c.armor || 0), raw), net = raw - absorbed;
+  if (absorbed) steps.push(['-armor', absorbed]);
+  return {raw, extra, absorbed, net, steps};
+}
+/* armor absorbs first, HP never below 0 */
+function applyHit(hp, armor, dmg) {
+  if (dmg <= 0) return {hp, armor, lost: 0, absorbed: 0};
+  const a = Math.min(armor, dmg), lost = Math.min(hp, dmg - a);
+  return {hp: hp - lost, armor: armor - a, lost: dmg - a, absorbed: a};
+}
 const TEXT = {
 zh:{
   sub:'BUCKSHOT REBORN · v18', title:'恶魔<br>轮盘',
@@ -1705,6 +1738,58 @@ TAUNT.ja = {
     bossLow: ['面白い……実に面白い……', 'この勝負、思ったより長いな。']
   }
 };
+/* ---------- v28: damage formula, peek, onboarding, chip reroll, gunsmith, dealer resistance, power saving ---------- */
+(() => {
+  const FX = {
+    zh: {base: '基础', twisted: '扭曲', bloodmoon: '血月', glass: '玻璃大炮', butcher: '屠夫暴走', heat: '过热', hollow: '空尖弹', overkill: '弹链', fire4: '火力4件套', mark: '弱点标记', coldshot: '冷枪', reactive: '反应装甲', gold: '黄金弹',
+      saw: '锯子', golden: '金色子弹', allin: '孤注一掷', stakes: '豪赌', deal: '契约', blood: '血债', cap: '溢出', overtime: '加时', armor: '护甲'},
+    en: {base: 'base ', twisted: 'twisted ', bloodmoon: 'blood moon ', glass: 'glass ', butcher: 'butcher ', heat: 'heat ', hollow: 'hollow ', overkill: 'belt ', fire4: 'fire set ', mark: 'weak spot ', coldshot: 'cold shot ', reactive: 'reactive ', gold: 'golden ',
+      saw: 'saw ', golden: 'gold bullet ', allin: 'all-in ', stakes: 'stakes ', deal: 'deal ', blood: 'blood debt ', cap: 'overflow ', overtime: 'overtime ', armor: 'armor '},
+    ja: {base: '基礎', twisted: 'ツイスト', bloodmoon: '血の月', glass: 'ガラス', butcher: 'ブッチャー', heat: '過熱', hollow: 'ホロー', overkill: 'ベルト', fire4: '火力4', mark: '弱点', coldshot: '冷たい一撃', reactive: 'リアクティブ', gold: '黄金',
+      saw: 'ノコギリ', golden: '金の弾丸', allin: 'オールイン', stakes: '大勝負', deal: '契約', blood: '血の代償', cap: '超過', overtime: '延長戦', armor: 'アーマー'}
+  };
+  for (const L in FX) for (const k in FX[L]) TEXT[L]['fx_' + k] = FX[L][k];
+  Object.assign(TEXT.zh, {
+    sub: 'BUCKSHOT REBORN · v28',
+    fx_title_self: '对自己开枪：实弹伤害算式', fx_title_enemy: '对恶魔开枪：实弹伤害算式', fx_note: '先加算，再最多乘 2 个倍数（多的每个 +1），然后加时，最后护甲抵消。',
+    pv_armor: '（🛡挡{n}）', reroll_used: '🔄 本关已刷新',
+    rl_gunsmith: '枪匠', rld_gunsmith: '卡壳退弹事件只会在你扣扳机时卡壳（恶魔开枪不卡），且这个事件出现率 ×2。先看牌，再用卡壳退掉已知的实弹。',
+    log_dshield: '🃏 庄家的{it}无视了干扰', log_thief_block: '🃏 庄家护住了最后的道具，扒手没得手', log_ai_read: '🧠 恶魔看穿了你在盲打：它用逆转器改了这一发',
+    power_on: '🔋 省电：开', power_off: '🔋 省电：关'
+  });
+  Object.assign(TEXT.en, {
+    sub: 'BUCKSHOT REBORN · v28',
+    fx_title_self: 'Shoot yourself: live damage', fx_title_enemy: 'Shoot the demon: live damage', fx_note: 'Adds first, then at most 2 multipliers (each extra is +1), then overtime, then armor absorbs.',
+    pv_armor: '(🛡 −{n})', reroll_used: '🔄 Rerolled',
+    rl_gunsmith: 'Gunsmith', rld_gunsmith: 'Jam & Eject only jams on your own pull (never the demon\'s), and the event is twice as likely. Check a shell, then jam it out.',
+    log_dshield: '🃏 The Dealer\'s {it} ignores the jam', log_thief_block: '🃏 The Dealer guards its last items — the pickpocket fails', log_ai_read: '🧠 The demon noticed you shooting blind and inverted the shell',
+    power_on: '🔋 Power saving: on', power_off: '🔋 Power saving: off'
+  });
+  Object.assign(TEXT.ja, {
+    sub: 'BUCKSHOT REBORN · v28',
+    fx_title_self: '自分を撃つ：実弾ダメージの内訳', fx_title_enemy: '悪魔を撃つ：実弾ダメージの内訳', fx_note: '加算 → 倍率は最大2つ（余りは1つにつき+1）→ 延長戦 → 最後にアーマーで軽減。',
+    pv_armor: '（🛡−{n}）', reroll_used: '🔄 引き直し済み',
+    rl_gunsmith: 'ガンスミス', rld_gunsmith: 'ジャム排莢はあなたが引き金を引いたときだけ起きる（悪魔では起きない）。このイベントの出現率×2。弾を確認してから、ジャムで実弾を抜こう。',
+    log_dshield: '🃏 ディーラーの{it}は妨害を受けない', log_thief_block: '🃏 ディーラーは最後のアイテムを守った — スリは失敗', log_ai_read: '🧠 悪魔はあなたの当てずっぽうを見抜き、弾を反転させた',
+    power_on: '🔋 省電力：オン', power_off: '🔋 省電力：オフ'
+  });
+  const add = (L, key, text) => { TEXT[L][key] = TEXT[L][key] + text; };
+  add('zh', 'p_dealer', '（困难/扭曲：每回合第一件道具无视干扰器，扒手偷不走它最后 2 件道具）');
+  add('en', 'p_dealer', ' (Hard/Twisted: its first item each turn ignores jams; pickpockets can\'t take its last 2 items)');
+  add('ja', 'p_dealer', '（ハード／ツイスト：毎ターン最初のアイテムは妨害を受けず、最後の2個はスリに盗まれない）');
+  add('zh', 'rb_ev_note', '还没通关过、或选简单难度时，前 2 关只会出现平静、补给空投、全息瞄准、黄金子弹、回声这些直观事件，战术家也不会在前 2 关出现。');
+  add('en', 'rb_ev_note', ' Until you clear the campaign once (or on Easy), stages 1–2 only use gentle events (Calm, Supply Drop, Holo-Sight, Golden Shell, Echo), and the Tactician never appears there.');
+  add('ja', 'rb_ev_note', ' キャンペーンを一度クリアするまで（またはイージーでは）、ステージ1〜2は分かりやすいイベント（平穏・補給投下・ホロサイト・黄金の弾・エコー）だけになり、戦術家も登場しない。');
+  TEXT.zh.rb_basic.push('<b>长按</b>（电脑上鼠标悬停）道具、事件、命运、恶魔名牌，会浮出说明，松手消失；长按开枪按钮能看到这一枪实弹伤害的完整算式。');
+  TEXT.en.rb_basic.push('<b>Press and hold</b> (or hover with a mouse) an item, event, fate or the demon card to see a floating explanation; release to close it. Hold a fire button to see the full damage formula for that shot.');
+  TEXT.ja.rb_basic.push('アイテム、イベント、運命、悪魔の名札を<b>長押し</b>（マウスならホバー）すると説明が浮かび、指を離すと消える。撃つボタンを長押しすると、その一発の実弾ダメージの計算式が見られる。');
+  TEXT.zh.rb_more.push('<b>刷新遗物</b>：每关的遗物三选一界面可以花 3💠 刷新一次。<b>省电模式</b>（主菜单）：锁定约 30 帧，关闭补光、雾效和灯光尘埃。');
+  TEXT.en.rb_more.push('<b>Reroll relics</b>: once per stage, spend 3💠 to reroll the relic choices. <b>Power saving</b> (main menu): caps at ~30 FPS and turns off fill lights, fog and dust.');
+  TEXT.ja.rb_more.push('<b>遺物の引き直し</b>：ステージごとの遺物選択で、1回だけ3💠で引き直せる。<b>省電力モード</b>（メインメニュー）：約30FPSに固定し、補助光・フォグ・光の塵をオフにする。');
+})();
+Object.assign(TEXT.zh, {setd_luck_2: '恶魔契约出现率 ×1.5；契约下对自己开出实弹不再翻倍', fd_chaos: '每次装填必定触发特殊事件；你每次装填多拿 1 件道具'});
+Object.assign(TEXT.en, {setd_luck_2: 'Deal chance ×1.5; a live self-shot under a deal is no longer doubled', fd_chaos: 'Every load has a special event; you get +1 item per load'});
+Object.assign(TEXT.ja, {setd_luck_2: '悪魔の契約の出現率×1.5。契約中に自分を撃って実弾でも2倍にならない', fd_chaos: '毎回の装填で必ず特別なイベントが起きる。あなたは装填ごとにアイテム+1'});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -1717,7 +1802,14 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function weighted(list) { let s = list.reduce((x, e) => x + e[1], 0), r = Math.random() * s; for (const e of list) { r -= e[1]; if (r < 0) return e[0]; } return list[0][0]; }
-function later(fn, ms) { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms * SPEED); }
+/* zero-delay scheduler for headless bot runs (avoids the browser's 4 ms setTimeout clamp) */
+const FASTQ = []; let fastCh = null;
+function fastTimeout(fn) {
+  if (!fastCh) { fastCh = new MessageChannel(); fastCh.port1.onmessage = () => { const f = FASTQ.shift(); if (f) f(); }; }
+  FASTQ.push(fn); fastCh.port2.postMessage(0);
+}
+const sched = (fn, ms) => (SPEED === 0 ? fastTimeout(fn) : setTimeout(fn, ms));
+function later(fn, ms) { const g = gen; sched(() => { if (g === gen) fn(); }, ms * SPEED); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const D = ms => RM ? 1 : ms * SPEED;
 function anim(el, kf, ms, opt) {
@@ -1761,6 +1853,7 @@ function tone(at, freq, d, ty, vol, to) {
   g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + d);
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
 }
+let LOWPOWER = store.get('br_lowpower', false);
 const HTML_LANG = {zh: 'zh-CN', en: 'en', ja: 'ja'};
 let voiceMode = store.get('br_voice', 'blip');
 function voiceBlip(id, ch, i) {
@@ -2322,7 +2415,7 @@ function tickTweens(now) {
   }
 }
 function flushTweens() { const all = TW.splice(0); all.forEach(w => { try { w.fn(1); } catch (e) {} w.res(); }); }
-const wait = ms => new Promise(r => setTimeout(r, D(ms * TSCALE)));
+const wait = ms => new Promise(r => sched(r, D(ms * TSCALE)));
 
 /* ================= 3D scene ================= */
 const SC = {cv: $('scene'), W: 340, H: 380, flashC: [1, 0.78, 0.45], hpGhost: 1, dust: [], t: 0, last: 0,
@@ -2457,17 +2550,18 @@ function drawScene() {
     {pos: SC.flashPos, c: SC.flashC, i: SC.flash * 7, k: 2.5}
   ];
   if (SC.temp) lights.push(SC.temp);
+  if (LOWPOWER) lights.splice(1, 2);
   const roots = [SC.table, SC.lamp, SC.gunShadow];
   if (SC.boss) roots.push(SC.boss.root, SC.handShadow);
   roots.push(SC.gun.g, SC.cuffs, ...SC.spent, ...SC.props);
-  render3D(c, W, H, roots, SC.cam, {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights});
+  render3D(c, W, H, roots, SC.cam, LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights});
   c.globalCompositeOperation = 'lighter';
   const bulb = project(SC.cam, [0, 2.18, -0.7], W, H);
   if (bulb) {
     const g = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], 44); g.addColorStop(0, 'rgba(255,220,150,.38)'); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(bulb[0] - 44, bulb[1] - 44, 88, 88);
     const by = bulb[1], bh = H * 0.52, lg = c.createLinearGradient(0, by, 0, by + bh); lg.addColorStop(0, 'rgba(255,214,150,.10)'); lg.addColorStop(1, 'rgba(255,214,150,0)');
     c.fillStyle = lg; c.beginPath(); c.moveTo(bulb[0] - 14, by); c.lineTo(bulb[0] + 14, by); c.lineTo(bulb[0] + W * 0.34, by + bh); c.lineTo(bulb[0] - W * 0.34, by + bh); c.closePath(); c.fill();
-    for (const d of SC.dust) { d.y += d.v * 0.016; if (d.y > 1) { d.y = 0; d.x = Math.random(); } const yy = by + d.y * bh, xx = bulb[0] + (d.x - 0.5) * (28 + d.y * W * 0.62) + Math.sin(SC.t + d.p) * 3; c.fillStyle = `rgba(255,230,190,${0.22 * (1 - d.y)})`; c.fillRect(xx, yy, 1.2, 1.2); }
+    if (!LOWPOWER) for (const d of SC.dust) { d.y += d.v * 0.016; if (d.y > 1) { d.y = 0; d.x = Math.random(); } const yy = by + d.y * bh, xx = bulb[0] + (d.x - 0.5) * (28 + d.y * W * 0.62) + Math.sin(SC.t + d.p) * 3; c.fillStyle = `rgba(255,230,190,${0.22 * (1 - d.y)})`; c.fillRect(xx, yy, 1.2, 1.2); }
   }
   if (SC.flash > 0.04) {
     const p = project(SC.cam, SC.flashPos, W, H);
@@ -2520,9 +2614,11 @@ function drawMenu(dt) {
 function scLoop(now) {
   requestAnimationFrame(scLoop);
   tickTweens(now);
-  if (now - SC.last < 28) return;
+  if (BOT) return;
+  const menuOn = $('ov-menu').classList.contains('show');
+  if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
-  if ($('ov-menu').classList.contains('show')) { drawMenu(dt); return; }
+  if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();
 }
@@ -2879,19 +2975,18 @@ const stageHeal = () => DIFF[S.diff].heal;
 function dealCount(pid) {
   if (S.mode === 'pvp') return 3;
   const ars = S.fate === 'arsenal' ? 2 : 0;
-  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; return n + (S.rel.bag || 0) + ars; }
+  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; return n + (S.rel.bag || 0) + ars; }
   let n = DIFF[S.diff].bItems[S.stage - 1]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
   return n + ars;
 }
 const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && BR('sharp'))) ? 3 : 2;
 const fateHp = f => f === 'bloodmoon' ? 2 : f === 'glass' ? -2 : 0;
 function hurt(pid, dmg) {
-  if (dmg <= 0) return 0;
-  const a = Math.min(S.armor[pid] || 0, dmg);
-  if (a) { S.armor[pid] -= a; dmg -= a; addLog('log_armor', {who: '@' + pid, n: a}); }
-  S.hp[pid] = Math.max(0, S.hp[pid] - dmg);
-  if (dmg && pid === 1) S.tookDmg = true;
-  return dmg;
+  const r = applyHit(S.hp[pid], S.armor[pid] || 0, dmg);
+  if (r.absorbed) addLog('log_armor', {who: '@' + pid, n: r.absorbed});
+  S.hp[pid] = r.hp; S.armor[pid] = r.armor;
+  if (r.lost && pid === 1) S.tookDmg = true;
+  return r.lost;
 }
 function heal(pid, n) { S.hp[pid] = Math.min(S.maxHp[pid], S.hp[pid] + n); }
 function rescue() {
@@ -2929,7 +3024,7 @@ function runCine(fn, done) {
   tok.finish = finish; cine = tok;
   Promise.resolve(fn(tok)).then(finish, finish);
 }
-const step = (tok, ms) => new Promise(r => setTimeout(() => r(tok.alive && tok.g === gen), RM ? 0 : ms * SPEED));
+const step = (tok, ms) => new Promise(r => sched(() => r(tok.alive && tok.g === gen), RM ? 0 : ms * SPEED));
 function skipCine() { if (cine) cine.finish(); }
 function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1', 'shake2', 'shake3'); c.innerHTML = ''; try { c.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
 function abortCine() {
@@ -2973,7 +3068,7 @@ function renderMenu() {
         <button class="tile" id="m-ach"><span>🏆</span>${t('m_ach')}</button>
         <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
       </div>
-      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button></div>
+      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button></div>
     </div>`);
   $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
@@ -2986,6 +3081,7 @@ function renderMenu() {
   $('m-cos').onclick = showCos;
   $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
   $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
+  $('m-power').onclick = () => { LOWPOWER = !LOWPOWER; store.set('br_lowpower', LOWPOWER); renderMenu(); };
   $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
 }
 function tabs(group, list, cur) { return `<div class="tabs">${list.map(k => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}">${t(group + '_' + k)}</button>`).join('')}</div>`; }
@@ -3219,6 +3315,8 @@ function armIdle() {
   const g0 = gen, mark = S.stats.shots + '|' + count(1) + '|' + S.mag.length;
   idleTm = setTimeout(() => { if (g0 === gen && S && !S.busy && !S.over && S.turn === 1 && !anyOverlay() && mark === S.stats.shots + '|' + count(1) + '|' + S.mag.length) taunt('idle', 0.8); }, 15000);
 }
+const gentleStage = () => !!S && S.mode === 'pve' && S.stage <= 2 && (S.diff === 'easy' || !stats.clears);
+const dealerResist = () => !!S && S.mode === 'pve' && S.boss && S.boss.id === 'dealer' && (S.diff === 'hard' || S.twisted);
 const overtime = () => S && S.mag !== undefined ? Math.max(0, (S.loadNo || 0) - 2) : 0;
 
 /* ---------- in-game fx ---------- */
@@ -3262,6 +3360,10 @@ function newRun(mode, talent, fate) {
     alert: 0, noItems: 0, hint: null, dcopy: null, tookDmg: false,
     stats: {dmg: 0, shots: 0}, log: [], phase: 'play', busy: false, viewer: 1, aiUses: 0, rewards: null, picks: 0, after: 'stage', enc: null, over: false, resume: 0
   };
+  if (mode === 'pve' && (S.diff === 'easy' || !stats.clears)) {
+    const i = S.order.indexOf('tactician');
+    if (i === 0 || i === 1) { const j = 2 + rnd(2); [S.order[i], S.order[j]] = [S.order[j], S.order[i]]; }
+  }
   let mh = mode === 'pvp' ? 6 : DIFF[S.diff].php;
   mh = Math.max(4, mh + fateHp(fate));
   S.maxHp[1] = mh; S.hp[1] = mh;
@@ -3294,7 +3396,7 @@ function eventStart(e, m) {
 function startLoad() {
   if (S.over) return;
   S.loadNo++; S.busy = true; S.heat = 0; S.saw = 0; S.sawKeep = false; S.resume = 0; sel = null; forgeSel = []; clearTable();
-  S.hint = null; S.sharedDeal = false; S.tray = []; S.forgeUsed = {1: 0, 2: 0}; S.event2 = null; S.jamFirst = false;
+  S.hint = null; S.sharedDeal = false; S.blindSelf = 0; S.tray = []; S.forgeUsed = {1: 0, 2: 0}; S.event2 = null; S.jamFirst = false;
   S.loadHit = 0; S.loadHitB = 0; S.leechUsed = false; S.leechB = false; S.coinB = false; S.goldUsed = false; S.oracleUsed = false;
   const total = Math.min(8, 2 + S.loadNo + rnd(3));
   let live = Math.random() < 0.5 ? Math.floor(total / 2) : Math.ceil(total / 2);
@@ -3307,7 +3409,14 @@ function startLoad() {
   if (S.boss.id === 'gambler') { S.know[1][0] = 1; S.know[2][0] = 1; }
   S.mag = m; S.gold = Array(total).fill(0);
   if (S.doubleEv) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
-  else { const chaos = S.fate === 'chaos'; S.event = (!chaos && S.loadNo === 1 && S.stage === 1 && pve()) ? 'normal' : weighted(chaos ? EVENTS.filter(e => e[0] !== 'normal') : EVENTS); }
+  else {
+    const chaos = S.fate === 'chaos';
+    let pool = EVENTS;
+    if (gentleStage()) pool = pool.filter(e => GENTLE_EV.includes(e[0]));
+    if (chaos) pool = pool.filter(e => e[0] !== 'normal');
+    if (pve() && R('gunsmith')) pool = pool.map(e => e[0] === 'misfire' ? [e[0], e[1] * 2] : e);
+    S.event = (!chaos && S.loadNo === 1 && S.stage === 1 && pve()) ? 'normal' : weighted(pool);
+  }
   eventStart(S.event, m); if (S.event2) eventStart(S.event2, m);
   addLog('log_loaded', {l: live, b: total - live});
   if (overtime()) addLog('log_ot', {n: overtime()});
@@ -3334,7 +3443,8 @@ function startLoad() {
     if (S.box && S.loadNo === 1) { deal(1, S.box); S.box = 0; }
     if (R('slaughter')) give(1, 'saw');
     if (R('stock') && S.loadNo === 1) deal(1, 2);
-    if (R('thief')) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length && count(1) < capOf()) { const k = pick(own); S.items[2][k]--; S.items[1][k]++; addLog('log_thief', {it: '#' + k}); } }
+    if (R('thief') && dealerResist() && count(2) <= 2) addLog('log_thief_block');
+    else if (R('thief')) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length && count(1) < capOf()) { const k = pick(own); S.items[2][k]--; S.items[1][k]++; addLog('log_thief', {it: '#' + k}); } }
     if (R('puppet') && S.cuffed === 0) { S.cuffed = 2; addLog('log_puppet'); }
     if (BR('slaughter')) give(2, 'saw');
     if (BR('thief')) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { const k = pick(own); S.items[1][k]--; give(2, k); addLog('log_stolen_d', {it: '#' + k}); } }
@@ -3362,7 +3472,7 @@ function beginTurn(pid) {
     render(); sfx('clank');
     return later(() => { S.busy = false; beginTurn(op); }, 1200);
   }
-  S.turn = pid; S.cuffLock[op] = false; S.aiUses = 0; S.deal = false; S.resume = 0; S.noItems = blockItems ? pid : 0;
+  S.turn = pid; S.cuffLock[op] = false; S.aiUses = 0; S.dShield = false; S.deal = false; S.resume = 0; S.noItems = blockItems ? pid : 0;
   if (!S.sawKeep) S.saw = 0;
   if (isAI(pid) && S.boss.id === 'doctor' && S.hp[2] < S.maxHp[2] && Math.random() < 0.2) { heal(2, 1); addLog('log_doctor'); }
   if (human(pid)) {
@@ -3390,34 +3500,39 @@ function canAct() { return !!S && !S.over && !S.busy && S.phase === 'play' && hu
 function dmgCalc(pid, target) {
   const i = S.mag.length - 1, gold = !!S.gold[i], known = S.know[1][i] === 1;
   const meHit = pve() && pid === 1 && target === 'enemy', bossHit = isAI(pid) && target === 'enemy';
-  const dealOn = S.deal || S.sharedDeal;
-  let add = S.fate === 'russian' ? 3 : 1;
-  if (S.twisted) add++;
-  if (S.fate === 'bloodmoon') add++;
-  if (pve() && pid === 1 && S.fate === 'glass') add++;
-  if (isAI(pid) && S.boss.phase2 && S.boss.id === 'butcher') add++;
-  if (ev('overheat')) add += S.heat;
+  const dealOn = S.deal || S.sharedDeal, adds = [], mults = [];
+  if (S.twisted) adds.push(['twisted', 1]);
+  if (S.fate === 'bloodmoon') adds.push(['bloodmoon', 1]);
+  if (pve() && pid === 1 && S.fate === 'glass') adds.push(['glass', 1]);
+  if (isAI(pid) && S.boss.phase2 && S.boss.id === 'butcher') adds.push(['butcher', 1]);
+  if (ev('overheat')) adds.push(['heat', S.heat]);
   if (meHit) {
-    if (R('hollow') && S.hp[2] === S.maxHp[2]) add++;
-    if (R('overkill')) add += S.loadHit;
-    if (set4('fire')) add++;
-    if (R('mark') && known) add++;
-    if (R('coldshot') && S.cuffed === 2) add++;
-    if (R('reactive') && S.reactive) add++;
+    if (R('hollow') && S.hp[2] === S.maxHp[2]) adds.push(['hollow', 1]);
+    if (R('overkill')) adds.push(['overkill', S.loadHit]);
+    if (set4('fire')) adds.push(['fire4', 1]);
+    if (R('mark') && known) adds.push(['mark', 1]);
+    if (R('coldshot') && S.cuffed === 2) adds.push(['coldshot', 1]);
+    if (R('reactive') && S.reactive) adds.push(['reactive', 1]);
   }
-  if (bossHit) { if (BR('hollow') && S.hp[1] === S.maxHp[1]) add++; if (BR('overkill')) add += S.loadHitB; }
-  if (gold) add += 2;
-  const mults = [];
-  if (S.saw === pid) mults.push(sawMult(pid));
-  if (meHit && R('golden') && !S.goldUsed) mults.push(2);
-  if (meHit && R('allin') && S.hp[1] <= 2) mults.push(2);
-  if (ev('stakes')) mults.push(2);
-  if (target === 'self') { if (dealOn) mults.push(2); if (ev('blood')) mults.push(2); }
-  mults.sort((x, y) => y - x);
-  let dmg = add; mults.slice(0, 2).forEach(x => { dmg *= x; });
-  const extra = Math.max(0, mults.length - 2); dmg += extra;
-  dmg += overtime();
-  return {dmg, extra, gold};
+  if (bossHit) { if (BR('hollow') && S.hp[1] === S.maxHp[1]) adds.push(['hollow', 1]); if (BR('overkill')) adds.push(['overkill', S.loadHitB]); }
+  if (gold) adds.push(['gold', 2]);
+  if (S.saw === pid) mults.push(['saw', sawMult(pid)]);
+  if (meHit && R('golden') && !S.goldUsed) mults.push(['golden', 2]);
+  if (meHit && R('allin') && S.hp[1] <= 2) mults.push(['allin', 2]);
+  if (ev('stakes')) mults.push(['stakes', 2]);
+  if (target === 'self') { if (dealOn && !(pid === 1 && pve() && set2('luck'))) mults.push(['deal', 2]); if (ev('blood')) mults.push(['blood', 2]); }
+  const victim = target === 'self' ? pid : 3 - pid;
+  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), armor: S.armor[victim] || 0});
+  return {dmg: r.raw, extra: r.extra, gold, net: r.net, absorbed: r.absorbed, steps: r.steps};
+}
+function dmgFormula(c) {
+  let out = '';
+  for (const [k, n] of c.steps) {
+    const op = k[0], key = op === 'b' ? 'base' : k.slice(1);
+    const name = t('fx_' + key);
+    out += op === 'b' ? `${name}${n}` : op === 'x' ? ` ×${name}${n}` : op === '-' ? ` −${name}${n}` : ` +${name}${n}`;
+  }
+  return `${out} = ${c.net}`;
 }
 
 /* ---------- shooting ---------- */
@@ -3427,14 +3542,14 @@ async function fire(target) {
   let res = null, next = op;
   const bang = () => {
     if (g0 !== gen || !S) return null;
-    if (ev('misfire') && S.jamFirst) {
+    if (ev('misfire') && S.jamFirst && !(isAI(pid) && R('gunsmith'))) {
       S.jamFirst = false; const [sh] = popShell(); S.tray.push(sh ? 'L' : 'B', '|');
       addLog('log_misfire', {who: '@' + pid, r: sh ? '$live' : '$blank'});
       if (S.saw === pid) S.sawKeep = true;
       if (sh && human(pid)) unlock(24);
       S.resume = pid; render(); res = {misfire: true, ejected: sh === 1}; return res;
     }
-    const calc = dmgCalc(pid, target), sawOn = S.saw === pid;
+    const calc = dmgCalc(pid, target), sawOn = S.saw === pid, knewIt = (S.know[pid] || [])[S.mag.length - 1] > 0;
     const [shell] = popShell();
     const live = shell === 1; S.tray.push(live ? 'L' : 'B');
     if (human(pid)) { S.stats.shots++; if (!BOT) { stats.shots++; saveStats(); if (stats.shots >= 100) unlock(28); } }
@@ -3473,6 +3588,7 @@ async function fire(target) {
       if (ev('echo')) { deal(pid, 1); addLog('log_echo', {who: '@' + pid}); }
       if (target === 'self') {
         S.streak[pid]++; if (human(pid) && S.streak[pid] >= 2) unlock(3);
+        if (pid === 1 && pve() && !knewIt) S.blindSelf = (S.blindSelf || 0) + 1;
         if (dealOn) {
           if (pid === 1 && pve() && R('jackpot')) { deal(1, 3); heal(1, 1); } else deal(pid, 2);
           addLog('log_deal_win'); if (human(pid)) unlock(14);
@@ -3560,7 +3676,8 @@ function useItem(name, pid) {
   if (!free) inv[name]--; else addLog('log_free', {it: '#' + name});
   sfx('item'); if (hum) countUse(name);
   if (pid === 1 && pve() && S.trap) { S.trap = false; addLog('log_trap', {it: '#' + name}); render(); fx.fail = true; return {st: 'used', fx}; }
-  if (S.jam[pid]) {
+  if (S.jam[pid] && pid === 2 && dealerResist() && !S.dShield) { S.dShield = true; addLog('log_dshield', {it: '#' + name}); }
+  else if (S.jam[pid]) {
     S.jam[pid] = false; addLog('log_jammed', {who: '@' + pid, it: '#' + name});
     if (human(op)) unlock(9);
     if (pid === 2 && pve() && R('jamsteal') && give(1, name)) addLog('log_jamsteal', {it: '#' + name});
@@ -3682,6 +3799,7 @@ async function forgeFx(a, b) {
 
 /* ---------- AI ---------- */
 function aiParams(pid) {
+  if (pid === 1 && BOT && window.__BOTSTYLE) { const bs = window.__BOTSTYLE; return {mistake: 0.04, smart: true, thr: bs === 'luck' ? 0.62 : bs === 'fire' ? 0.45 : 0.5, style: bs === 'fire' ? 'aggressive' : bs === 'ctrl' ? 'control' : bs === 'luck' ? 'luckbot' : undefined}; }
   if (pid === 1 || S.mode === 'pvp') return {mistake: 0.04, smart: true, thr: 0.5};
   const d = DIFF[S.diff];
   let mistake = d.mist[S.stage - 1];
@@ -3700,13 +3818,14 @@ async function aiStep() {
   const P = aiParams(me), inv = S.items[me], has = n => inv[n] > 0;
   const p = liveProb(me), unknown = p > 0 && p < 1, sawReady = S.saw !== me;
   let pickIt = null;
-  if (ev('misfire') && S.jamFirst) { later(() => fire('self'), isAI(me) ? 350 : 30); return; }
+  if (ev('misfire') && S.jamFirst && !(isAI(me) && R('gunsmith'))) { later(() => fire('self'), isAI(me) ? 350 : 30); return; }
   const st = P.style;
   if (S.aiUses < 7 && S.noItems !== me) {
     if (st === 'control' && has('jammer') && !S.jam[op] && count(op) >= 1) pickIt = 'jammer';
     else if (st === 'card' && unknown && has('phone') && S.mag.length >= 2) pickIt = 'phone';
     else if (st === 'card' && unknown && p < 0.5 && has('beer') && S.mag.length >= 2 && !has('magnifier')) pickIt = 'beer';
     else if (st === 'aggressive' && p >= 0.5 && has('saw') && sawReady) pickIt = 'saw';
+    else if ((st === 'control' || st === 'card') && P.smart && (S.blindSelf || 0) >= 2 && unknown && p < 0.5 && has('inverter')) { pickIt = 'inverter'; S.blindSelf = 0; addLog('log_ai_read'); }
     if (!pickIt && S.jam[me] && P.smart && count(me) >= 2) pickIt = ['pills','beer','phone','mirror','jammer','smoke','inverter','magnifier','cuffs','saw'].find(has);
     if (!pickIt) {
       if (S.hp[me] < S.maxHp[me] && has('smoke')) pickIt = 'smoke';
@@ -3815,7 +3934,7 @@ function endDuel() {
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
   prevHp = null; render();
   S.over = false;
-  S.picks = S.fate === 'greedy' ? 2 : 1; S.after = 'stage';
+  S.picks = S.fate === 'greedy' ? 2 : 1; S.after = 'stage'; S.rerolled = false;
   S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3);
   S.phase = 'reward'; store.set(SAVE_KEY, S);
   showReward();
@@ -3831,15 +3950,22 @@ function showReward() {
   show('ov-reward', `${head}${S.picks > 1 ? `<p class="stats" style="--i:${i++}">${t('pick_more', {n: S.picks})}</p>` : ''}
     ${S.rewards.map(id => relicCard(id, i++)).join('')}
     <div class="row" style="--i:${i++}">
-      ${S.after === 'stage' ? `<button class="chip" id="rw-skip">${t('skip_heal')}</button>` : ''}
+      ${S.after === 'stage' ? `<button class="chip" id="rw-skip">${t('skip_heal')}</button><button class="chip" id="rw-reroll" ${S.chips >= 3 && !S.rerolled ? '' : 'disabled'}>${S.rerolled ? t('reroll_used') : t('refresh', {n: 3})}</button>` : ''}
       ${S.after === 'merchant' ? `<button class="chip" id="rw-refresh" ${S.chips >= 1 ? '' : 'disabled'}>${t('refresh', {n: 1})}</button>` : ''}
       <button class="chip" id="rw-build">🧬 ${t('build')}</button>
     </div>`);
   $('ov-reward').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chooseReward(b.dataset.r));
   const sk = $('rw-skip'); if (sk) sk.onclick = () => { heal(1, 2); S.picks = 1; chooseReward(null); };
+  const rr = $('rw-reroll'); if (rr) rr.onclick = () => { if (S.chips < 3 || S.rerolled) return; S.chips -= 3; S.rerolled = true; sfx('coin'); S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3); store.set(SAVE_KEY, S); showReward(); };
   const rf = $('rw-refresh'); if (rf) rf.onclick = () => { if (S.chips < 1) return; S.chips--; sfx('coin'); S.rewards = rollRelics(3, {rare: true}); store.set(SAVE_KEY, S); showReward(); };
   $('rw-build').onclick = () => showBuild(true);
-  if (BOT) later(() => chooseReward(S.rewards.length ? S.rewards[0] : null), 5);
+  if (BOT) later(() => {
+    const bs = window.__BOTSTYLE, tag = {fire: 'fire', ctrl: 'ctrl', luck: 'luck'}[bs];
+    let id = S.rewards.length ? S.rewards[0] : null;
+    if (tag) { const pref = S.rewards.find(x => relTags(x).includes(tag)); if (pref) id = pref; }
+    if (id) { S.relAt = S.relAt || {}; if (!(id in S.relAt)) S.relAt[id] = S.stage; }
+    chooseReward(id);
+  }, 5);
 }
 function chooseReward(id) {
   if (id) applyRelic(id);
@@ -3970,7 +4096,12 @@ function showEnd(title, desc, color, kind, cls) {
 function report(r) {
   if (!BOT) return;
   (window.__results = window.__results || []).push(r);
-  if (window.__LOOP) setTimeout(() => { hideAll(); if (r.mode === 'pvp') newRun('pvp', null, null); else newRun('pve', pick(TALENTS).id, window.__FATE || pick(Object.keys(FATES))); }, 0);
+  r.relAt = S && S.relAt ? Object.assign({}, S.relAt) : {}; r.rels = S && S.rel ? Object.keys(S.rel) : []; r.talent = S && S.talent; r.diff = S && S.diff;
+  if (window.__LOOP) setTimeout(() => {
+    hideAll(); if (r.mode === 'pvp') return newRun('pvp', null, null);
+    const bs = window.__BOTSTYLE, tal = {fire: 'eye', ctrl: 'pack', luck: 'luck'}[bs] || pick(TALENTS).id;
+    newRun('pve', tal, window.__FATE || pick(Object.keys(FATES)));
+  }, 0);
 }
 
 /* ---------- save ---------- */
@@ -4012,6 +4143,48 @@ $('evt').onclick = () => openSheet('event');
 $('fatep').onclick = () => openSheet('fate');
 $('boss').onclick = () => openSheet('boss');
 $('table').addEventListener('click', e => { if (sel && !$('layer').contains(e.target) && e.target.id !== 'evt' && e.target.id !== 'fatep') { sel = null; forgeSel = []; render(); } });
+
+/* ---------- hold to peek (touch) / hover (mouse) ---------- */
+const PEEK = {tm: 0, fired: false};
+function peekHtml(el) {
+  if (!S) return '';
+  const card = (icon, title, body, tc) => `<div class="pk-i">${icon}</div><div><b ${tc ? `style="color:${tc}"` : ''}>${esc(title)}</b>${body}</div>`;
+  const line = x => `<span>${esc(x)}</span>`;
+  if (el.id === 'b-self' || el.id === 'b-enemy') {
+    if (!S.mag.length || !S.turn) return '';
+    const tg = el.id === 'b-self' ? 'self' : 'enemy', c = dmgCalc(S.turn, tg);
+    return card('🧮', t(tg === 'self' ? 'fx_title_self' : 'fx_title_enemy'), `<span class="pk-f">${esc(dmgFormula(c))}</span>${line(t('fx_note'))}`);
+  }
+  if (el.id === 'evt') { const evs = [S.event, S.event2].filter(Boolean); return card(evs.map(e => EV_ICON[e]).join(''), evs.map(e => t('ev_' + e)).join(' + '), evs.map(e => line(t('evd_' + e))).join('')); }
+  if (el.id === 'fatep') return S.fate ? card(FATES[S.fate], t('fate_lbl') + ' · ' + t('f_' + S.fate), line(t('fd_' + S.fate))) : '';
+  if (el.id === 'boss') {
+    if (S.mode === 'pvp') return '';
+    const b = S.boss.id; return card(BOSSES[b].icon, t('b_' + b), line(t('lb_passive') + '：' + t('p_' + b)) + line(t('en_' + b)) + line(t('lb_style') + '：' + t('ai_' + BOSSES[b].style)));
+  }
+  const k = el.dataset.k;
+  if (k && ITEMS.includes(k)) return card(ICON[k], t('i_' + k), `${tierBadge(ITEM_TIER[k])}${line(t('d_' + k))}`, tierCol(ITEM_TIER[k]));
+  return '';
+}
+function peekShow(html) {
+  let el = $('peek'); if (!el) { el = document.createElement('div'); el.id = 'peek'; $('app').appendChild(el); }
+  el.innerHTML = html; el.className = 'show';
+}
+function peekHide() { const el = $('peek'); if (el) el.className = ''; }
+const PEEK_SEL = '#b-self,#b-enemy,#evt,#fatep,#boss,#hand .it[data-k],#oppitems .oi[data-k]';
+$('app').addEventListener('pointerdown', e => {
+  const el = e.target.closest(PEEK_SEL); PEEK.fired = false; clearTimeout(PEEK.tm);
+  if (!el || e.pointerType === 'mouse') return;
+  PEEK.tm = setTimeout(() => { const h = peekHtml(el); if (h) { PEEK.fired = true; peekShow(h); buzz(10); } }, 300);
+});
+const peekEnd = () => { clearTimeout(PEEK.tm); if (PEEK.fired) peekHide(); };
+['pointerup', 'pointercancel'].forEach(n => $('app').addEventListener(n, peekEnd));
+document.addEventListener('click', e => { if (PEEK.fired) { PEEK.fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+$('app').addEventListener('contextmenu', e => { if (e.target.closest(PEEK_SEL)) e.preventDefault(); });
+$('app').addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return; const el = e.target.closest(PEEK_SEL); if (!el) return;
+  clearTimeout(PEEK.tm); PEEK.tm = setTimeout(() => { const h = peekHtml(el); if (h) peekShow(h); }, 350);
+});
+$('app').addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest(PEEK_SEL); if (el && !el.contains(e.relatedTarget)) { clearTimeout(PEEK.tm); peekHide(); } });
 
 /* ---------- render ---------- */
 function renderSheet(v) {
@@ -4081,7 +4254,7 @@ function render() {
   $('melbl').textContent = pvp ? t('p' + botId) : t('you');
   const g = S.guts[botId] || 0;
   $('guts').innerHTML = `<span class="gl">${t('guts')}</span>${[0, 1, 2].map(i => `<i class="gp ${i < g ? 'on' : ''} ${S.mini[botId] ? 'full' : ''}"></i>`).join('')}`;
-  const oi = ITEMS.filter(k => S.items[topId][k] > 0).map(k => `<span class="oi" style="--tc:${tierCol(ITEM_TIER[k])}">${ICON[k]}${S.items[topId][k] > 1 ? '×' + S.items[topId][k] : ''}</span>`).join('');
+  const oi = ITEMS.filter(k => S.items[topId][k] > 0).map(k => `<span class="oi" data-k="${k}" style="--tc:${tierCol(ITEM_TIER[k])}">${ICON[k]}${S.items[topId][k] > 1 ? '×' + S.items[topId][k] : ''}</span>`).join('');
   $('oppitems').innerHTML = oi || '<span style="opacity:.4">—</span>';
   const tb = $('turn'), mine = pvp || S.turn === 1;
   const tt = !S.mag.length ? '' : pvp ? t('turn_of', {who: t('p' + S.turn)}) : S.turn === 1 ? t('your_turn') : t('their_turn', {who: t('b_' + b)});
@@ -4137,11 +4310,11 @@ function render() {
   $('t-self').textContent = t('shoot_self');
   $('t-enemy').textContent = t('shoot_enemy', {who: pvp ? t('p' + (3 - S.turn)) : t('b_' + b)});
   if (ok) {
-    const pid = S.turn, de = dmgCalc(pid, 'enemy').dmg, ds = dmgCalc(pid, 'self').dmg;
+    const pid = S.turn, ce = dmgCalc(pid, 'enemy'), cs = dmgCalc(pid, 'self'), de = ce.net, ds = cs.net;
     const calc = pve() && R('calc'), pl = calc ? Math.round(liveProb(1) * 100) : 0;
     const selfExtra = (S.deal || S.sharedDeal) ? t('sub_deal') : S.mini[pid] ? t('mini_sub') : ev('blood') ? t('sub_self_blood') : t('pv_keep');
     $('s-self').textContent = `${t('pv_self', {d: ds})} · ${selfExtra}${calc ? ' · ' + t('pv_blankp', {p: 100 - pl}) : ''}`;
-    $('s-enemy').textContent = `${t('pv_enemy', {d: de})}${S.armor[3 - pid] ? ' 🛡' + S.armor[3 - pid] : ''}${calc ? ' · ' + t('pv_livep', {p: pl}) : ''}`;
+    $('s-enemy').textContent = `${t('pv_enemy', {d: de})}${ce.absorbed ? ' ' + t('pv_armor', {n: ce.absorbed}) : ''}${calc ? ' · ' + t('pv_livep', {p: pl}) : ''}`;
   } else { $('s-self').textContent = t('sub_self'); $('s-enemy').textContent = t('sub_enemy'); }
 }
 

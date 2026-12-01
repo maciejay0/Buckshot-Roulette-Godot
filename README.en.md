@@ -6,10 +6,12 @@
 >
 > A strategic web remake of *Buckshot Roulette*. It adds Roguelite builds, six demons with their own mechanics, a hand-made 3D renderer and a full collection system. It ships as a single HTML file that runs in a mobile browser.
 
+<p align="center"><img src="docs/demo.gif" width="280" alt="Buckshot Reborn gameplay"></p>
+
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v27**. The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
+Current version: **v28** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
 
 ---
 
@@ -69,7 +71,8 @@ Items come in 4 tiers by strength. The stronger the item, the rarer it is: white
 Use an item 12 times to unlock its own **skin and activation effect**, such as the Obsidian Saw, Golden Cuffs or Yin-Yang Inverter.
 
 ### 4. Every shot is a decision
-- **Damage preview:** The fire buttons show how much HP a live shell would take. Every bonus and multiplier is already included, and the demon's armor is shown.
+- **Damage preview:** The fire buttons show how much HP a live shell would take, with every bonus, multiplier and armor already applied. Hold a button to see the full formula, e.g. `base 1 ×saw 2 +overtime 1 −armor 1 = 2`.
+- **Hold to peek:** Press and hold (or hover) an item, event, fate or the demon card to see a floating explanation; release to close it.
 - **Multiplier cap:** A shot uses at most two ×2 multipliers. Each extra one only adds +1, so there are no instant kills.
 - **Overtime:** From the 3rd load of a duel, live damage gains +1 per load. This breaks stalemates and resets when the demon falls.
 - **Courage gauge:** Blanks fired into yourself fill the gauge. When it is full, your next self-shot becomes a "mini deal".
@@ -84,6 +87,8 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 
 ### 6. More
 - **Difficulty:** Easy, Normal and Hard, plus a Twisted mode. Hard aims to be "hard, not hopeless".
+- **Gentle start:** Until you clear the campaign once, stages 1–2 only use simple events and the Tactician stays out of them.
+- **Power saving mode:** Caps at about 30 FPS and turns off some lighting effects for low-end phones.
 - **Local versus mode:** Two players share one device. A hand-off screen between turns keeps each player's intel private.
 - Chinese / English / Japanese UI, autosave, and Continue from the main menu.
 
@@ -94,7 +99,8 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
   - The demons, table, gun and items are all built in code.
 - **Procedural Web Audio:** Gunshots, item sounds and the demons' "voices" are all synthesized live. Device text-to-speech is available as an option.
 - **Build:** Source modules live in `web/src/`. `web/build.sh` joins them into the single file `web/index.html`.
-- **Balance testing:** Balance is tuned with simulated games played by a bot. Current bot clear rates are about 50% on Normal and about 20–25% on Hard.
+- **Rules and tests:** Damage resolution is a pure module, `web/src/rules.js`, with unit tests (`node web/tools/test_rules.js`).
+- **Balance testing:** Large bot simulations, with a baseline bot plus firepower, control and luck build bots. About 4,400 runs for v28. Baseline bot clear rates: Easy ~93%, Normal ~50%, Hard ~22%. Scripts are in `web/tools/`.
 
 ## 🚀 How to run
 ```bash
@@ -110,7 +116,7 @@ See [web/README.md](web/README.md) for details (in Chinese).
 ## 📁 Repository layout
 | Path | Contents |
 | :--- | :--- |
-| `web/` | **Current web edition v27**: playable `index.html`, `src/` source code, build script |
+| `web/` | **Current web edition v28**: playable `index.html`, `src/` source code, build script |
 | `恶魔轮盘/buckshot-roguelike/` | Godot prototype |
 | `恶魔轮盘日志/` | Earlier web versions, design notes, icons and sound files |
 
