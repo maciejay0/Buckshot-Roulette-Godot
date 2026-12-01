@@ -1,5 +1,7 @@
 # 🔫 Buckshot Reborn · 恶魔轮盘
 
+**中文** | [English](README.en.md) | [日本語](README.ja.md)
+
 > **"High Risk, High Reward."**
 >
 > 一个网页版的《Buckshot Roulette》策略重构：加入了 Roguelite 构筑、六个各有机制的恶魔、自制 3D 渲染和完整的收集系统。单个 HTML 文件，手机浏览器直接玩。
