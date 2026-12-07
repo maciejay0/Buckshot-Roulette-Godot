@@ -35,6 +35,7 @@ document.addEventListener('keydown', e => {
   const k = e.code, q = $('qte');
   /* QTE first: space / enter / arrows */
   if (q && !q.classList.contains('done')) {
+    if (window.__qkey && window.__qkey(k, true, e.repeat)) { if (k !== 'Escape' && k !== 'Tab') e.preventDefault(); return; }
     const sp = k === 'Space' || k === 'Enter' || k === 'NumpadEnter';
     if (sp && !e.repeat) { press(q.querySelector('.qring') || q.querySelector('.qmash') || q.querySelector('.qhold')); e.preventDefault(); }
     if (k in KEY_DIR && !e.repeat) { press(q.querySelector(`.qpad [data-d="${KEY_DIR[k]}"]`)); e.preventDefault(); }
@@ -74,6 +75,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => {
   const q = $('qte');
+  if (window.__qkey) window.__qkey(e.code, false, false);
   if (q && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) release(q.querySelector('.qhold'));
 });
 function digit(code) { const m = /^(Digit|Numpad)([1-9])$/.exec(code); return m ? +m[2] : 0; }

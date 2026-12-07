@@ -473,3 +473,60 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
   #sidelog .slh{font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:2px}
   #sidelog .sl{line-height:1.35}#sidelog .sl.new{color:#fff}
 }
+/* v34: QTE mini-games + arcade */
+.qcv{display:block;width:100%;max-width:min(100%,calc(46vh * 1.5));aspect-ratio:3/2;height:auto;border-radius:10px;border:1px solid #3a322c;background:#0b0908;touch-action:none;margin:0 auto}
+.qte .qw{min-height:0}
+.qbtn{width:100%;max-width:min(100%,calc(46vh * 1.5));padding:12px;border-radius:12px;background:#2a2119;border:1px solid var(--gold);color:var(--gold);font-weight:700;font-size:16px;touch-action:none}
+.qbtn.on{background:var(--gold);color:#1a140e}
+.qte .qbox{width:min(100%,380px)}
+.hubg button.wide{grid-column:1/-1;min-height:74px;flex-direction:row;gap:12px}
+.hubg button.wide span{font-size:28px}
+.mgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.mgc{position:relative;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;background:#191715;border:1px solid #3a3533;color:#e6dcc6;min-height:56px}
+.mgc.atk{border-color:#5a2a2a}
+.mgc span{grid-row:1/3;font-size:24px;text-align:center}.mgc b{font-size:14px;color:var(--gold)}.mgc small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgc i{position:absolute;right:8px;top:6px;font-style:normal;font-size:11px}
+.mgc:active{border-color:var(--gold)}
+@media (orientation:landscape) and (max-height:500px){.qcv,.qbtn{max-width:min(100%,calc(52vh * 1.5))}.qte .qbox{gap:6px;padding:10px}.qte .qhd small{display:none}}
+/* v34: manga entrance */
+#cine.manga{background:#e9e2d2;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.2px);background-size:5px 5px}
+#cine.manga .mgp{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px calc(48px + env(safe-area-inset-bottom)) 12px;display:grid;grid-template-columns:1fr;grid-template-rows:21% 30% 1fr;gap:12px}
+#cine.manga .mp{position:relative;border:4px solid #0d0d0d;background:#f5f1e7;overflow:hidden;opacity:0;box-shadow:5px 5px 0 rgba(0,0,0,.25)}
+#cine.manga .mp canvas{position:absolute;inset:0;width:100%;height:100%}
+#cine.manga .p1{transform:rotate(-.8deg)}#cine.manga .p2{transform:rotate(.7deg)}#cine.manga .p3{transform:rotate(-.4deg)}
+#cine.manga .sfx{position:absolute;z-index:2;font-weight:900;font-style:italic;font-family:"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;color:#111;-webkit-text-stroke:5px #fff;paint-order:stroke fill;letter-spacing:-.04em;opacity:0;transform:rotate(-10deg);white-space:nowrap;line-height:1}
+#cine.manga .s1{right:6%;top:10%;font-size:clamp(30px,9vw,64px)}
+#cine.manga .s2{right:5%;top:24%;font-size:clamp(40px,13vw,96px);color:#c41d22}
+#cine.manga .bub{position:absolute;z-index:2;left:5%;top:12%;max-width:52%;background:#fff;border:3px solid #111;border-radius:50% / 42%;padding:14px 18px;font-weight:800;font-size:clamp(13px,3.6vw,17px);color:#111;line-height:1.35;text-align:center;opacity:0}
+#cine.manga .bub::after{content:"";position:absolute;right:-16px;bottom:18%;border:10px solid transparent;border-left:18px solid #111;transform:rotate(18deg)}
+#cine.manga .bub span{display:block;min-height:1.3em}
+#cine.manga .cap{position:absolute;z-index:3;left:4%;top:5%;max-width:min(56%,340px);background:#fff;border:3px solid #111;padding:6px 9px;color:#111;font-size:clamp(11px,3vw,13px);line-height:1.35;opacity:0;text-align:left}
+#cine.manga .cap .kick{font-size:11px;letter-spacing:.2em;color:#555;opacity:1;font-weight:700}
+#cine.manga .nmb{position:absolute;z-index:2;left:0;right:0;bottom:6%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;opacity:0;padding-left:5%}
+#cine.manga .ep{background:#111;color:#fff;font-weight:800;font-size:clamp(12px,3.4vw,16px);padding:3px 10px;transform:skewX(-10deg)}
+#cine.manga .nm{background:#c41d22;color:#fff;font-size:clamp(34px,11vw,64px);line-height:1;padding:4px 22px 6px 14px;transform:skewX(-10deg);-webkit-text-stroke:2px #111;paint-order:stroke fill;box-shadow:4px 4px 0 #111}
+#cine.manga .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-width:90%}
+#cine.manga .pips .pip{width:16px;height:9px;background:#bbb;border:1px solid #111}
+#cine.manga .pips .pip.on{background:#c41d22}
+#cine.manga .skip{color:#333}
+@media (orientation:landscape){
+  #cine.manga .mgp{grid-template-columns:40% 1fr;grid-template-rows:44% 1fr;inset:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  #cine.manga .p1{grid-column:1;grid-row:1}#cine.manga .p2{grid-column:1;grid-row:2}#cine.manga .p3{grid-column:2;grid-row:1/3}
+  #cine.manga .s1{font-size:clamp(28px,5vw,60px)}#cine.manga .s2{font-size:clamp(40px,8vw,110px)}
+  #cine.manga .nm{font-size:clamp(32px,6vw,72px)}#cine.manga .bub{font-size:clamp(12px,1.7vw,17px)}
+}
+/* v34: staged demon attacks */
+#atkban{position:absolute;left:50%;top:42%;z-index:8;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;text-align:center;white-space:nowrap}
+#atkban.pre small{font-size:13px;letter-spacing:.3em;color:#ffb3a8;text-shadow:0 2px 8px #000}
+#atkban.pre b{font-size:clamp(30px,9vw,52px);color:#fff;background:#b3161c;padding:2px 18px 4px;transform:skewX(-10deg);box-shadow:0 0 0 3px #110a0a,0 8px 30px rgba(229,56,59,.6);text-shadow:2px 2px 0 #000}
+#atkban.post{top:30%;max-width:86%;white-space:normal}
+#atkban.post b{font-size:clamp(24px,7vw,40px);padding:0 14px;transform:skewX(-10deg);text-shadow:2px 2px 0 #000}
+#atkban.post span{font-size:14px;color:#efe6d4;background:rgba(10,8,8,.82);padding:4px 10px;border-radius:8px;margin-top:4px}
+#atkban.post.r-perfect b{color:#ffd36b}#atkban.post.r-good b{color:#7fe0a0}#atkban.post.r-fail b{color:#ff5a5a}
+.qbv{position:relative;flex:none;width:60px;height:60px;border-radius:10px;overflow:hidden;border:2px solid var(--live);box-shadow:0 0 14px rgba(229,56,59,.45)}
+.qbv canvas{width:100%;height:100%;display:block}
+.qbvfx{position:absolute;right:-2px;top:-4px;font-style:normal;font-size:20px;opacity:0}
+.qbvfx.pop{animation:qbvpop .6s ease-out}
+@keyframes qbvpop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1) translateY(-8px)}}
+#table .hud{transition:opacity .35s}
+#app.atkcam #table .hud,#app.atkcam #table .fatepill,#app.atkcam #table .evpill{opacity:0}

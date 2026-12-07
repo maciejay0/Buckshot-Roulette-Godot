@@ -155,11 +155,11 @@ function runCine(fn, done) {
 }
 const step = (tok, ms) => new Promise(r => sched(() => r(tok.alive && tok.g === gen), RM ? 0 : ms * SPEED));
 function skipCine() { if (cine) cine.finish(); }
-function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1', 'shake2', 'shake3'); c.innerHTML = ''; try { c.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
+function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1', 'shake2', 'shake3', 'manga'); c.innerHTML = ''; try { c.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
 function abortCine() {
   if (cine) { cine.alive = false; cine.done = true; cine = null; }
   closeCine(); $('table').classList.remove('cine'); $('layer').innerHTML = ''; $('fx').innerHTML = '';
-  $('app').classList.remove('tense'); PF.list = [];
+  $('app').classList.remove('tense', 'atkcam'); SC.atk = false; PF.list = [];
 }
 $('cine').onclick = skipCine;
 $('layer').onclick = skipCine;
@@ -514,7 +514,7 @@ function startDuel() {
   S.reactive = false; S.tookDmg = false; S.dcopy = null; S.dig = 0; S.dieLine = ''; S.winLine = '';
   S.turn = 1; S.viewer = 1; S.log = []; S.phase = 'play'; S.over = false; S.mag = []; S.gold = []; S.tray = []; S.know = {1: [], 2: []}; S.resume = 0; S.event = 'normal';
   S.busy = true; prevHp = null; prevHand = null; setBoss(S.boss.id); clearTable(); render();
-  introCine(startLoad);
+  (mangaOk() ? mangaIntro : introCine)(startLoad);
 }
 function eventStart(e, m) {
   const cur = m.length - 1;
@@ -595,7 +595,7 @@ function startLoad() {
     const a = take(1), b = take(2); a.forEach(k => give(2, k)); b.forEach(k => give(1, k)); deal(1, 1); deal(2, 1); addLog('log_swap');
   }
   render();
-  loadCine(live, total - live, () => { S.busy = false; if (S.loadNo === 1) taunt('intro'); else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
+  loadCine(live, total - live, () => { S.busy = false; if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
 }
 
 function beginTurn(pid) {

@@ -29,12 +29,14 @@ function showCollect() {
       <button id="m-ach"><span>🏆</span><b>${t('m_ach')}</b><small>${ach.length}/${ACH_N}</small></button>
       <button id="m-cos"><span>🎨</span><b>${t('m_cos')}</b><small>${cosN}/${cosM}</small></button>
       <button id="m-stats"><span>📊</span><b>${t('m_stats_t')}</b><small>${t('hub_stats_d', {n: stats.duels || 0})}</small></button>
+      <button id="m-arcade" class="wide"><span>🕹</span><b>${t('mg_arcade')}</b><small>${t('mg_arcade_s', {n: Object.keys(mgBest).length, m: MG_IDS.length})}</small></button>
     </div>
     <button class="mbtn" id="hub-back">${t('back')}</button>`);
   $('m-codex').onclick = () => showCodex();
   $('m-ach').onclick = showAch;
   $('m-cos').onclick = showCos;
   $('m-stats').onclick = () => showStats();
+  $('m-arcade').onclick = () => showArcade();
   $('hub-back').onclick = () => renderMenu();
 }
 /* settings: language, sound, voice, power saving, QTE */
