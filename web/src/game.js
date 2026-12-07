@@ -590,12 +590,9 @@ function startLoad() {
     if (BR('slaughter')) give(2, 'saw');
     if (BR('thief')) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { const k = pick(own); S.items[1][k]--; give(2, k); addLog('log_stolen_d', {it: '#' + k}); } }
   }
-  if (ev('swap')) {
-    const take = pid => { const out = []; for (let i = 0; i < 2; i++) { const own = ITEMS.filter(k => S.items[pid][k] > 0); if (!own.length) break; const k = pick(own); S.items[pid][k]--; out.push(k); } return out; };
-    const a = take(1), b = take(2); a.forEach(k => give(2, k)); b.forEach(k => give(1, k)); deal(1, 1); deal(2, 1); addLog('log_swap');
-  }
   render();
-  loadCine(live, total - live, () => { S.busy = false; if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
+  /* v35: the swap happens after the load is shown, so you can watch the items change hands */
+  loadCine(live, total - live, async () => { if (ev('swap')) { const g0 = gen; await swapItems(); if (g0 !== gen || !S || S.over) return; } S.busy = false; if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
 }
 
 function beginTurn(pid) {
@@ -919,7 +916,13 @@ function useItem(name, pid) {
         adrenCheck();
       }
       break;
-    case 'jammer': S.jam[op] = true; addLog('log_jammer', {who, tg: '@' + op}); break;
+    case 'jammer': {
+      /* v35: works with a chance — 50% at first, +10% after each miss, back to 50% once it works */
+      const ch = jamChance(pid);
+      if (Math.random() < ch) { S.jam[op] = true; S.jamCh[pid] = 0.5; addLog('log_jammer', {who, tg: '@' + op}); }
+      else { S.jamCh[pid] = Math.min(1, Math.round((ch + 0.1) * 10) / 10); addLog('log_jam_miss', {who, p: Math.round(S.jamCh[pid] * 100)}); fx.fail = true; }
+      break;
+    }
     case 'mirror': {
       const own = ITEMS.filter(k => S.items[op][k] > 0), k = pick(own);
       S.items[op][k]--; S.items[pid][k]++; fx.stolen = k; addLog('log_mirror', {who, tg: '@' + op, it: '#' + k}); break;
@@ -1418,6 +1421,7 @@ function renderSheet(v) {
   } else {
     if (!(S.items[v] && S.items[v][sel] > 0)) { sel = null; sh.className = ''; sh.innerHTML = ''; return; }
     icon = ICON[sel]; title = t('i_' + sel); desc = t('d_' + sel); tc = tierCol(ITEM_TIER[sel]);
+    if (sel === 'jammer') desc += ' ' + t('jam_now', {p: Math.round(jamChance(v) * 100)});
     const ok = canAct() && S.noItems !== S.turn;
     useBtn = `<button class="use" id="sh-use" ${ok ? '' : 'disabled'}>${ok ? t('use') : t('not_now')}</button>`;
   }

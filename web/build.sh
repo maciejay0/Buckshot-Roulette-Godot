@@ -9,7 +9,7 @@ cd "$(dirname "$0")/src"
   printf '</style></head><body>\n'
   cat body.html
   printf '<script>\n'
-  cat a_head.js rules.js text.js text_v23.js taunts.js text_ja.js text_v28.js text_v29.js text_v30.js text_v31.js text_v32.js text_v33.js text_v34.js b_core.js engine.js runtime.js game.js game30.js game31.js game33.js game34.js game29.js
+  cat a_head.js rules.js text.js text_v23.js taunts.js text_ja.js text_v28.js text_v29.js text_v30.js text_v31.js text_v32.js text_v33.js text_v34.js text_v35.js b_core.js engine.js runtime.js game.js game30.js game31.js game33.js game34.js game35.js game29.js
   printf '</script></body></html>\n'
 } > ../index.html
 cp pwa/* ../
