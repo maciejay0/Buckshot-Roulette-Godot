@@ -70,8 +70,9 @@ function setHands(pid) {
 }
 function setBoss(id) {
   SC.dying = false;
-  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
+  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
+  setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
   { const m = mesh(); for (const x of [-0.25, 0.25]) add(m, gCyl(1, 1, 0.002, 12), X(mT(x, 0.752, -0.82), mS(0.11, 1, 0.08)), SHADOW); SC.handShadow = O(m, null, 0.5); }
   setRage(!!(S && S.boss && S.boss.phase2));
@@ -464,6 +465,7 @@ function bossCineLoop(cv, tok, mode) {
 async function bossDeathAnim() {
   const B = SC.boss; if (!B || !FXON()) return;
   SC.dying = true; SC.rage = false; sfx('hurt'); buzz([60, 40, 120]);
+  setLayer(B.root, 0); // falling back behind the table: sort it against the table again
   const e0 = B.eye.slice(), dir = Math.random() < 0.5 ? -1 : 1;
   await tween(320, k => { B.root.rot = [0.1 * Math.sin(k * Math.PI), 0, dir * 0.08 * k]; B.root.pos = [0, -0.03 * k, -1.45]; });
   await wait(260);
