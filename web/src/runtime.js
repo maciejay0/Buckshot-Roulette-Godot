@@ -88,7 +88,7 @@ function setRage(on) {
   SC.rage = on; const B = SC.boss; if (!B) return;
   const c = on ? [255, 40, 30] : B.eyeBase; for (let i = 0; i < 3; i++) B.eye[i] = c[i];
 }
-function resetScene() { clearTable(); SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false; SC.base.pos = [0, 1.42, 1.75]; SC.gunBusy = false; SC.sawAnim = false; SC.cuffsAnim = false; SC.noise = null; SC.flash = 0; $('app').classList.remove('tense'); }
+function resetScene() { clearTable(); SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false; SC.base.pos = [0, 1.42, 1.75]; SC.base.tgt = BASE_TGT.slice(); SC.gunBusy = false; SC.sawAnim = false; SC.cuffsAnim = false; SC.noise = null; SC.flash = 0; $('app').classList.remove('tense'); }
 function clearTable() { SC.spent = []; SC.props = []; SC.temp = null; SC.gun.bar.scl = [1, 1, 1]; SC.gun.pump.pos = [0.36, -0.03, 0]; }
 function spawnSpent(live, pos, vel) {
   const o = buildShell(live); o.pos = pos.slice(); o.v = vel; o.spin = [(Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18]; o.rest = false;

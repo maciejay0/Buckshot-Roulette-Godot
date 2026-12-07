@@ -159,7 +159,7 @@ function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1',
 function abortCine() {
   if (cine) { cine.alive = false; cine.done = true; cine = null; }
   closeCine(); $('table').classList.remove('cine'); $('layer').innerHTML = ''; $('fx').innerHTML = '';
-  $('app').classList.remove('tense'); PF.list = [];
+  $('app').classList.remove('tense', 'atkcam'); SC.atk = false; PF.list = [];
 }
 $('cine').onclick = skipCine;
 $('layer').onclick = skipCine;

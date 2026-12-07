@@ -10,7 +10,8 @@ const isSp = c => c === 'Space' || c === 'Enter' || c === 'NumpadEnter';
 const GRID6 = {KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6};
 const key6 = c => digit(c) || GRID6[c] || 0;
 function mgTone(f, d, ty, v) { if (!sound || !actx || SPEED < 0.5) return; try { tone(actx.currentTime, f, d || 0.08, ty || 'triangle', v || 0.2); } catch (e) {} }
-const mgOk = n => mgTone(700 + n * 140, 0.07, 'triangle', 0.2), mgBad = () => mgTone(150, 0.18, 'sawtooth', 0.18);
+let mgReact = null;
+const mgOk = n => { mgTone(700 + n * 140, 0.07, 'triangle', 0.2); if (mgReact) mgReact(true); }, mgBad = () => { mgTone(150, 0.18, 'sawtooth', 0.18); if (mgReact) mgReact(false); };
 
 /* drawing helpers (logical 300×200) */
 function mgBg(c, a, b) { const g = c.createLinearGradient(0, 0, 0, MGH); g.addColorStop(0, a || '#1f1915'); g.addColorStop(1, b || '#0b0908'); c.fillStyle = g; c.fillRect(0, 0, MGW, MGH); }
@@ -661,7 +662,7 @@ async function playArcade(id) {
 /* ---------- v34: bosses move on their own (idle actions, signature moves, reactions) ---------- */
 const ACT_SIG = {butcher: 'slam', gambler: 'juggle', doctor: 'inhale', tactician: 'owl', digger: 'heave', collector: 'appraise', dealer: 'smug', pale: 'glitch'};
 const ACT_GEN = ['lean', 'look', 'tilt', 'laugh', 'stare'];
-const ACT_DUR = {lean: 1.7, look: 2.3, tilt: 1.5, laugh: 1.3, stare: 1.7, slam: 1.15, juggle: 2.1, inhale: 2.3, owl: 2.5, heave: 2.1, appraise: 2.3, smug: 1.9, glitch: 1.5, hurt: 0.75};
+const ACT_DUR = {lean: 1.7, look: 2.3, tilt: 1.5, laugh: 1.3, stare: 1.7, slam: 1.15, juggle: 2.1, inhale: 2.3, owl: 2.5, heave: 2.1, appraise: 2.3, smug: 1.9, glitch: 1.5, hurt: 0.75, windup: 1.2, flinch: 0.42, snicker: 0.6, stagger: 1.35, crumple: 1.8, triumph: 1.7};
 function bossAct(id, force) {
   const B = SC.boss; if (!B || SC.dying || !ACT_DUR[id]) return false;
   if (B.act && B.act.pri && !force) return false;
@@ -673,12 +674,13 @@ function bossReact(kind) {
   else if (kind === 'gloat' && Math.random() < 0.75) bossAct(Math.random() < 0.6 ? 'laugh' : 'lean', true);
   if (SC.boss) SC.nextAct = Math.max(SC.nextAct || 0, SC.t + 2.5);
 }
+function actDice(B, k, s) { if (B.parts.dice) B.parts.dice.forEach((d, i) => { const ph = (k * 5 + i * 0.5) % 1, ar = 0.5 + (i ? 0.3 : -0.3); d.pos = [ar * 0.6 - 0.15 + Math.cos(ph * Math.PI) * 0.18 * (i ? 1 : -1), 1.45 + Math.sin(ph * Math.PI) * 0.38 * s, 0.25]; d.rot = [SC.t * 9 + i, SC.t * 7, 0]; }); }
 const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 /* called every frame after the base sway: adds the current action on top */
 function bossActs(B, dt, frac, noSched) {
   if (!B || SC.dying) return;
   const id = SC.bossId;
-  if (!noSched && !B.act && SC.t > (SC.nextAct || 0)) {
+  if (!noSched && !B.act && !B.stance && !SC.atk && SC.t > (SC.nextAct || 0)) {
     if (SC.gunBusy) SC.nextAct = SC.t + 1.2;
     else {
       const sig = ACT_SIG[id], a = sig && Math.random() < 0.42 ? sig : pick(ACT_GEN);
@@ -705,20 +707,61 @@ function bossActs(B, dt, frac, noSched) {
           if (k >= 0.35 && !a.fired) { a.fired = true; SC.shake = Math.max(SC.shake, 0.07); sfx('thud'); if (!$('cine').classList.contains('show')) { buzz(25); retrigger($('app'), 'shake1'); } }
           break;
         }
-        case 'juggle': hx = -0.12 * s; by = Math.abs(Math.sin(k * Math.PI * 5)) * 0.015 * s;
-          if (B.parts.dice) B.parts.dice.forEach((d, i) => { const ph = (k * 5 + i * 0.5) % 1, ar = 0.5 + (i ? 0.3 : -0.3); d.pos = [ar * 0.6 - 0.15 + Math.cos(ph * Math.PI) * 0.18 * (i ? 1 : -1), 1.45 + Math.sin(ph * Math.PI) * 0.38 * s, 0.25]; d.rot = [SC.t * 9 + i, SC.t * 7, 0]; });
-          break;
+        case 'juggle': hx = -0.12 * s; by = Math.abs(Math.sin(k * Math.PI * 5)) * 0.015 * s; actDice(B, k, s); break;
         case 'inhale': { const b = k < 0.62 ? sm(k / 0.62) : 1 - sm((k - 0.62) / 0.38); sx = 1 + 0.07 * b; hx = -0.22 * b; by = 0.018 * b; eyeK = -0.5 * b; break; }
         case 'owl': hy = 1.45 * sm(s * 1.4) * (a.dir || (a.dir = Math.random() < 0.5 ? -1 : 1)); hz = 0.08 * s; eyeK = 0.6 * s; break;
         case 'heave': Sw = Math.sin(4 * Math.PI * k) * 0.055 * s; hx = 0.12 * Math.sin(4 * Math.PI * k + 1.5) * s; by = -0.01 * s; break;
         case 'appraise': L = 0.11 * sm(s * 1.5); hz = 0.26 * sm(s * 1.5); eyeK = sm(s * 1.5); if (B.parts.jars) B.parts.jars.pos = [0, 0.035 * s + Math.sin(SC.t * 8) * 0.006 * s, 0]; break;
         case 'smug': L = -0.1 * sm(s * 1.6); hx = -0.17 * sm(s * 1.6); hz = -0.1 * s; eyeK = k > 0.6 && k < 0.85 ? 1 : 0; break;
         case 'glitch': { const st = Math.floor(k * 14); if (st % 3 === 1) { bx = ((st * 37) % 7 - 3) * 0.018; tint = [200, 225, 255, 0.55]; } by = 0.05 * s; hz = (st % 2 ? 0.1 : -0.1) * s; eyeK = st % 2; break; }
+        case 'windup': {
+          /* rears back, eyes flare, then lunges at the table; each demon adds its own flourish */
+          const back = sm(Math.min(1, k / 0.72)), lunge = k >= 0.72 ? sm((k - 0.72) / 0.12) * (1 - sm((k - 0.88) / 0.12)) : 0;
+          L = -0.13 * back * (1 - lunge) + 0.22 * lunge; hx = -0.24 * back * (1 - lunge) + 0.2 * lunge; by = 0.045 * back * (1 - lunge); eyeK = back;
+          if (lunge > 0.5 && !a.fired) { a.fired = true; SC.shake = Math.max(SC.shake, id === 'butcher' ? 0.09 : 0.04); sfx(id === 'butcher' || id === 'digger' ? 'thud' : 'cock'); }
+          if (id === 'gambler') actDice(B, k, 1);
+          if (id === 'doctor') sx = 1 + 0.07 * back * (1 - lunge);
+          if (id === 'tactician') hy = 0.7 * Math.sin(Math.PI * Math.min(1, k / 0.72));
+          if (id === 'digger') Sw = Math.sin(k * 6 * Math.PI) * 0.05 * back;
+          if (id === 'collector' && B.parts.jars) B.parts.jars.pos = [0, 0.05 * back, 0];
+          if (id === 'dealer') hz = -0.18 * back;
+          if (id === 'pale') { const st = Math.floor(k * 16); if (st % 3 === 1) { bx = ((st * 37) % 7 - 3) * 0.02; tint = [200, 225, 255, 0.6]; } by += 0.05 * back; }
+          break;
+        }
+        case 'flinch': { const h = k < 0.2 ? k / 0.2 : 1 - sm((k - 0.2) / 0.8); L = -0.07 * h; hx = -0.22 * h; hz = 0.1 * h; eyeK = -0.4 * h; break; }
+        case 'snicker': by = Math.abs(Math.sin(k * Math.PI * 4)) * 0.02 * s; hx = -0.15 * s; hz = 0.08 * s; eyeK = 0.6 * s; break;
+        case 'stagger': {
+          /* you got out of it: knocked back, shakes its head, glares */
+          const h = k < 0.15 ? k / 0.15 : 1 - sm((k - 0.15) / 0.85);
+          L = -0.15 * h; hx = -0.32 * h + 0.1 * sm(k); hy = Math.sin(k * 6 * Math.PI) * 0.22 * s; eyeK = k < 0.6 ? -0.5 * h : 0.8 * sm((k - 0.6) / 0.4) * (1 - k) * 2.5;
+          if (!a.fired) { a.fired = true; SC.hit = Math.max(SC.hit, 0.45); }
+          break;
+        }
+        case 'crumple': {
+          /* perfect counter: thrown back hard, then slumps and its eyes gutter */
+          const hit = k < 0.12 ? k / 0.12 : 1 - sm((k - 0.12) / 0.4), slump = sm((k - 0.3) / 0.3) * (1 - sm((k - 0.82) / 0.18));
+          L = -0.2 * hit - 0.05 * slump; hx = -0.45 * hit + 0.38 * slump; hz = 0.16 * hit + 0.12 * slump; by = -0.05 * slump;
+          eyeK = k > 0.3 && k < 0.85 ? (Math.floor(k * 30) % 3 ? -0.9 : -0.2) : -0.5 * hit;
+          if (!a.fired) { a.fired = true; SC.hit = 1; SC.shake = Math.max(SC.shake, 0.06); sfx('impact'); }
+          break;
+        }
+        case 'triumph': {
+          /* the attack landed: leans in over the table and laughs, with its own flourish */
+          const lean = sm(Math.min(1, k / 0.25)) * (1 - sm((k - 0.8) / 0.2));
+          L = 0.16 * lean; hx = 0.12 * lean - 0.25 * sm((k - 0.3) / 0.2) * (1 - sm((k - 0.85) / 0.15)); by = Math.abs(Math.sin(k * Math.PI * 9)) * 0.03 * (k > 0.3 ? 1 : 0) * (1 - k); eyeK = lean;
+          if (id === 'butcher' && k > 0.22 && !a.fired) { a.fired = true; SC.shake = Math.max(SC.shake, 0.09); sfx('thud'); }
+          if (id === 'gambler') actDice(B, k, s);
+          if (id === 'tactician') hy = 0.25 * Math.sin(k * 4 * Math.PI) * s;
+          if (id === 'collector' && B.parts.jars) B.parts.jars.pos = [0, 0.04 * s + Math.sin(SC.t * 8) * 0.008 * s, 0];
+          if (id === 'pale') { const st = Math.floor(k * 18); if (st % 3 === 1) { bx = ((st * 37) % 7 - 3) * 0.02; tint = [200, 225, 255, 0.55]; } }
+          break;
+        }
         case 'hurt': { const h = k < 0.12 ? k / 0.12 : 1 - sm((k - 0.12) / 0.88); L = -0.12 * h; hx = -0.42 * h; hz = 0.12 * h; break; }
       }
     }
   }
-  if (B.parts.jars && (!a || a.id !== 'appraise')) B.parts.jars.pos = [0, 0, 0];
+  if (B.stance === 'focus') { const p = 0.5 + 0.5 * Math.sin(SC.t * 5); L += 0.07; hx += 0.1; eyeK = Math.max(eyeK, 0.35 + 0.35 * p); B.head.rot[1] *= 0.3; }
+  if (B.parts.jars && (!a || !['appraise', 'windup', 'triumph'].includes(a.id))) B.parts.jars.pos = [0, 0, 0];
   B.body.rot = [L, 0, Sw];
   B.body.pos = [bx, by, 0];
   B.body.scl[0] = B.body.scl[2] = sx;
@@ -868,4 +911,63 @@ function mangaIntro(done) {
     anim(q('.mgp'), [{opacity: 1, transform: 'none', filter: 'none'}, {opacity: 0, transform: 'scale(1.08) rotate(-1deg)', filter: 'brightness(3)'}], 420);
     await step(tok, 400);
   }, () => { B.act = null; closeCine(); c.classList.remove('manga'); setRage(!!(S && S.boss && S.boss.phase2)); done(); });
+}
+
+/* ---------- v34: demon attacks are staged — wind-up before, a live face during, and a different ending for success and failure ---------- */
+const ATK_FOCUS = {pos: [0, 1.52, 0.5], tgt: [0, 1.46, -1.45]};
+function atkCam(on, ms) {
+  if (RM) return Promise.resolve();
+  const p0 = SC.base.pos.slice(), t0 = SC.base.tgt.slice(), p1 = on ? ATK_FOCUS.pos : [0, 1.42, 1.75], t1 = on ? ATK_FOCUS.tgt : BASE_TGT;
+  return tween(ms, k => { SC.base.pos = V3.lerp(p0, p1, k); SC.base.tgt = V3.lerp(t0, t1, k); }, ease.inOut);
+}
+function atkBanner(html, cls, ms) {
+  const old = $('atkban'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'atkban'; el.className = cls || ''; el.innerHTML = html; $('table').appendChild(el);
+  anim(el, [{opacity: 0, transform: 'translate(-50%,-50%) scale(1.8)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(.95)', offset: .18}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .25}, {opacity: 1, offset: .85}, {opacity: 0, transform: 'translate(-50%,-50%) scale(1.04)'}], ms, {fill: 'none'});
+  setTimeout(() => el.remove(), D(ms) + 30);
+  return el;
+}
+/* before: the camera pushes in, the attack's name slams onto the table while the demon winds up */
+async function atkPre(q) {
+  const B = SC.boss; if (!B || BOT) return;
+  SC.atk = true; B.stance = null;
+  bossAct('windup', true); buzz([30, 40, 30]); sfx('deal');
+  atkCam(true, 650);
+  $('app').classList.add('tense', 'atkcam');
+  atkBanner(`<small>${esc(t('b_' + q.boss))}</small><b class="h">${BOSS_QTE[q.boss].icon} ${esc(t('qt_' + q.id))}</b>`, 'pre', 1350);
+  await wait(1250);
+  B.stance = 'focus';
+}
+/* during: a small live view of the demon in the QTE header, flinching at your hits and sneering at your misses */
+function atkFace(cv, el) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; let last = 0, react = 0;
+  const fx = el.querySelector('.qbvfx');
+  mgReact = good => {
+    const now = performance.now(); if (now - react < 380) return; react = now;
+    bossAct(good ? 'flinch' : 'snicker', true);
+    if (fx) { fx.textContent = good ? '💢' : '😈'; retrigger(fx, 'pop'); }
+  };
+  const f = now => {
+    if (!document.body.contains(cv) || !SC.boss) { mgReact = null; return; }
+    if (now - last > 33) {
+      last = now; c.fillStyle = '#100c0b'; c.fillRect(0, 0, W, H);
+      render3D(c, W, H, [SC.boss.root], {pos: [0.12, 1.66, -0.78], tgt: [0, 1.6, -1.45], fov: 0.6}, {amb: [0.2, 0.18, 0.2], lights: [{pos: [0.6, 2.2, -0.6], c: [1, 0.86, 0.7], i: 2.4, k: 0.3}, {pos: [0, 1.9, -2.6], c: [1, 0.2, 0.15], i: 1.4, k: 0.3}]});
+    }
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+/* after: success knocks it back (perfect makes it crumple), failure lets it lean in and gloat */
+async function atkPost(q, res, line) {
+  const B = SC.boss; mgReact = null;
+  if (!B || BOT) { SC.atk = false; $('app').classList.remove('atkcam'); return; }
+  B.stance = null;
+  const act = res === 'fail' ? 'triumph' : res === 'perfect' ? 'crumple' : 'stagger';
+  bossAct(act, true);
+  if (res === 'fail') { buzz([40, 30, 90]); setTimeout(() => taunt('miss', 1, true), D(250)); }
+  atkBanner(`<b class="h">${t('qres_' + res)}</b><span>${esc(line)}</span>`, 'post r-' + res, ACT_DUR[act] * 1000 + 200);
+  await wait(ACT_DUR[act] * 1000);
+  $('app').classList.remove('tense', 'atkcam');
+  await atkCam(false, 480);
+  SC.atk = false; SC.nextAct = SC.t + 2;
 }
