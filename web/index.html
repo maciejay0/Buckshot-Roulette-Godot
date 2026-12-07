@@ -367,6 +367,42 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .replay{width:min(100%,440px);display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;max-height:55vh;overflow:auto;background:#0e0d0c;border:1px solid var(--line);border-radius:10px;padding:8px}
 .rp{padding:2px 4px;border-radius:4px;color:#cfc7b6}.rp.ld{color:var(--gold);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}.rp.l{color:#ffb3b3}.rp.b{color:#a8d8ff}.rp.i{color:#d9c4ff}.rp.e{color:#ff6b6b;font-weight:700}
 .row2 .d.lore{font-style:italic;color:#a89f8e}
+/* ---------- v30 QTE ---------- */
+.qte{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,4,4,.72);touch-action:none;-webkit-user-select:none;user-select:none;padding:16px}
+.qte.atk{background:radial-gradient(circle at 50% 40%,rgba(120,10,10,.55),rgba(5,4,4,.82))}
+.qbox{width:min(100%,360px);background:#161311;border:1px solid #4a4038;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 10px 40px #000}
+.qte.atk .qbox{border-color:var(--live);box-shadow:0 0 30px rgba(229,56,59,.35)}
+.qhd{display:flex;gap:10px;align-items:center;width:100%;text-align:left}
+.qhd .qi{font-size:34px}.qhd b{display:block;color:var(--gold);font-size:17px}.qte.atk .qhd b{color:#ff9a9a}.qhd small{color:#cfc5b2;font-size:12.5px;line-height:1.35}
+.qins{font-size:14px;color:#fff;font-weight:700;text-align:center}
+.qw{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:150px;justify-content:center}
+.qtime{width:100%;height:6px;background:#2a2420;border-radius:3px;overflow:hidden}.qtime i{display:block;height:100%;width:100%;background:var(--gold)}
+.qte.atk .qtime i{background:var(--live)}
+.qring{position:relative;width:150px;height:150px;border-radius:50%;background:#0e0c0b;border:1px solid #3a332d}
+.qring i{position:absolute;inset:25%;border-radius:50%}
+.qring .tgt{border:4px solid var(--gold);box-shadow:0 0 12px rgba(233,196,106,.5)}
+.qring .rg{border:3px solid #fff;opacity:0;transform:scale(2.6)}
+.qmash{position:relative;width:150px;height:150px;border-radius:50%;background:#2a1414;border:2px solid var(--live);overflow:hidden;color:#fff;font-size:28px;font-weight:700}
+.qmash b{position:relative;z-index:1}.qmash .mf{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(229,56,59,.55);transition:height .08s}
+.qmash.hit{animation:qhit .12s}
+@keyframes qhit{50%{transform:scale(.94)}}
+.qseq{display:flex;gap:8px;font-size:30px}.qseq i{font-style:normal;width:46px;height:46px;display:grid;place-items:center;border:1px solid #4a4038;border-radius:10px;background:#0e0c0b;color:#fff}
+.qseq i.ok{background:#1c3a27;border-color:var(--good);color:#9ff0bf}.qseq i.bad{background:#3a1b1b;border-color:var(--live)}
+.qpad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.qpad button{min-height:58px;border-radius:12px;font-size:26px;background:#24201c;border:1px solid #5a4f44;color:#fff}
+.qpad button:active{background:#3a3226}
+.qmeter{position:relative;width:46px;height:150px;border-radius:10px;background:#0e0c0b;border:1px solid #4a4038;overflow:hidden}
+.qmeter .zone{position:absolute;left:0;right:0;background:rgba(82,196,122,.35)}.qmeter .zp{position:absolute;left:0;right:0;background:rgba(82,196,122,.8)}
+.qmeter .nd{position:absolute;left:-2px;right:-2px;bottom:0;height:4px;background:#fff;box-shadow:0 0 8px #fff}
+.qhold{min-width:160px;min-height:56px;border-radius:14px;background:#24201c;border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:18px;touch-action:none}
+.qhold.on{background:#3a3020;transform:scale(.96)}
+.qauto{font-size:40px;color:var(--gold);animation:qhit .6s infinite}
+.qres{width:100%;text-align:center;border-radius:10px;padding:8px;background:#0e0c0b}
+.qres b{display:block;font-size:24px}.qres span{color:#e6dcc6;font-size:14px}
+.qres.r-perfect b{color:var(--gold)}.qres.r-good b{color:var(--good)}.qres.r-fail b{color:var(--live)}
+.qte.done .qw,.qte.done .qins,.qte.done .qtime{opacity:.35;pointer-events:none}
+.rp.q{color:#ffd27a}
+.qhd .qi{flex:none;width:44px;text-align:center}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -441,7 +477,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v29';
+const VERSION = 'v30';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -511,7 +547,7 @@ const FATES = {bloodmoon:'🩸', arsenal:'💣', casino:'🎰', blind:'🕶️',
 const ENC = {merchant:'🧙', table:'🎡', clinic:'💉', pact:'📜', armory:'🗄️', shrine:'⛩️', smith:'⚒️', seer:'🔮', ghost:'👻', altar:'🕯️'};
 const ENC_CHANCE = 0.65;
 const TALENTS = [{id:'eye',icon:'👁️'},{id:'pack',icon:'🎒'},{id:'luck',icon:'🎲'}];
-const ACH_N = 41;
+const ACH_N = 43;
 /* cosmetics unlocked by achievements */
 const COS = {
   gun: [{id: 'classic'}, {id: 'black', ach: 28}, {id: 'gold', ach: 11}, {id: 'neon', ach: 7}, {id: 'bone', ach: 29}, {id: 'cursed', ach: 37}],
@@ -2272,6 +2308,133 @@ TAUNT.ja.pale = {
 };
 VOICE.collector = {f: 240, ty: 'triangle', v: 0.16, jit: 0.25, pitch: 1.25, rate: 1.0};
 VOICE.pale = {f: 140, ty: 'sine', v: 0.35, jit: 0.05, pitch: 0.4, rate: 0.7};
+/* ---------- v30 strings: QTE events and demon QTE attacks ---------- */
+(() => {
+  const ZH = {
+    sub: 'BUCKSHOT REBORN · v30',
+    qi_ring: '圈缩到金圈的瞬间点它', qi_mash: '在时间内狂点按钮', qi_seq: '按顺序点出上面的箭头', qi_hold: '按住按钮，指针进绿区时松手（越靠中间越好）', qi_hold_btn: '按住', qi_auto: '自动判定中……',
+    qk_ring: '时机', qk_mash: '连打', qk_seq: '方向', qk_hold: '蓄力',
+    qres_perfect: '完美！', qres_good: '成功', qres_fail: '失败',
+    qte_normal: '⚡ QTE：正常', qte_easy: '⚡ QTE：宽松', qte_auto: '⚡ QTE：自动',
+    qte_lbl: 'QTE', qte_lead: '你的回合偶尔会遇到桌边事件，恶魔的回合偶尔会对你出招，都要在几秒内反应。每次装填最多各一次，第一局第一次装填不会出现。QTE 造成的伤害先打护甲，而且不会把你打到 0 HP。主菜单可把 QTE 调成「宽松」（判定窗口更大）或「自动」（随机判定）。',
+    qte_ev_lbl: '桌边事件（你的回合）', qte_atk_lbl: '恶魔出招（它的回合）',
+    log_qte: '⚡ {t}：{r}', log_qte_spared: '⚡ 你只剩 1 HP，这一下擦身而过',
+    sx_qte: 'QTE 次数', sx_qtep: 'QTE 完美率', sx_qtef: 'QTE 失败率',
+    ach_42: '反射神经', ad_42: '累计 10 次完美 QTE', ach_43: '见招拆招', ad_43: '一局里接住 5 次恶魔的 QTE 出招',
+    qt_shellcatch: '飞出的弹壳', qd_shellcatch: '一枚弹壳从桌上弹起。接住它能换道具（完美 +2，成功 +1）；没接住什么也不发生。',
+    qr_shellcatch_p: '接得漂亮：+2 道具', qr_shellcatch_g: '接住了：+1 道具', qr_shellcatch_f: '弹壳滚进了黑暗里',
+    qt_rat: '偷东西的老鼠', qd_rat: '一只老鼠扑向你的道具。按住它！失败会丢 1 个道具；完美还能从它窝里翻出 1 个。',
+    qr_rat_p: '按住了，还从鼠窝里翻出 1 个道具', qr_rat_g: '老鼠被赶跑了', qr_rat_f: '老鼠叼走了你的{it}',
+    qt_crate: '上锁的补给箱', qd_crate: '桌下有个生锈的箱子。砸开它：成功 +1 护甲，完美再 +1 道具。',
+    qr_crate_p: '箱子开了：🛡 +1，还有 1 个道具', qr_crate_g: '箱子开了：🛡 +1', qr_crate_f: '锁太硬了',
+    qt_chandelier: '吊灯晃动', qd_chandelier: '头顶的灯链在断。按箭头躲开！失败 −1 HP（先扣护甲，不会致死）；完美顺手捡到 1 个道具。',
+    qr_chandelier_p: '躲开了，还在碎片里捡到 1 个道具', qr_chandelier_g: '躲开了', qr_chandelier_f: '被砸中了',
+    qt_bet: '恶魔的赌约', qd_bet: '桌上多了一只骰盅。蓄力摇它：完美 +1 HP（满血则 +1 道具），成功 +1 道具，失败输掉 1 个道具。',
+    qr_bet_p: '大！回复 1 HP（满血就拿 1 个道具）', qr_bet_g: '赢了 1 个道具', qr_bet_f: '输了，交出{it}',
+    qt_whisper: '墙里的低语', qd_whisper: '墙后有人在念子弹的顺序。跟上它：成功看到下一发，完美看到两发。',
+    qr_whisper_p: '你听清了接下来的两发', qr_whisper_g: '你听清了下一发', qr_whisper_f: '声音散了',
+    qt_knife: '飞刀', qd_knife: '屠夫甩出一把刀！看准时机躲开。失败 −1 HP；完美直接接住，变成你的锯子。',
+    qr_knife_p: '接住了！获得一把锯子', qr_knife_g: '刀钉在了椅背上', qr_knife_f: '刀划过了你的手臂',
+    qt_dice: '诈骰', qd_dice: '赌徒要你跟着它报点数。跟错了它拿走你 1 个道具；完美反过来拿它 1 个。',
+    qr_dice_p: '你反手赢走了它的{it}', qr_dice_g: '平局', qr_dice_f: '它拿走了你的{it}',
+    qt_needle: '注射', qd_needle: '瘟医拿着针扑过来。挣脱它！失败会中毒 2 回合；完美抢下它的药，+1 道具。',
+    qr_needle_p: '你挣脱了，还顺走了 1 个道具', qr_needle_g: '你挣脱了', qr_needle_f: '针扎进去了：中毒 2 回合',
+    qt_check: '将军', qd_check: '战术家落下一步棋。按它的路数应对：失败你被铐住、跳过下回合；完美它的下一个道具失效。',
+    qr_check_p: '你看穿了它：它的下一个道具会失效', qr_check_g: '你挡住了这步棋', qr_check_f: '被将死：你下回合被铐住',
+    qt_shovel: '铲击', qd_shovel: '掘墓人抡起铁铲。蓄力格挡：失败 −1 HP；完美把它的护甲震掉 1 层。',
+    qr_shovel_p: '格挡反震：它 🛡 −1', qr_shovel_g: '挡住了', qr_shovel_f: '铲子砸在你身上',
+    qt_snatch: '顺手牵羊', qd_snatch: '收藏家伸手摸向你的口袋。看准时机拍开：失败被拿走 1 个道具；完美反过来拿它 1 个。',
+    qr_snatch_p: '你从它的展柜里拿走了{it}', qr_snatch_g: '你拍开了它的手', qr_snatch_f: '它收走了你的{it}',
+    qt_cards: '发牌', qd_cards: '庄家飞快地发牌。跟上它的手：失败 −1 HP 且它拿 1 个道具；成功看到下一发，完美看到两发。',
+    qr_cards_p: '你看穿了两张牌：知道接下来两发', qr_cards_g: '你看穿了一张牌：知道下一发', qr_cards_f: '被牌划伤，它多拿了 1 个道具',
+    qt_gaze: '凝视', qd_gaze: '苍白者盯着你。蓄力，在对的时候移开目光：失败 −1 HP 并冻结（下回合不能用道具）；完美回复 1 HP。',
+    qr_gaze_p: '你回望了它，感觉清醒了一点：+1 HP', qr_gaze_g: '你移开了目光', qr_gaze_f: '你被它看穿了：−1 HP，下回合冻结'
+  };
+  const EN = {
+    sub: 'BUCKSHOT REBORN · v30',
+    qi_ring: 'Tap the moment the ring meets the gold circle', qi_mash: 'Tap the button as fast as you can', qi_seq: 'Tap the arrows in order', qi_hold: 'Hold the button and release in the green zone (closer to the middle is better)', qi_hold_btn: 'HOLD', qi_auto: 'Auto-resolving…',
+    qk_ring: 'Timing', qk_mash: 'Mash', qk_seq: 'Arrows', qk_hold: 'Hold',
+    qres_perfect: 'PERFECT!', qres_good: 'Success', qres_fail: 'Failed',
+    qte_normal: '⚡ QTE: normal', qte_easy: '⚡ QTE: relaxed', qte_auto: '⚡ QTE: auto',
+    qte_lbl: 'QTE', qte_lead: 'Now and then a table event pops up on your turn, and demons attack you on theirs; you get a few seconds to react. At most one of each per load, never on the very first load of a run. QTE damage hits armor first and never takes you to 0 HP. In the main menu you can set QTE to "relaxed" (wider windows) or "auto" (random result).',
+    qte_ev_lbl: 'Table events (your turn)', qte_atk_lbl: 'Demon attacks (its turn)',
+    log_qte: '⚡ {t}: {r}', log_qte_spared: '⚡ At 1 HP — it only grazes you',
+    sx_qte: 'QTEs', sx_qtep: 'QTE perfect', sx_qtef: 'QTE failed',
+    ach_42: 'Reflexes', ad_42: 'Get 10 perfect QTEs in total', ach_43: 'Counterplay', ad_43: 'Handle 5 demon QTE attacks in one run',
+    qt_shellcatch: 'Flying Shell', qd_shellcatch: 'A shell bounces off the table. Catch it for items (perfect +2, success +1); missing costs nothing.',
+    qr_shellcatch_p: 'Clean catch: +2 items', qr_shellcatch_g: 'Caught it: +1 item', qr_shellcatch_f: 'It rolls off into the dark',
+    qt_rat: 'Thieving Rat', qd_rat: 'A rat lunges at your items. Pin it! Fail and you lose 1 item; perfect and you find 1 in its nest.',
+    qr_rat_p: 'Pinned — and 1 item from its nest', qr_rat_g: 'The rat runs off', qr_rat_f: 'The rat runs off with your {it}',
+    qt_crate: 'Locked Crate', qd_crate: 'A rusty crate under the table. Smash it: success +1 armor, perfect also +1 item.',
+    qr_crate_p: 'It breaks: 🛡 +1 and an item', qr_crate_g: 'It breaks: 🛡 +1', qr_crate_f: 'The lock holds',
+    qt_chandelier: 'Swinging Lamp', qd_chandelier: 'The lamp chain is snapping. Dodge with the arrows! Fail −1 HP (armor first, never lethal); perfect grabs an item from the debris.',
+    qr_chandelier_p: 'Dodged — and found an item in the debris', qr_chandelier_g: 'Dodged', qr_chandelier_f: 'It hits you',
+    qt_bet: 'Devil\'s Wager', qd_bet: 'A dice cup appears. Charge and shake: perfect +1 HP (an item if full), success +1 item, fail lose 1 item.',
+    qr_bet_p: 'Big win: +1 HP (an item if full)', qr_bet_g: 'You win an item', qr_bet_f: 'You lose — hand over your {it}',
+    qt_whisper: 'Whisper in the Wall', qd_whisper: 'Someone behind the wall recites the shell order. Keep up: success shows the next shell, perfect the next two.',
+    qr_whisper_p: 'You hear the next two shells', qr_whisper_g: 'You hear the next shell', qr_whisper_f: 'The voice fades',
+    qt_knife: 'Thrown Knife', qd_knife: 'The Butcher hurls a knife! Time your dodge. Fail −1 HP; perfect and you catch it — it becomes your saw.',
+    qr_knife_p: 'Caught it! You get a saw', qr_knife_g: 'It thuds into the chair', qr_knife_f: 'It cuts your arm',
+    qt_dice: 'Loaded Dice', qd_dice: 'The Gambler calls the numbers — follow along. Wrong and it takes 1 of your items; perfect and you take 1 of its.',
+    qr_dice_p: 'You win its {it}', qr_dice_g: 'A draw', qr_dice_f: 'It takes your {it}',
+    qt_needle: 'Injection', qd_needle: 'The Doctor lunges with a needle. Break free! Fail: poisoned for 2 turns; perfect: you snatch its medicine, +1 item.',
+    qr_needle_p: 'You break free and grab an item', qr_needle_g: 'You break free', qr_needle_f: 'The needle goes in: poisoned for 2 turns',
+    qt_check: 'Check', qd_check: 'The Tactician makes its move. Answer it: fail and you\'re cuffed (skip your next turn); perfect and its next item fails.',
+    qr_check_p: 'You read it: its next item will fail', qr_check_g: 'You block the move', qr_check_f: 'Checkmate: you\'re cuffed next turn',
+    qt_shovel: 'Shovel Swing', qd_shovel: 'The Gravedigger swings its shovel. Charge a block: fail −1 HP; perfect knocks off 1 of its armor.',
+    qr_shovel_p: 'Parried: it loses 🛡 1', qr_shovel_g: 'Blocked', qr_shovel_f: 'The shovel lands',
+    qt_snatch: 'Light Fingers', qd_snatch: 'The Collector reaches for your pocket. Slap it away in time: fail and it takes 1 item; perfect and you take 1 of its.',
+    qr_snatch_p: 'You lift its {it} from the display case', qr_snatch_g: 'You slap its hand away', qr_snatch_f: 'It catalogues your {it}',
+    qt_cards: 'The Deal', qd_cards: 'The Dealer deals fast. Follow its hands: fail −1 HP and it gets an item; success shows the next shell, perfect the next two.',
+    qr_cards_p: 'You read two cards: next two shells known', qr_cards_g: 'You read one card: next shell known', qr_cards_f: 'Paper cut — and it takes an extra item',
+    qt_gaze: 'The Gaze', qd_gaze: 'The Pale One stares. Charge and look away at the right moment: fail −1 HP and frozen (no items next turn); perfect +1 HP.',
+    qr_gaze_p: 'You stare back and feel clearer: +1 HP', qr_gaze_g: 'You look away', qr_gaze_f: 'It sees through you: −1 HP, frozen next turn'
+  };
+  const JA = {
+    sub: 'BUCKSHOT REBORN · v30',
+    qi_ring: '輪が金の円に重なった瞬間にタップ', qi_mash: '時間内にボタンを連打', qi_seq: '上の矢印を順番どおりにタップ', qi_hold: 'ボタンを押し続け、針が緑のゾーンに入ったら離す（中央ほど良い）', qi_hold_btn: '長押し', qi_auto: '自動判定中……',
+    qk_ring: 'タイミング', qk_mash: '連打', qk_seq: '方向', qk_hold: '溜め',
+    qres_perfect: 'パーフェクト！', qres_good: '成功', qres_fail: '失敗',
+    qte_normal: '⚡ QTE：通常', qte_easy: '⚡ QTE：ゆるめ', qte_auto: '⚡ QTE：自動',
+    qte_lbl: 'QTE', qte_lead: '自分のターンにはときどき卓の周りでイベントが起き、悪魔のターンには悪魔が技を仕掛けてくる。数秒以内に反応しよう。どちらも装填ごとに最大1回で、ランの最初の装填では起きない。QTE のダメージはアーマーから減り、HP が0になることはない。メインメニューで QTE を「ゆるめ」（判定が広い）や「自動」（ランダム判定）にできる。',
+    qte_ev_lbl: '卓のイベント（あなたのターン）', qte_atk_lbl: '悪魔の技（悪魔のターン）',
+    log_qte: '⚡ {t}：{r}', log_qte_spared: '⚡ HP1 — かすっただけで済んだ',
+    sx_qte: 'QTE 回数', sx_qtep: 'QTE パーフェクト率', sx_qtef: 'QTE 失敗率',
+    ach_42: '反射神経', ad_42: 'QTE で累計10回パーフェクト', ach_43: '受けて立つ', ad_43: '1回のランで悪魔の QTE 技を5回しのぐ',
+    qt_shellcatch: '跳ねた薬莢', qd_shellcatch: '薬莢が卓から跳ねた。つかめばアイテム（パーフェクト+2、成功+1）。取り逃しても何も起きない。',
+    qr_shellcatch_p: '見事にキャッチ：アイテム+2', qr_shellcatch_g: 'キャッチ：アイテム+1', qr_shellcatch_f: '薬莢は闇に転がっていった',
+    qt_rat: '泥棒ネズミ', qd_rat: 'ネズミがアイテムに飛びかかる。押さえつけろ！失敗するとアイテムを1つ失う。パーフェクトなら巣からアイテムを1つ見つける。',
+    qr_rat_p: '押さえた。巣からアイテムも1つ', qr_rat_g: 'ネズミは逃げていった', qr_rat_f: 'ネズミが{it}をくわえて逃げた',
+    qt_crate: '錠前つきの木箱', qd_crate: '卓の下に錆びた箱がある。叩き壊せ：成功でアーマー+1、パーフェクトならさらにアイテム+1。',
+    qr_crate_p: '箱が開いた：🛡+1、アイテムも1つ', qr_crate_g: '箱が開いた：🛡+1', qr_crate_f: '錠前が固すぎる',
+    qt_chandelier: '揺れるランプ', qd_chandelier: '頭上のランプの鎖が切れかけている。矢印でかわせ！失敗で HP−1（アーマーから、致命傷にはならない）。パーフェクトなら破片の中からアイテムを1つ拾う。',
+    qr_chandelier_p: 'かわした。破片からアイテムも拾った', qr_chandelier_g: 'かわした', qr_chandelier_f: '直撃した',
+    qt_bet: '悪魔の賭け', qd_bet: '卓にサイコロのカップが現れた。溜めて振れ：パーフェクトで HP+1（満タンならアイテム+1）、成功でアイテム+1、失敗でアイテムを1つ失う。',
+    qr_bet_p: '大勝ち：HP+1（満タンならアイテム）', qr_bet_g: 'アイテムを1つ勝ち取った', qr_bet_f: '負けた。{it}を差し出す',
+    qt_whisper: '壁のささやき', qd_whisper: '壁の向こうで誰かが弾の順番を唱えている。ついていけ：成功で次の1発、パーフェクトで次の2発がわかる。',
+    qr_whisper_p: '次の2発が聞き取れた', qr_whisper_g: '次の1発が聞き取れた', qr_whisper_f: '声が消えた',
+    qt_knife: '投げナイフ', qd_knife: 'ブッチャーがナイフを投げた！タイミングよくかわせ。失敗で HP−1。パーフェクトなら受け止めて、自分のノコギリになる。',
+    qr_knife_p: '受け止めた！ノコギリを手に入れた', qr_knife_g: 'ナイフは椅子の背に刺さった', qr_knife_f: 'ナイフが腕をかすめた',
+    qt_dice: 'イカサマ賽', qd_dice: 'ギャンブラーが出目を読み上げる。ついていけ。間違えるとアイテムを1つ取られ、パーフェクトなら逆に1つ奪う。',
+    qr_dice_p: '{it}を勝ち取った', qr_dice_g: '引き分け', qr_dice_f: '{it}を取られた',
+    qt_needle: '注射', qd_needle: 'ペスト医師が注射針を持って飛びかかる。振りほどけ！失敗で2ターン毒。パーフェクトなら薬を奪ってアイテム+1。',
+    qr_needle_p: '振りほどいて、アイテムも奪った', qr_needle_g: '振りほどいた', qr_needle_f: '針が刺さった：2ターン毒',
+    qt_check: '王手', qd_check: '戦術家が一手を指す。応じろ：失敗すると手錠で次のターンを飛ばされる。パーフェクトなら相手の次のアイテムが無効になる。',
+    qr_check_p: '読み切った：相手の次のアイテムは無効', qr_check_g: '一手を受け止めた', qr_check_f: '詰み：次のターン手錠',
+    qt_shovel: 'シャベル', qd_shovel: '墓掘りがシャベルを振りかぶる。溜めて受け止めろ：失敗で HP−1。パーフェクトなら相手のアーマーを1枚はじき飛ばす。',
+    qr_shovel_p: '弾き返した：相手 🛡−1', qr_shovel_g: '受け止めた', qr_shovel_f: 'シャベルが直撃した',
+    qt_snatch: '手癖', qd_snatch: '蒐集家があなたのポケットに手を伸ばす。タイミングよく払いのけろ：失敗でアイテムを1つ取られ、パーフェクトなら逆に1つ奪う。',
+    qr_snatch_p: '陳列棚から{it}をいただいた', qr_snatch_g: '手を払いのけた', qr_snatch_f: '{it}が収蔵された',
+    qt_cards: 'カード配り', qd_cards: 'ディーラーが素早くカードを配る。手の動きを追え：失敗で HP−1、相手はアイテム+1。成功で次の1発、パーフェクトで次の2発がわかる。',
+    qr_cards_p: '2枚読み切った：次の2発がわかる', qr_cards_g: '1枚読んだ：次の1発がわかる', qr_cards_f: 'カードで切った。相手はアイテムを1つ多く取った',
+    qt_gaze: '凝視', qd_gaze: '蒼白き者が見つめてくる。溜めて、正しい瞬間に目をそらせ：失敗で HP−1 と凍結（次のターンはアイテム不可）。パーフェクトで HP+1。',
+    qr_gaze_p: '見つめ返すと、少し頭が冴えた：HP+1', qr_gaze_g: '目をそらした', qr_gaze_f: '見透かされた：HP−1、次のターン凍結'
+  };
+  Object.assign(TEXT.zh, ZH); Object.assign(TEXT.en, EN); Object.assign(TEXT.ja, JA);
+  TEXT.zh.rb_more.push('<b>QTE</b>：你的回合偶尔有桌边事件，恶魔的回合偶尔会对你出招，要在几秒内点圈、连打、按箭头或蓄力。详见「进阶」页。主菜单可调成宽松或自动。');
+  TEXT.en.rb_more.push('<b>QTE</b>: table events sometimes pop up on your turn, and demons sometimes attack on theirs — tap the ring, mash, follow arrows or charge within a few seconds. See the Advanced tab. The main menu can make QTEs relaxed or automatic.');
+  TEXT.ja.rb_more.push('<b>QTE</b>：自分のターンにはときどき卓のイベントが、悪魔のターンには悪魔の技が来る。数秒以内に輪をタップ、連打、矢印、溜めで反応しよう。詳しくは「応用」タブへ。メインメニューで「ゆるめ」や「自動」にできる。');
+})();
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3602,7 +3765,7 @@ function renderMenu() {
         <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
         <button class="tile" id="m-stats"><span>📊</span>${t('m_stats_t')}</button>
       </div>
-      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button></div>
+      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button><button class="chip" id="m-qte">${t('qte_' + qteMode)}</button></div>
     </div>`);
   $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
@@ -3618,6 +3781,7 @@ function renderMenu() {
   $('m-cos').onclick = showCos;
   $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
   $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
+  $('m-qte').onclick = () => { qteMode = {normal: 'easy', easy: 'auto', auto: 'normal'}[qteMode] || 'normal'; store.set('br_qte', qteMode); renderMenu(); };
   $('m-power').onclick = () => { LOWPOWER = !LOWPOWER; store.set('br_lowpower', LOWPOWER); renderMenu(); };
   $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
 }
@@ -4045,7 +4209,7 @@ function beginTurn(pid) {
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
-  if (S.mode === 'pvp' && S.viewer !== pid && !BOT) return showHandoff(pid);
+  const q = qteRoll(pid); if (q) return runQte(q, () => awaitAction());
   awaitAction();
 }
 function showHandoff(pid) {
@@ -4956,6 +5120,190 @@ function render() {
 }
 
 
+/* ---------- v30: QTE — random table events for you, and demon attacks you have to react to ---------- */
+let qteMode = store.get('br_qte', 'normal'); // normal | easy | auto
+/* events on your turn: some are chances (fail = nothing), some are threats (fail = a penalty) */
+const QTE_EV = {
+  shellcatch: {icon: '🫳', kind: 'ring'},
+  rat: {icon: '🐀', kind: 'ring', need: () => count(1) > 0},
+  crate: {icon: '📦', kind: 'mash'},
+  chandelier: {icon: '💡', kind: 'seq', n: 3},
+  bet: {icon: '🎲', kind: 'hold'},
+  whisper: {icon: '👂', kind: 'seq', n: 4, need: () => S.mag.length > 0}
+};
+/* demon attacks on its turn: every demon has one */
+const BOSS_QTE = {
+  butcher: {id: 'knife', icon: '🔪', kind: 'ring'},
+  gambler: {id: 'dice', icon: '🎲', kind: 'seq', n: 3},
+  doctor: {id: 'needle', icon: '💉', kind: 'mash'},
+  tactician: {id: 'check', icon: '♟️', kind: 'seq', n: 4},
+  digger: {id: 'shovel', icon: '⚰️', kind: 'hold'},
+  collector: {id: 'snatch', icon: '🏺', kind: 'ring'},
+  dealer: {id: 'cards', icon: '🃏', kind: 'seq', n: 4},
+  pale: {id: 'gaze', icon: '👁', kind: 'hold'}
+};
+const QTE_EV_CHANCE = 0.14, QTE_BOSS_CHANCE = 0.13, QTE_BOSS_RAGE = 0.24;
+const QTE_KINDS = ['ring', 'mash', 'seq', 'hold'];
+
+/* at most one table event and one demon attack per load; never on the very first load of a run */
+function qteRoll(pid) {
+  if (!S || S.over || !S.mag.length || (S.stage === 1 && S.loadNo === 1)) return null;
+  if (pid === 1) {
+    if (S.qteEv === S.loadNo || Math.random() >= QTE_EV_CHANCE) return null;
+    const ids = Object.keys(QTE_EV).filter(k => !QTE_EV[k].need || QTE_EV[k].need());
+    return ids.length ? {side: 'ev', id: pick(ids)} : null;
+  }
+  const b = BOSS_QTE[S.boss.id];
+  if (!b || S.qteBoss === S.loadNo || Math.random() >= (S.boss.phase2 ? QTE_BOSS_RAGE : QTE_BOSS_CHANCE)) return null;
+  return {side: 'boss', id: b.id, boss: S.boss.id};
+}
+function qteScale() {
+  let k = qteMode === 'easy' ? 1.6 : 1;
+  if (S) { if (S.diff === 'hard') k *= 0.85; if (S.diff === 'easy') k *= 1.2; k *= Math.max(0.75, 1 - 0.04 * (Math.min(S.stage, 10) - 1)); }
+  return k;
+}
+/* one QTE: shows the overlay, returns {res: 'perfect'|'good'|'fail'|'abort', el} and leaves the overlay up for the result */
+function qte(kind, o) {
+  return new Promise(resolve => {
+    if (BOT) { const p = typeof window.__QTE === 'number' ? window.__QTE : 0.6, r = Math.random(); return resolve({res: r < p * 0.3 ? 'perfect' : r < p ? 'good' : 'fail', el: null}); }
+    const g0 = gen, k = qteScale(), auto = qteMode === 'auto';
+    const old = $('qte'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'qte'; el.className = 'qte ' + (o.boss ? 'atk' : 'ev');
+    el.innerHTML = `<div class="qbox"><div class="qhd"><span class="qi">${o.icon}</span><div><b>${esc(o.title)}</b><small>${esc(o.desc)}</small></div></div>
+      <div class="qins">${auto ? t('qi_auto') : t('qi_' + kind)}</div><div class="qw"></div><div class="qtime"><i></i></div></div>`;
+    $('app').appendChild(el);
+    anim(el.querySelector('.qbox'), [{transform: 'scale(.6)', opacity: 0}, {transform: 'scale(1.04)', opacity: 1, offset: .7}, {transform: 'none', opacity: 1}], 260, {fill: 'none'});
+    sfx(o.boss ? 'thud' : 'deal'); buzz(o.boss ? [60, 40, 60] : 30);
+    const w = el.querySelector('.qw'), bar = el.querySelector('.qtime i');
+    let done = false, raf = 0;
+    const finish = res => { if (done) return; done = true; cancelAnimationFrame(raf); el.classList.add('done'); resolve({res, el}); };
+    const alive = () => { if (gen !== g0 || !S) { if (!done) { done = true; cancelAnimationFrame(raf); el.remove(); resolve({res: 'abort', el: null}); } return false; } return true; };
+    const lead = 650; let t0 = performance.now() + lead;
+    if (auto) {
+      w.innerHTML = `<div class="qauto">…</div>`;
+      setTimeout(() => { if (!alive()) return; const r = Math.random(); finish(r < 0.25 ? 'perfect' : r < 0.7 ? 'good' : 'fail'); }, 900);
+      return;
+    }
+    if (kind === 'ring') {
+      const T = 1500, tt = T * 0.62, good = 150 * k, perf = 60 * k;
+      w.innerHTML = `<button class="qring" aria-label="tap"><i class="tgt"></i><i class="rg"></i></button>`;
+      const rg = w.querySelector('.rg');
+      const loop = now => { if (!alive() || done) return; const e = now - t0, p = Math.max(0, e / T); rg.style.transform = `scale(${Math.max(0, 2.6 * (1 - p))})`; rg.style.opacity = e < 0 ? 0 : 1; bar.style.width = (100 * (1 - p)) + '%'; if (p >= 1) return finish('fail'); raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop);
+      w.querySelector('.qring').addEventListener('pointerdown', ev => { ev.preventDefault(); const e = performance.now() - t0; if (e < 0) return; const d = Math.abs(e - tt); finish(d <= perf ? 'perfect' : d <= good ? 'good' : 'fail'); });
+    }
+    if (kind === 'mash') {
+      const T = 2600, N = Math.max(5, Math.round(9 / k)); let n = 0;
+      w.innerHTML = `<button class="qmash"><b>0/${N}</b><span class="mf"></span></button>`;
+      const b = w.querySelector('.qmash'), lab = b.querySelector('b'), mf = b.querySelector('.mf');
+      const loop = now => { if (!alive() || done) return; const p = Math.max(0, (now - t0) / T); bar.style.width = (100 * (1 - p)) + '%'; if (p >= 1) return finish('fail'); raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop);
+      b.addEventListener('pointerdown', ev => { ev.preventDefault(); if (done || performance.now() < t0) return; n++; lab.textContent = n + '/' + N; mf.style.height = (100 * n / N) + '%'; sfx('tick'); retrigger(b, 'hit'); if (n >= N) finish(performance.now() - t0 < T * 0.55 ? 'perfect' : 'good'); });
+    }
+    if (kind === 'seq') {
+      const DIRS = ['←', '↑', '→', '↓'], n = o.n || 3, seq = Array.from({length: n}, () => rnd(4)), T = (900 + 650 * n) * k; let at = 0;
+      w.innerHTML = `<div class="qseq">${seq.map((d, i) => `<i data-i="${i}">${DIRS[d]}</i>`).join('')}</div><div class="qpad">${DIRS.map((d, i) => `<button data-d="${i}">${d}</button>`).join('')}</div>`;
+      const cells = w.querySelectorAll('.qseq i');
+      const loop = now => { if (!alive() || done) return; const p = Math.max(0, (now - t0) / T); bar.style.width = (100 * (1 - p)) + '%'; if (p >= 1) return finish('fail'); raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop);
+      w.querySelectorAll('[data-d]').forEach(b => b.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); if (done || performance.now() < t0) return;
+        if (+b.dataset.d !== seq[at]) { cells[at].classList.add('bad'); return finish('fail'); }
+        cells[at].classList.add('ok'); at++; sfx('tick');
+        if (at >= n) finish(performance.now() - t0 < T * 0.5 ? 'perfect' : 'good');
+      }));
+    }
+    if (kind === 'hold') {
+      const c = 0.45 + Math.random() * 0.35, hw = 0.09 * k, fill = 1150, TO = 4200; let v = 0, holding = false, last = 0;
+      w.innerHTML = `<div class="qmeter"><span class="zone" style="bottom:${(c - hw) * 100}%;height:${hw * 200}%"></span><span class="zp" style="bottom:${(c - hw * 0.4) * 100}%;height:${hw * 80}%"></span><i class="nd"></i></div><button class="qhold">${t('qi_hold_btn')}</button>`;
+      const nd = w.querySelector('.nd'), hb = w.querySelector('.qhold');
+      const loop = now => {
+        if (!alive() || done) return;
+        if (holding) { v += (now - last) / fill; last = now; nd.style.bottom = (Math.min(1, v) * 100) + '%'; if (v >= 1) return finish('fail'); }
+        const p = Math.max(0, (now - t0) / TO); bar.style.width = (100 * (1 - p)) + '%'; if (p >= 1) return finish('fail');
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+      hb.addEventListener('pointerdown', ev => { ev.preventDefault(); if (done || performance.now() < t0) return; holding = true; last = performance.now(); hb.classList.add('on'); try { hb.setPointerCapture(ev.pointerId); } catch (e) {} });
+      const rel = ev => { if (!holding || done) return; holding = false; hb.classList.remove('on'); const d = Math.abs(v - c); finish(d <= hw * 0.4 ? 'perfect' : d <= hw ? 'good' : 'fail'); };
+      hb.addEventListener('pointerup', rel); hb.addEventListener('pointercancel', rel);
+    }
+  });
+}
+/* QTE damage never kills: armor first, and at 1 HP you are spared */
+function qteHurt(pid) {
+  if ((S.armor[pid] || 0) > 0) { S.armor[pid]--; addLog('log_armor', {who: '@' + pid, n: 1}); return 0; }
+  if (S.hp[pid] <= 1) { addLog('log_qte_spared'); return 0; }
+  S.hp[pid]--; if (pid === 1) S.tookDmg = true; sfx('hurt'); return 1;
+}
+function stealItem(from, to) {
+  const own = ITEMS.filter(k => S.items[from][k] > 0); if (!own.length) return null;
+  const k = pick(own); S.items[from][k]--; if (!give(to, k)) S.items[from][k]++; return k;
+}
+function knowCur(n) {
+  let got = 0; for (let j = S.mag.length - 1; j >= 0 && got < n; j--) if (!S.know[1][j]) { S.know[1][j] = S.mag[j] ? 1 : 2; got++; }
+  return got;
+}
+/* applies the outcome and returns the line shown on the result card */
+function applyQte(q, res) {
+  const id = q.id, P = res === 'perfect', G = res === 'good', F = res === 'fail';
+  let it = null;
+  switch (id) {
+    case 'shellcatch': if (P) deal(1, 2); else if (G) deal(1, 1); break;
+    case 'rat': if (F) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { it = pick(own); S.items[1][it]--; } } if (P) deal(1, 1); break;
+    case 'crate': if (P || G) { if (S.armor[1] < 3) S.armor[1]++; if (S.armor[1] >= 3) unlock(20); } if (P) deal(1, 1); break;
+    case 'chandelier': if (F) qteHurt(1); if (P) deal(1, 1); break;
+    case 'bet': if (P) { if (S.hp[1] < S.maxHp[1]) heal(1, 1); else deal(1, 1); } if (G) deal(1, 1); if (F) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { it = pick(own); S.items[1][it]--; } } break;
+    case 'whisper': if (P) knowCur(2); else if (G) knowCur(1); break;
+    case 'knife': if (F) qteHurt(1); if (P) give(1, 'saw'); break;
+    case 'dice': if (F) it = stealItem(1, 2); if (P) it = stealItem(2, 1); break;
+    case 'needle': if (F) S.poison[1] = 2; if (P) deal(1, 1); break;
+    case 'check': if (F && S.cuffed === 0) S.cuffed = 1; if (P) S.jam[2] = true; break;
+    case 'shovel': if (F) qteHurt(1); if (P && S.armor[2] > 0) S.armor[2]--; break;
+    case 'snatch': if (F) it = stealItem(1, 2); if (P) it = stealItem(2, 1); break;
+    case 'cards': if (F) { qteHurt(1); deal(2, 1); } if (G) knowCur(1); if (P) knowCur(2); break;
+    case 'gaze': if (F) { S.freeze = 1; qteHurt(1); } if (P) heal(1, 1); break;
+  }
+  const r = P ? 'p' : G ? 'g' : 'f';
+  return t('qr_' + id + '_' + r, {it: it ? '#' + it : ''});
+}
+async function runQte(q, next) {
+  const g0 = gen; S.busy = true; sel = null; forgeSel = []; render();
+  if (q.side === 'ev') S.qteEv = S.loadNo; else S.qteBoss = S.loadNo;
+  const def = q.side === 'ev' ? QTE_EV[q.id] : BOSS_QTE[q.boss];
+  const title = q.side === 'ev' ? t('qt_' + q.id) : t('b_' + q.boss) + ' · ' + t('qt_' + q.id);
+  if (q.side === 'boss') taunt('bossItem', 0.5);
+  const {res, el} = await qte(def.kind, {icon: def.icon, title, desc: t('qd_' + q.id), boss: q.side === 'boss', n: def.n});
+  if (res === 'abort' || g0 !== gen || !S) return;
+  const line = applyQte(q, res);
+  addLog('log_qte', {t: '$qt_' + q.id, r: '$qres_' + res});
+  hl(['Q', q.side === 'ev' ? 1 : 2, q.id, res]);
+  if (!BOT) {
+    stats.qteN = (stats.qteN || 0) + 1; if (res === 'perfect') stats.qteP = (stats.qteP || 0) + 1; if (res === 'fail') stats.qteF = (stats.qteF || 0) + 1; saveStats();
+    if ((stats.qteP || 0) >= 10) unlock(42);
+  }
+  if (q.side === 'boss' && res !== 'fail') { S.qteDodge = (S.qteDodge || 0) + 1; if (S.qteDodge >= 5) unlock(43); }
+  sfx(res === 'perfect' ? 'relic' : res === 'good' ? 'item' : 'hurt'); if (res === 'fail') buzz([40, 30, 90]);
+  render();
+  if (el) {
+    const box = el.querySelector('.qbox');
+    box.insertAdjacentHTML('beforeend', `<div class="qres r-${res}"><b class="h">${t('qres_' + res)}</b><span>${esc(line)}</span></div>`);
+    anim(box.querySelector('.qres'), [{transform: 'scale(1.6)', opacity: 0}, {transform: 'none', opacity: 1}], 260);
+    await new Promise(r => setTimeout(r, RM ? 900 : 1300));
+    el.remove();
+    if (g0 !== gen || !S) return;
+  }
+  if (S.hp[1] <= 0 || S.hp[2] <= 0) { S.busy = false; return endDuel(); }
+  S.busy = false; next();
+}
+/* rules tab section */
+function qteRules() {
+  const row = (ic, b, d) => `<div class="row2"><span class="ri">${ic}</span><div><b>${b}</b><span class="d">${d}</span></div></div>`;
+  return `<h3>${t('qte_lbl')}</h3><p class="stats" style="text-align:left">${t('qte_lead')}</p>
+    <div class="list">${QTE_KINDS.map(k => row({ring: '⭕', mash: '👆', seq: '⬅️', hold: '✋'}[k], t('qk_' + k), t('qi_' + k))).join('')}</div>
+    <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('qk_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
+    <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('qk_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
+}
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, endless, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
@@ -5195,6 +5543,7 @@ function replayLines(e) {
     if (x[0] === 'S') out.push(`<div class="rp ${x[3] ? 'l' : 'b'}">${x[1] === 1 ? '🙂' : '😈'} ${t(x[2] ? 'rp_self' : 'rp_enemy', {w: who(x[1], e.b)})} → ${x[3] ? '● ' + t('live') + (x[4] ? ' −' + x[4] : '') : '○ ' + t('blank')}${x[5] ? ' ' + AMMO[x[5]] : ''}</div>`);
     if (x[0] === 'I') out.push(`<div class="rp i">${x[1] === 1 ? '🙂' : '😈'} ${t('rp_item', {w: who(x[1], e.b), i: ICON[x[2]] + t('i_' + x[2])})}</div>`);
     if (x[0] === 'P') out.push(`<div class="rp l">☠️ ${t('log_poison_tick', {who: who(x[1], e.b)})}</div>`);
+    if (x[0] === 'Q') out.push(`<div class="rp q">⚡ ${x[1] === 1 ? '' : t('b_' + e.b) + ' · '}${t('qt_' + x[2])} → ${t('qres_' + x[3])}</div>`);
     if (x[0] === 'E') out.push(`<div class="rp e">⚠️ ${x[1] === 'phase3' ? t('ph3_title') : t('enrage_title')}</div>`);
   }
   return out.join('');
@@ -5213,6 +5562,7 @@ function showStats(view) {
         <div><b>${stats.duels}</b><small>${t('sx_duels')}</small></div><div><b>${pct}%</b><small>${t('sx_wr')}</small></div>
         <div><b>${stats.bestStreak}</b><small>${t('sx_streak')}</small></div><div><b>${stats.clears || 0}</b><small>${t('sx_clears')}</small></div>
         <div><b>${stats.endBest || 0}</b><small>${t('sx_endless')}</small></div><div><b>${stats.elites || 0}</b><small>${t('sx_elites')}</small></div>
+        <div><b>${stats.qteN || 0}</b><small>${t('sx_qte')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteP || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtep')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteF || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtef')}</small></div>
       </div>
       <h3>${t('sx_school')}</h3><div class="kvs">${top(stats.school, k => (TALENTS.find(x => x.id === k) || {icon: '?'}).icon + t('t_' + k))}</div>
       <h3>${t('sx_dboss')}</h3><div class="kvs">${top(stats.dboss, k => BOSSES[k].icon + t('b_' + k))}</div>
@@ -5241,10 +5591,11 @@ function advRules() {
     <h3>${t('gun_lbl')}</h3><div class="list">${Object.keys(GUN_MODS).filter(g => g !== 'none').map(g => row(GUN_MODS[g], t('gm_' + g), t('gmd_' + g))).join('')}</div>
     <h3>${t('mem_lbl')}</h3><p class="stats" style="text-align:left">${t('mem_lead')}</p><div class="list">${Object.keys(MEMORY).map(m => row(MEMORY[m], t('mem_' + m) + ' ≥' + MEM_TH[m], t('memd_' + m))).join('')}</div>
     <h3>${t('dr_lbl')}</h3><p class="stats" style="text-align:left">${t('dr_lead')}</p><div class="list">${DEALER_RULES.map(r => row('🃏', t('dr_' + r), t('drd_' + r))).join('')}</div>
+    ${qteRules()}
     <h3>${t('m_endless')}</h3><ol class="rules">${TEXT[lang].rb_endless.map(x => `<li>${x}</li>`).join('')}</ol>`;
 }
 
-window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad()};
+window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
 if (!TEXT[lang]) lang = 'zh';
 document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();

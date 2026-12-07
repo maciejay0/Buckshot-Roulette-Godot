@@ -198,7 +198,7 @@ function renderMenu() {
         <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
         <button class="tile" id="m-stats"><span>📊</span>${t('m_stats_t')}</button>
       </div>
-      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button></div>
+      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button><button class="chip" id="m-qte">${t('qte_' + qteMode)}</button></div>
     </div>`);
   $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
@@ -214,6 +214,7 @@ function renderMenu() {
   $('m-cos').onclick = showCos;
   $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
   $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
+  $('m-qte').onclick = () => { qteMode = {normal: 'easy', easy: 'auto', auto: 'normal'}[qteMode] || 'normal'; store.set('br_qte', qteMode); renderMenu(); };
   $('m-power').onclick = () => { LOWPOWER = !LOWPOWER; store.set('br_lowpower', LOWPOWER); renderMenu(); };
   $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
 }
@@ -641,7 +642,7 @@ function beginTurn(pid) {
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
-  if (S.mode === 'pvp' && S.viewer !== pid && !BOT) return showHandoff(pid);
+  const q = qteRoll(pid); if (q) return runQte(q, () => awaitAction());
   awaitAction();
 }
 function showHandoff(pid) {

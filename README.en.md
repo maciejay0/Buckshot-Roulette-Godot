@@ -11,7 +11,7 @@
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v29** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
+Current version: **v30** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
 
 ---
 
@@ -85,7 +85,7 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 
 ### 5. Collection
 - **Codex:** Items, relics, demons (with 3D portraits and kill counts), events and fates. Entries unlock once you have met them.
-- **Achievements:** 41 in total. They unlock gun skins, table felts, muzzle-flash colors and item effects.
+- **Achievements:** 43 in total. They unlock gun skins, table felts, muzzle-flash colors and item effects.
 - **Rules screen:** The in-game Rules screen is generated from the game's data, so it always matches the current version.
 
 ### 6. More
@@ -103,6 +103,7 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 - **Daily challenge:** One fixed setup per day (by your device's date).
 - **Rule challenges:** 6 campaigns with fixed rules, such as No Healing, Glass Heart and Born Cursed.
 - **Stats screen:** Win rate, streaks, favorite talents, causes of death, and step-by-step replays of your last 30 duels.
+- **QTE (v30):** Table events sometimes pop up on your turn (catch a shell, chase a rat, dodge a lamp…), and demons sometimes attack you on theirs (the Butcher's knife, the Dealer's cards…). Four inputs: tap a shrinking ring, mash, follow arrows, or charge and release. Success earns items or blocks the attack; failure costs you, but a QTE never takes you to 0 HP. The main menu can make QTEs relaxed or automatic.
 
 ## 🛠️ Tech
 - Vanilla JavaScript, HTML and CSS. No external dependencies or asset files.
@@ -128,7 +129,7 @@ See [web/README.md](web/README.md) for details (in Chinese).
 ## 📁 Repository layout
 | Path | Contents |
 | :--- | :--- |
-| `web/` | **Current web edition v29**: playable `index.html`, `src/` source code, build script |
+| `web/` | **Current web edition v30**: playable `index.html`, `src/` source code, build script |
 | `恶魔轮盘/buckshot-roguelike/` | Godot prototype |
 | `恶魔轮盘日志/` | Earlier web versions, design notes, icons and sound files |
 
