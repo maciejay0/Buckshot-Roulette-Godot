@@ -1,6 +1,6 @@
 /* ---------- pure damage rules (no DOM, no game state) — unit-tested by tools/test_rules.js ----------
    Order: base → + additive bonuses → × up to `cap` multipliers (largest first; each extra one is +1 instead)
-          → + overtime (after multipliers) → armor absorbs from the result. */
+          → + overtime (after multipliers) → optional per-hit limit → armor absorbs from the result. */
 function calcDamage(c) {
   const cap = c.cap === undefined ? 2 : c.cap, steps = [['base', c.base]];
   let v = c.base;
@@ -10,6 +10,7 @@ function calcDamage(c) {
   const extra = Math.max(0, ms.length - cap);
   if (extra) { v += extra; steps.push(['+cap', extra]); }
   if (c.overtime) { v += c.overtime; steps.push(['+overtime', c.overtime]); }
+  if (c.limit && v > c.limit) { steps.push(['-limit', v - c.limit]); v = c.limit; }
   const raw = v, absorbed = Math.min(Math.max(0, c.armor || 0), raw), net = raw - absorbed;
   if (absorbed) steps.push(['-armor', absorbed]);
   return {raw, extra, absorbed, net, steps};

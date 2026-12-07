@@ -34,6 +34,11 @@ t('the big stack: russian 3 + glass 1, saw x2, stakes x2, all-in overflow +1, ov
 });
 t('multipliers of 1 are ignored', () => assert.strictEqual(calcDamage({base: 2, mults: [['x', 1]]}).raw, 2));
 t('zero adds are not listed', () => assert.strictEqual(calcDamage({base: 1, adds: [['heat', 0]]}).steps.length, 1));
+t('per-hit limit applies after overtime and before armor', () => {
+  const r = calcDamage({base: 1, adds: [['overkill', 8]], mults: [['saw', 3], ['golden', 2]], overtime: 1, limit: 12, armor: 2});
+  assert.strictEqual(r.raw, 12); assert.strictEqual(r.net, 10); assert.deepStrictEqual(r.steps.find(x => x[0] === '-limit'), ['-limit', 55 - 12]);
+});
+t('limit 0 or above the damage does nothing', () => { assert.strictEqual(calcDamage({base: 3, limit: 0}).raw, 3); assert.strictEqual(calcDamage({base: 3, limit: 5}).steps.length, 1); });
 t('applyHit: armor first, then HP, floor 0', () => {
   assert.deepStrictEqual(applyHit(5, 2, 3), {hp: 4, armor: 0, lost: 1, absorbed: 2});
   assert.deepStrictEqual(applyHit(2, 0, 9), {hp: 0, armor: 0, lost: 9, absorbed: 0});

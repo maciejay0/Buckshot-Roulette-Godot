@@ -4,14 +4,14 @@
 
 > **"High Risk, High Reward."**
 >
-> A strategic web remake of *Buckshot Roulette*. It adds Roguelite builds, six demons with their own mechanics, a hand-made 3D renderer and a full collection system. It ships as a single HTML file that runs in a mobile browser.
+> A strategic web remake of *Buckshot Roulette*. It adds Roguelite builds, seven demons with their own mechanics (plus a hidden one), a hand-made 3D renderer and a full collection system. It ships as a single HTML file that runs in a mobile browser.
 
 <p align="center"><img src="docs/demo.gif" width="280" alt="Buckshot Reborn gameplay"></p>
 
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v28** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
+Current version: **v29** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch in the main menu.
 
 ---
 
@@ -37,9 +37,9 @@ The first side to reach 0 HP loses.
   - Collecting **2 or 4** relics of one school activates a set bonus.
   - **Hybrid relics** count for two schools.
 - **Forge:** Melt two unwanted items into one random item.
-- **Soul chips:** Items left at the end of a duel turn into chips, with a bonus for finishing at full HP. Spend them in 9 kinds of encounters, such as the Merchant, Underground Table, Smithy, Blind Seer and Gambler's Ghost.
+- **Soul chips:** Items left at the end of a duel turn into chips, with a bonus for finishing at full HP. Spend them in 10 kinds of encounters, such as the Merchant, Underground Table, Smithy, Blind Seer, Gambler's Ghost and Cursed Altar.
 
-### 2. Six demons
+### 2. Seven demons + a hidden one
 Each demon has:
 - Its own 3D model.
 - A passive ability, and an **enrage** at half HP.
@@ -54,9 +54,11 @@ Each demon has:
 | 🩺 Plague Doctor | 20% chance each turn to heal 1 HP | Heals 2 HP at once |
 | ♟️ Tactician | The first item you use each load fails; may invert a shell you just checked with the magnifier | Gets cuffs and jams your next item |
 | ⚰️ Gravedigger | Gains 1 armor for every 2 blanks fired | +2 armor at once; afterwards every blank gives +1 armor |
-| 🃏 Dealer (final) | Copies one of your relics every load | Rewrites the rules: every load now has two events at once |
+| 🏺 Collector | Copies one item from your hand every load; hates spending items | Takes 2 items from your hand |
+| 🃏 Dealer (final) | Copies one of your relics every load | At 70% HP: two events every load and a rule is announced; at 35% HP the rule takes effect (live first / armor feed / no mercy / special deck) |
+| 👁 The Pale One (hidden) | When it fires, every live shell is random special ammo; immune to freeze and poison; never misplays | Heals 2, then its live shells deal +1 |
 
-Stages 1–4 draw 4 of the first five demons at random. Stage 5 is always the Dealer.
+Stages 1–4 draw 4 of the first six demons at random. Stage 5 is always the Dealer. Beat the Dealer while cursed and you are called back to a sixth table to face the Pale One (true ending). Every demon has a short backstory in the codex.
 
 ### 3. Items by tier
 Items come in 4 tiers by strength. The stronger the item, the rarer it is: white → blue → purple → gold.
@@ -78,19 +80,29 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 - **Courage gauge:** Blanks fired into yourself fill the gauge. When it is full, your next self-shot becomes a "mini deal".
 - **Devil's deal:** Appears at random. During a deal, a blank into yourself gives you 2 items, and a live one deals double damage.
 - **Spent-shell tray:** Shows the shells already fired in the current load.
-- **11 load events:** For example Golden Shell, Overheat, Blood Debt, Fog, Misfire and Blind Swap. Each has its own icon.
+- **12 load events:** For example Golden Shell, Overheat, Blood Debt, Fog, Misfire, Blind Swap and Special Rounds. Each has its own icon.
+- **Special ammo:** Burst (+2), Piercing (ignores armor), Freeze (no items next turn), Poison (−1 on each of the next 2 turns), Hex (both sides get 1 fewer item next load). The effect lands on whoever takes the shot.
 
 ### 5. Collection
 - **Codex:** Items, relics, demons (with 3D portraits and kill counts), events and fates. Entries unlock once you have met them.
-- **Achievements:** 32 in total. They unlock gun skins, table felts, muzzle-flash colors and item effects.
+- **Achievements:** 41 in total. They unlock gun skins, table felts, muzzle-flash colors and item effects.
 - **Rules screen:** The in-game Rules screen is generated from the game's data, so it always matches the current version.
 
 ### 6. More
 - **Difficulty:** Easy, Normal and Hard, plus a Twisted mode. Hard aims to be "hard, not hopeless".
 - **Gentle start:** Until you clear the campaign once, stages 1–2 only use simple events and the Tactician stays out of them.
 - **Power saving mode:** Caps at about 30 FPS and turns off some lighting effects for low-end phones.
-- **Local versus mode:** Two players share one device. A hand-off screen between turns keeps each player's intel private.
 - Chinese / English / Japanese UI, autosave, and Continue from the main menu.
+
+### 7. Routes, memory and long-term modes (v29)
+- **Route map:** After each stage pick the next step from 3 nodes: Hard fight (no heal; winning gives +1 relic pick and +3💠), Merchant, Clinic, Elite (stronger demon; winning adds a legendary pick) or Unknown. At least one option is never a fight.
+- **Demon memory:** Your most obvious habit in a duel (self-shots, peeking, the saw, healing, deals) gets countered by the next demon (70% chance).
+- **Curses:** Accept curses at the Cursed Altar in exchange for upsides — for example the Blood curse (+1 damage, but max HP −2 and every HP loss costs 1 more). A shrine can wash them off.
+- **Gun mods:** Pick one at the start: Long barrel, Scope, Big magazine, Hair trigger or Lucky charm. Each has a cost.
+- **Endless mode:** A new tier every 5 rounds, with demons that hit harder and harder; local top-10 leaderboard.
+- **Daily challenge:** One fixed setup per day (by your device's date).
+- **Rule challenges:** 6 campaigns with fixed rules, such as No Healing, Glass Heart and Born Cursed.
+- **Stats screen:** Win rate, streaks, favorite talents, causes of death, and step-by-step replays of your last 30 duels.
 
 ## 🛠️ Tech
 - Vanilla JavaScript, HTML and CSS. No external dependencies or asset files.
@@ -100,7 +112,7 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 - **Procedural Web Audio:** Gunshots, item sounds and the demons' "voices" are all synthesized live. Device text-to-speech is available as an option.
 - **Build:** Source modules live in `web/src/`. `web/build.sh` joins them into the single file `web/index.html`.
 - **Rules and tests:** Damage resolution is a pure module, `web/src/rules.js`, with unit tests (`node web/tools/test_rules.js`).
-- **Balance testing:** Large bot simulations, with a baseline bot plus firepower, control and luck build bots. About 4,400 runs for v28. Baseline bot clear rates: Easy ~93%, Normal ~50%, Hard ~22%. Scripts are in `web/tools/`.
+- **Balance testing:** Large bot simulations, with a baseline bot plus firepower, control and luck build bots, across all four modes (campaign, endless, daily, challenges). About 2,300 runs over several tuning rounds for v29. Baseline bot campaign clear rates (random route choices): Easy ~91%, Normal ~50%, Hard ~21%. `dmg_enum.js` enumerates damage stacking with the real damage function. Scripts are in `web/tools/`.
 
 ## 🚀 How to run
 ```bash
@@ -116,7 +128,7 @@ See [web/README.md](web/README.md) for details (in Chinese).
 ## 📁 Repository layout
 | Path | Contents |
 | :--- | :--- |
-| `web/` | **Current web edition v28**: playable `index.html`, `src/` source code, build script |
+| `web/` | **Current web edition v29**: playable `index.html`, `src/` source code, build script |
 | `恶魔轮盘/buckshot-roguelike/` | Godot prototype |
 | `恶魔轮盘日志/` | Earlier web versions, design notes, icons and sound files |
 
