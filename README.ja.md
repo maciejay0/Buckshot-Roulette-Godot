@@ -11,7 +11,7 @@
 **▶ オンラインで遊ぶ：** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 （オフラインで遊ぶ場合は [`web/index.html`](web/index.html) をダウンロードしてブラウザで開いてください）
 
-現在のバージョン：**v31**（更新履歴は [CHANGELOG.md](CHANGELOG.md)、中国語）
+現在のバージョン：**v32**（更新履歴は [CHANGELOG.md](CHANGELOG.md)、中国語）
 ※ ゲームは日本語・中国語・英語に対応しています。端末の言語に合わせて自動で選ばれ、「設定」で切り替えられます。
 
 ---
@@ -130,7 +130,7 @@ cd web && ./build.sh
 ## 📁 リポジトリ構成
 | パス | 内容 |
 | :--- | :--- |
-| `web/` | **現行のウェブ版 v31**：遊べる `index.html`、`src/` のソースコード、ビルドスクリプト |
+| `web/` | **現行のウェブ版 v32**：遊べる `index.html`、`src/` のソースコード、ビルドスクリプト |
 | `恶魔轮盘/buckshot-roguelike/` | Godot 版のプロトタイプ |
 | `恶魔轮盘日志/` | 以前のウェブ版、ゲーム設計のメモ、アイコンと効果音 |
 

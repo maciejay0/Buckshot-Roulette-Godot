@@ -492,7 +492,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v31';
+const VERSION = 'v32';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -2478,6 +2478,34 @@ Object.assign(TEXT.ja, {
   vo_blip: 'つぶやき', vo_tts: '読み上げ', vo_off: 'オフ', qm_normal: '通常', qm_easy: 'ゆるめ', qm_auto: '自動',
   set_qte_d: 'ゆるめ：判定が広い。自動：操作なしでランダム判定。', set_power_d: '約30FPSに固定し、補助光・霧・ほこりをオフにする。低スペックのスマホ向け。'
 });
+/* ---------- v32 strings: review fixes (weights, clinic, QTE auto, clearer wording) ---------- */
+Object.assign(TEXT.zh, {
+  sub: 'BUCKSHOT REBORN · v32',
+  weight_n: '权重 {n}', weight_note: '抽取按权重进行：概率 = 自己的权重 ÷ 全部权重之和，百分比保留一位小数，所以相加可能和 100% 差 0.1%。',
+  eo_clinic_max: '强化：照常回血，再最大 HP +1', res_maxhp_heal: '照常回血，最大 HP +1',
+  rnd_clinic: '去诊所，在那里二选一：HP 回满，或照常回血（{h}）后最大 HP +1。',
+  qi_auto: '自动判定：按「成功」结算', qte_lead: '你的回合偶尔会遇到桌边事件，恶魔的回合偶尔会对你出招，都要在几秒内反应。每次装填最多各一次，第一局第一次装填不会出现。QTE 造成的伤害先打护甲，而且不会把你打到 0 HP。设置里可把 QTE 调成「宽松」（判定窗口更大）或「自动」（一律按「成功」结算：没有完美奖励，也不会失败）。',
+  set_qte_d: '宽松：判定窗口更大；自动：不用操作，一律按「成功」结算（没有完美奖励，也不会失败）。',
+  qr_crate_p: '箱子开了：护甲 +1，道具 +1', qr_crate_g: '箱子开了：护甲 +1', qr_shovel_p: '格挡反震：它的护甲 −1'
+});
+Object.assign(TEXT.en, {
+  sub: 'BUCKSHOT REBORN · v32',
+  weight_n: 'weight {n}', weight_note: 'Draws use weights: chance = own weight ÷ sum of all weights. Percentages are rounded to one decimal, so they may add up to 100% ± 0.1%.',
+  eo_clinic_max: 'Enhancement: normal heal, then max HP +1', res_maxhp_heal: 'Normal heal, and max HP +1',
+  rnd_clinic: 'Go to the clinic and pick one: full HP, or the normal heal ({h}) plus max HP +1.',
+  qi_auto: 'Auto: resolved as Success', qte_lead: 'Now and then a table event pops up on your turn, and demons attack you on theirs; you get a few seconds to react. At most one of each per load, never on the very first load of a run. QTE damage hits armor first and never takes you to 0 HP. In Settings you can set QTE to "relaxed" (wider windows) or "auto" (always resolved as Success: no perfect bonus, never a failure).',
+  set_qte_d: 'Relaxed: wider timing windows. Auto: no input, always resolved as Success (no perfect bonus, never a failure).',
+  qr_crate_p: 'It breaks: armor +1 and +1 item', qr_crate_g: 'It breaks: armor +1', qr_shovel_p: 'Parried: its armor −1'
+});
+Object.assign(TEXT.ja, {
+  sub: 'BUCKSHOT REBORN · v32',
+  weight_n: '重み {n}', weight_note: '抽選は重みで行う：確率 = 自分の重み ÷ 全体の重みの合計。％は小数第1位で四捨五入しているので、合計は100%から0.1%ずれることがある。',
+  eo_clinic_max: '強化：通常の回復をしてから最大 HP+1', res_maxhp_heal: '通常の回復をして、最大 HP+1',
+  rnd_clinic: '診療所で二択：HP 全回復か、通常の回復（{h}）＋最大 HP+1。',
+  qi_auto: '自動判定：「成功」として処理', qte_lead: '自分のターンにはときどき卓の周りでイベントが起き、悪魔のターンには悪魔が技を仕掛けてくる。数秒以内に反応しよう。どちらも装填ごとに最大1回で、ランの最初の装填では起きない。QTE のダメージはアーマーから減り、HP が0になることはない。設定で QTE を「ゆるめ」（判定が広い）や「自動」（常に「成功」扱い：パーフェクトの報酬はなく、失敗もしない）にできる。',
+  set_qte_d: 'ゆるめ：判定が広い。自動：操作なしで常に「成功」扱い（パーフェクトの報酬はなく、失敗もしない）。',
+  qr_crate_p: '箱が開いた：アーマー+1、アイテム+1', qr_crate_g: '箱が開いた：アーマー+1', qr_shovel_p: '弾き返した：相手のアーマー−1'
+});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3713,10 +3741,10 @@ function dealCount(pid) {
   if (S.mode === 'pvp') return 3;
   const ars = S.fate === 'arsenal' ? 2 : 0;
   const hex = S.hexOn ? 1 : 0;
-  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(0, n + (S.rel.bag || 0) + ars - hex); }
+  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(1, n + (S.rel.bag || 0) + ars - hex); }
   let n = DIFF[S.diff].bItems[si()]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
   if (endTier() >= 4) n++; if (S.rules && S.rules.bossItem) n += S.rules.bossItem; if (S.boss.elite === 'stocked') n++; if (S.boss.id === 'pale') n += 2;
-  return Math.max(0, n + ars - hex);
+  return Math.max(1, n + ars - hex);
 }
 const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && (BR('sharp') || (S.boss && S.boss.elite === 'sharp')))) ? 3 : 2;
 const fateHp = f => f === 'bloodmoon' ? 2 : f === 'glass' ? -2 : 0;
@@ -3820,7 +3848,7 @@ function bindTabs(id, key, fn) { $(id).querySelectorAll('[data-tab]').forEach(b 
 /* rules: generated from the game's own data so they never drift */
 function showRules() {
   const tab = tabSel.rules, L = TEXT[lang];
-  const pct = x => Math.round(x * 100) + '%';
+  const pct = x => Math.round(x * 100) + '%', pct1 = x => (Math.round(x * 1000) / 10).toFixed(1) + '%';
   let body = '';
   if (tab === 'basic') body = `<ol class="rules">${L.rb_basic.map(x => `<li>${x}</li>`).join('')}</ol>`;
   if (tab === 'dmg') {
@@ -3829,9 +3857,9 @@ function showRules() {
       ${Object.keys(DIFF).map(d => { const x = DIFF[d]; return `<tr><td>${t('diff_' + d)}</td><td>${x.php}</td><td>${x.boss.join('/')}</td><td>${x.heal >= 99 ? t('reward_full') : '+' + x.heal}</td><td>${x.pItems} / ${x.bItems[0]}${x.bItems[4] !== x.bItems[0] ? '→' + x.bItems[4] : ''}</td><td>${pct(x.mist[0])}→${pct(x.mist[4])}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
-  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct(ITEM_CHANCE[k])}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
+  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: TIER_W[ITEM_TIER[k]]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
   if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => b === 'pale' && !seen.boss.includes('pale') ? `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b><span class="d">${t('pale_hint')}</span></div></div>` : `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : b === 'pale' ? t('lb_hidden') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
-  if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct(w / tot)}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('rb_ev_note')}</p>`; }
+  if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct1(w / tot)} · ${t('weight_n', {n: w})}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('weight_note')} ${t('rb_ev_note')}</p>`; }
   if (tab === 'build') body = `<p class="stats">${t('rb_build_lead')}</p>
     <h3>${t('talent_lbl')}</h3><div class="list">${TALENTS.map(x => `<div class="row2"><span class="ri">${x.icon}</span><div><b>${t('t_' + x.id)}</b> ${tagChip(TALENT_TAG[x.id], ' +1')}<span class="d">${t('td_' + x.id)}</span></div></div>`).join('')}</div>
     <h3>${t('fate_lbl')}</h3><div class="list">${Object.keys(FATES).map(f => `<div class="row2"><span class="ri">${FATES[f]}</span><div><b>${t('f_' + f)}</b><span class="d">${t('fd_' + f)}</span></div></div>`).join('')}</div>
@@ -4844,7 +4872,7 @@ function resolveEnc(o) {
     if (Math.random() < 0.5) { const r = rollRelics(1, {rare: true})[0] || rollRelics(1)[0]; if (r) { applyRelic(r); return encResult(t('res_win', {r: t('rl_' + r)})); } }
     S.hp[1] = Math.max(1, S.hp[1] - 2); sfx('hurt'); return encResult(t('res_lose'));
   }
-  if (e === 'clinic') { if (o === 'heal') { S.hp[1] = S.maxHp[1]; return encResult(t('res_heal')); } S.maxHp[1]++; heal(1, 1); return encResult(t('res_maxhp')); }
+  if (e === 'clinic') { if (o === 'heal') { S.hp[1] = S.maxHp[1]; return encResult(t('res_heal')); } heal(1, stageHeal()); S.maxHp[1]++; heal(1, 1); return encResult(t('res_maxhp_heal')); }
   if (e === 'pact') { S.pact = (S.pact || 0) + 1; return relPick('legend'); }
   if (e === 'armory') { if (o === 'haul') { S.box += 4; return encResult(t('res_box')); } const r = rollRelics(1, {common: true})[0]; if (r) { applyRelic(r); return encResult(t('res_got', {r: t('rl_' + r)})); } S.box += 4; return encResult(t('res_box')); }
   if (e === 'shrine') {
@@ -5210,7 +5238,7 @@ function qte(kind, o) {
     const lead = 650; let t0 = performance.now() + lead;
     if (auto) {
       w.innerHTML = `<div class="qauto">…</div>`;
-      setTimeout(() => { if (!alive()) return; const r = Math.random(); finish(r < 0.25 ? 'perfect' : r < 0.7 ? 'good' : 'fail'); }, 900);
+      setTimeout(() => { if (alive()) finish('good'); }, 900);
       return;
     }
     if (kind === 'ring') {
@@ -5447,7 +5475,7 @@ function nextBossId() {
 }
 const stageLabel = () => !S ? '' : S.kind === 'endless' ? t('round_fmt', {n: S.stage}) : S.stage >= 6 ? t('stage_hidden') : t('stage_fmt', {n: S.stage});
 /* demon memory: what you leaned on in this duel → the next demon adapts (70%) */
-const MEM_TH = {self: 3, mag: 2, saw: 2, heal: 2, deal: 1};
+const MEM_TH = {self: 3, mag: 2, saw: 2, heal: 3, deal: 1};
 function learnFrom(m) {
   if (!m) return null;
   let best = null, sc = 0;
@@ -5521,7 +5549,7 @@ function showRoute() {
 function chooseRoute(n) {
   if (!S || S.phase !== 'route') return;
   S.path.push(n); S.routeOpts = null; hide('ov-route'); sfx('item');
-  if (n !== 'battle') heal(1, stageHeal());
+  if (n !== 'battle' && n !== 'clinic') heal(1, stageHeal());
   if (n === 'battle') { S.battleBonus = true; return toNextDuel(); }
   if (n === 'elite') { S.elite = pick(ELITE_PASSIVES); return toNextDuel(); }
   let e = n === 'shop' ? 'merchant' : n === 'clinic' ? 'clinic' : pick(MYSTERY_ENC);
