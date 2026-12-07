@@ -291,6 +291,48 @@ function bHooded() {
   eyes(hm, B.eye, 0.055, 0.2, 0.215, 0.016);
   return B;
 }
+function bCollector() {
+  const skin = [204, 186, 160], c = {w: 1.05, coat: [70, 48, 66], sleeve: [58, 40, 56], skin, hand: [150, 120, 96], eye: [255, 170, 230]}, B = bossShell(c), hm = B.head.mesh, bm = B.body.mesh;
+  B.handCol = c.hand;
+  for (let i = 0; i < 6; i++) add(bm, gBox(0.11, 0.08, 0.025), mT(-0.27 + (i % 3) * 0.27, 0.92 + Math.floor(i / 3) * 0.2, 0.22), [92, 64, 86]);
+  add(bm, gBox(0.66, 0.04, 0.44), mT(0, 1.36, 0), [120, 96, 60]);
+  add(bm, gTorus(0.05, 0.008, 10, 4), X(mT(0.2, 1.22, 0.23), mRX(Math.PI / 2)), [210, 170, 70]);
+  add(bm, gCyl(0.003, 0.003, 0.16, 4), X(mT(0.13, 1.28, 0.23), mRZ(0.8)), [210, 170, 70]);
+  add(hm, gSphere(0.17, 12, 9), X(mT(0, 0.22, 0), mS(0.92, 1.22, 0.95)), skin);
+  add(hm, gSphere(0.172, 12, 6), X(mT(0, 0.33, -0.02), mS(0.94, 0.55, 0.97)), [228, 214, 190]);
+  for (const sx of [-1, 1]) {
+    add(hm, gTorus(0.045, 0.009, 14, 4), X(mT(sx * 0.065, 0.22, 0.16), mRX(Math.PI / 2)), [210, 170, 70]);
+    add(hm, gQuad(0.08, 0.08), mT(sx * 0.065, 0.22, 0.162), [255, 210, 240], 0.55);
+  }
+  add(hm, gBox(0.05, 0.008, 0.01), mT(0, 0.225, 0.168), [210, 170, 70]);
+  add(hm, gBox(0.1, 0.01, 0.012), mT(0, 0.09, 0.15), [90, 40, 50]);
+  eyes(hm, B.eye, 0.065, 0.22, 0.172, 0.016);
+  const jars = O(mesh(), B.root);
+  const jc = [[120, 220, 160], [255, 140, 90], [140, 170, 255], [240, 220, 90]];
+  for (let i = 0; i < 4; i++) {
+    const x = -0.5 + i * 0.11, z = 0.46 + (i % 2) * 0.06;
+    add(jars.mesh, gCyl(0.035, 0.035, 0.12, 8), mT(x, 0.82, z), [200, 210, 220]);
+    add(jars.mesh, gSphere(0.026, 6, 4), mT(x, 0.81, z), jc[i], 1.2);
+    add(jars.mesh, gCyl(0.038, 0.038, 0.02, 8), mT(x, 0.89, z), [120, 90, 60]);
+  }
+  B.parts.jars = jars;
+  return B;
+}
+function bPale() {
+  const skin = [236, 236, 240], c = {w: 0.95, coat: [214, 214, 222], sleeve: [196, 196, 206], skin, hand: [228, 228, 234], eye: [170, 210, 255]}, B = bossShell(c), hm = B.head.mesh, bm = B.body.mesh;
+  B.handCol = c.hand;
+  add(bm, gLathe([[0.4, 0.75], [0.36, 1.0], [0.3, 1.25], [0.22, 1.38], [0, 1.42]], 12), mS(1.1, 1, 0.75), [226, 226, 234]);
+  for (let i = 0; i < 5; i++) add(bm, gBox(0.012, 0.5, 0.012), mT(-0.24 + i * 0.12, 1.0, 0.26), [180, 180, 196]);
+  add(hm, gSphere(0.16, 12, 9), X(mT(0, 0.2, 0), mS(0.9, 1.3, 0.92)), skin);
+  add(hm, gSphere(0.055, 10, 7), mT(0, 0.24, 0.13), [20, 24, 40]);
+  add(hm, gSphere(0.036, 10, 7), mT(0, 0.24, 0.165), B.eye, 1.6);
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2, r = 0.15;
+    add(hm, gCyl(0.004, 0.018, 0.12 + (i % 2) * 0.06, 4), X(mT(Math.cos(a) * r, 0.42, Math.sin(a) * r * 0.9), mRZ(-Math.cos(a) * 0.25), mRX(Math.sin(a) * 0.25)), [250, 248, 255], 0.35);
+  }
+  add(hm, gTorus(0.155, 0.012, 16, 4), mT(0, 0.39, 0), [250, 248, 255], 0.35);
+  return B;
+}
 function bDigger() {
   const skin = [192, 188, 168], c = {w: 0.9, coat: [58, 50, 40], sleeve: [50, 42, 33], skin, hand: [112, 98, 78], eye: [170, 225, 255]}, B = bossShell(c), hm = B.head.mesh, bm = B.body.mesh;
   B.handCol = c.hand;
@@ -318,7 +360,7 @@ function bDigger() {
   B.parts.lantern = lan;
   return B;
 }
-const BOSS_BUILD = {digger: bDigger, butcher: bButcher, gambler: bGambler, doctor: bDoctor, tactician: bTactician, dealer: bDealer, p2: bHooded};
+const BOSS_BUILD = {collector: bCollector, pale: bPale, digger: bDigger, butcher: bButcher, gambler: bGambler, doctor: bDoctor, tactician: bTactician, dealer: bDealer, p2: bHooded};
 
 /* props for item animations */
 const PROP_PAL = {

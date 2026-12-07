@@ -1,6 +1,8 @@
 /* ---------- persistence: achievements, stats, codex, cosmetics ---------- */
-let stats = Object.assign({forges: 0, shots: 0, kills: 0, pvp: 0, runs: 0, clears: 0, best: 0, bk: {}, use: {}}, store.get('br_stats_v23', {}));
-stats.use = stats.use || {};
+let stats = Object.assign({forges: 0, shots: 0, kills: 0, runs: 0, clears: 0, best: 0, bk: {}, use: {}}, store.get('br_stats_v23', {}));
+for (const k of ['use', 'school', 'dboss', 'dev', 'dailies', 'chal']) stats[k] = stats[k] || {};
+for (const k of ['duels', 'wins', 'cur', 'bestStreak', 'endBest', 'elites']) stats[k] = stats[k] || 0;
+stats.board = stats.board || [];
 let seen = store.get('br_seen_v23', {items: [], rel: [], boss: [], ev: [], fate: []});
 let COSSEL = Object.assign({gun: 'classic', felt: 'green', flash: 'orange', itemfx: 'none', items: {}}, store.get('br_cos_v23', {}));
 COSSEL.items = COSSEL.items || {};
@@ -15,7 +17,7 @@ function saveStats() { if (!BOT) store.set('br_stats_v23', stats); }
 function see(kind, id) {
   if (BOT || !id || seen[kind].includes(id)) return;
   seen[kind].push(id); store.set('br_seen_v23', seen);
-  if (ITEMS.every(k => seen.items.includes(k)) && BOSS_IDS.every(b => seen.boss.includes(b))) unlock(30);
+  if (ITEMS.every(k => seen.items.includes(k)) && BOSS_POOL.concat('dealer').every(b => seen.boss.includes(b))) unlock(30);
 }
 function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.style.display = 'none'; void el.offsetWidth; el.style.display = 'block';
@@ -41,19 +43,23 @@ const emptyInv = () => Object.fromEntries(ITEMS.map(k => [k, 0]));
 const pve = () => S.mode === 'pve';
 const R = id => !!(S && S.rel && S.rel[id]);
 const BR = id => !!(S && S.mode === 'pve' && S.boss && S.boss.id === 'dealer' && S.dcopy === id);
-const capOf = () => S.fate === 'arsenal' ? 10 : 8;
+const capOf = pid => (S.fate === 'arsenal' ? 10 : 8) - (pid === 1 && S.gunmod === 'scope' ? 1 : 0);
 const count = pid => ITEMS.reduce((s, k) => s + S.items[pid][k], 0);
 const isAI = pid => S.mode === 'pve' && pid === 2;
 const viewer = () => S.mode === 'pvp' ? S.viewer : 1;
 const human = pid => !isAI(pid);
 function give(pid, it) {
-  if (count(pid) >= capOf()) {
+  if (count(pid) >= capOf(pid)) {
     if (pve() && pid === 1 && S.armor[1] < 3) { S.armor[1]++; addLog('log_overflow'); if (S.armor[1] >= 3) unlock(20); }
     return false;
   }
   S.items[pid][it]++; if (human(pid)) see('items', it); return true;
 }
-function rollItem(pid) { const boost = pid === 1 && pve() && tagCount('fire') >= 2; return weighted(ITEMS.map(k => [k, TIER_W[ITEM_TIER[k]] * (boost && k === 'saw' ? 3 : 1)])); }
+function rollItem(pid) {
+  const boost = pid === 1 && pve() && tagCount('fire') >= 2, ban = (pid === 1 && S.rules && S.rules.ban) || [];
+  const pool = ITEMS.filter(k => !ban.includes(k));
+  return weighted(pool.map(k => [k, TIER_W[ITEM_TIER[k]] * (boost && k === 'saw' ? 3 : 1)]));
+}
 function deal(pid, n) { for (let i = 0; i < n; i++) give(pid, rollItem(pid)); }
 function tagCount(tag) {
   if (!S || !pve()) return 0;
@@ -74,11 +80,11 @@ function liveProb(pid) {
 }
 function shuffleMag() {
   const idx = shuffle(S.mag.map((_, i) => i));
-  S.mag = idx.map(i => S.mag[i]); S.gold = idx.map(i => S.gold[i] || 0);
+  S.mag = idx.map(i => S.mag[i]); S.gold = idx.map(i => S.gold[i] || 0); S.mods = idx.map(i => (S.mods || [])[i] || 0);
   S.know = {1: Array(S.mag.length).fill(0), 2: Array(S.mag.length).fill(0)};
   S.tray.push('|');
 }
-function popShell() { const k1 = S.know[1][S.know[1].length - 1]; const v = S.mag.pop(); const g = S.gold.pop(); S.know[1].pop(); S.know[2].pop(); return [v, g, k1]; }
+function popShell() { const k1 = S.know[1][S.know[1].length - 1]; const v = S.mag.pop(); const g = S.gold.pop(); const md = (S.mods || []).pop() || 0; S.know[1].pop(); S.know[2].pop(); return [v, g, k1, md]; }
 function revealRandom(pid, k) {
   const pool = S.mag.map((_, i) => i).filter(i => !S.know[pid][i]);
   shuffle(pool); const got = pool.slice(0, k);
@@ -86,25 +92,28 @@ function revealRandom(pid, k) {
   return got.length;
 }
 function bossHp() {
-  if (S.mode === 'pvp') return 6;
-  let h = DIFF[S.diff].boss[S.stage - 1];
+  let h = DIFF[S.diff].boss[si()];
   if (S.twisted) h += 2; if (S.fate === 'greedy') h += 1;
+  if (S.boss.elite) h += 2; if (curse('csoul')) h += 3; if (S.boss.id === 'pale') h += 6;
+  h += endTier() * 2 + Math.max(0, S.stage - 15); if (S.kind === 'endless' && S.boss.id === 'dealer' && S.stage > 5) h += 2;
   return h + (S.pact || 0);
 }
 const stageHeal = () => DIFF[S.diff].heal;
 function dealCount(pid) {
   if (S.mode === 'pvp') return 3;
   const ars = S.fate === 'arsenal' ? 2 : 0;
-  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; return n + (S.rel.bag || 0) + ars; }
-  let n = DIFF[S.diff].bItems[S.stage - 1]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
-  return n + ars;
+  const hex = S.hexOn ? 1 : 0;
+  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(0, n + (S.rel.bag || 0) + ars - hex); }
+  let n = DIFF[S.diff].bItems[si()]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
+  if (endTier() >= 4) n++; if (S.rules && S.rules.bossItem) n += S.rules.bossItem; if (S.boss.elite === 'stocked') n++; if (S.boss.id === 'pale') n += 2;
+  return Math.max(0, n + ars - hex);
 }
-const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && BR('sharp'))) ? 3 : 2;
+const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && (BR('sharp') || (S.boss && S.boss.elite === 'sharp')))) ? 3 : 2;
 const fateHp = f => f === 'bloodmoon' ? 2 : f === 'glass' ? -2 : 0;
-function hurt(pid, dmg) {
-  const r = applyHit(S.hp[pid], S.armor[pid] || 0, dmg);
+function hurt(pid, dmg, pierce) {
+  const r = applyHit(S.hp[pid], pierce ? 0 : S.armor[pid] || 0, dmg);
   if (r.absorbed) addLog('log_armor', {who: '@' + pid, n: r.absorbed});
-  S.hp[pid] = r.hp; S.armor[pid] = r.armor;
+  S.hp[pid] = r.hp; if (!pierce) S.armor[pid] = r.armor;
   if (r.lost && pid === 1) S.tookDmg = true;
   return r.lost;
 }
@@ -125,7 +134,7 @@ function addLog(k, p, priv) { S.log.unshift({k, p: p || {}, priv: priv || 0}); i
 function visibleLog() { const v = viewer(); return S.log.filter(e => !e.priv || e.priv === v); }
 
 /* ---------- overlays ---------- */
-const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand'];
+const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand','ov-gun','ov-route','ov-stats','ov-mode'];
 function show(id, html) { if (html !== undefined) $(id).innerHTML = html; $(id).classList.add('show'); $(id).scrollTop = 0; }
 function hide(id) { $(id).classList.remove('show'); }
 function hideAll() { OVS.forEach(hide); }
@@ -181,20 +190,24 @@ function renderMenu() {
       <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
       <div class="hint">${t('diffd_' + menuDiff)}</div>
       <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
-      <button class="mbtn" id="m-pvp">${t('versus')}</button>
+      <div class="modes"><button id="m-end"><span>♾</span>${t('m_endless')}</button><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
       <div class="tiles">
         <button class="tile" id="m-rules"><span>📖</span>${t('m_rules')}</button>
         <button class="tile" id="m-codex"><span>📚</span>${t('m_codex')}</button>
         <button class="tile" id="m-ach"><span>🏆</span>${t('m_ach')}</button>
         <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
+        <button class="tile" id="m-stats"><span>📊</span>${t('m_stats_t')}</button>
       </div>
       <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button></div>
     </div>`);
   $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); store.del(SAVE_KEY); showTalents(); };
-  $('m-pvp').onclick = () => { audioInit(); store.del(SAVE_KEY); newRun('pvp', null, null); };
+  $('m-camp').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); };
+  $('m-end').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); };
+  $('m-daily').onclick = () => { audioInit(); showDaily(); };
+  $('m-chal').onclick = () => { audioInit(); showChallenges(); };
+  $('m-stats').onclick = () => showStats();
   $('m-rules').onclick = () => showRules();
   $('m-codex').onclick = () => showCodex();
   $('m-ach').onclick = showAch;
@@ -220,7 +233,7 @@ function showRules() {
       </tbody></table></div>`;
   }
   if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct(ITEM_CHANCE[k])}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
-  if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
+  if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => b === 'pale' && !seen.boss.includes('pale') ? `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b><span class="d">${t('pale_hint')}</span></div></div>` : `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : b === 'pale' ? t('lb_hidden') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
   if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct(w / tot)}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('rb_ev_note')}</p>`; }
   if (tab === 'build') body = `<p class="stats">${t('rb_build_lead')}</p>
     <h3>${t('talent_lbl')}</h3><div class="list">${TALENTS.map(x => `<div class="row2"><span class="ri">${x.icon}</span><div><b>${t('t_' + x.id)}</b> ${tagChip(TALENT_TAG[x.id], ' +1')}<span class="d">${t('td_' + x.id)}</span></div></div>`).join('')}</div>
@@ -229,7 +242,8 @@ function showRules() {
     <h3>${t('relics_lbl')}</h3><div class="list">${Object.keys(REL).sort((a, b) => relTier(a) - relTier(b)).map(id => `<div class="row2 tierbg" style="--tc:${tierCol(relTier(id))}"><span class="ri">${REL[id].icon}</span><div><b>${t('rl_' + id)}</b> ${tierBadge(relTier(id))} ${relTags(id).map(g => tagChip(g)).join('')}<span class="d">${t('rld_' + id)}</span></div></div>`).join('')}</div>`;
   if (tab === 'more') body = `<ol class="rules">${L.rb_more.map(x => `<li>${x}</li>`).join('')}</ol>
     <h3>${t('enc_kick')}</h3><div class="list">${Object.keys(ENC).map(e => `<div class="row2"><span class="ri">${ENC[e]}</span><div><b>${t('en_' + e)}</b>${encOpts(e).map(o => `<span class="d">· ${t('eo_' + e + '_' + o.k)}</span>`).join('')}</div></div>`).join('')}</div>`;
-  show('ov-rules', `<h2 class="h">${t('rules_t')}</h2>${tabs('rt', ['basic', 'dmg', 'items', 'boss', 'ev', 'build', 'more'], tab)}<div class="rbody">${body}</div>${closeBtn('ov-rules')}`);
+  if (tab === 'adv') body = advRules();
+  show('ov-rules', `<h2 class="h">${t('rules_t')}</h2>${tabs('rt', ['basic', 'dmg', 'items', 'boss', 'ev', 'build', 'adv', 'more'], tab)}<div class="rbody">${body}</div>${closeBtn('ov-rules')}`);
   bindTabs('ov-rules', 'rules', showRules); bindClose('ov-rules');
 }
 function showCodex() {
@@ -237,7 +251,7 @@ function showCodex() {
   const unk = `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b></div></div>`;
   if (tab === 'items') { m = ITEMS.length; body = ITEMS.map(k => { if (!seen.items.includes(k)) return unk; n++; return `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])}<span class="d">${t('d_' + k)}</span></div></div>`; }).join(''); }
   if (tab === 'rel') { const ids = Object.keys(REL).sort((a, b) => relTier(a) - relTier(b)); m = ids.length; body = ids.map(id => { if (!seen.rel.includes(id)) return unk; n++; return `<div class="row2 tierbg" style="--tc:${tierCol(relTier(id))}"><span class="ri">${REL[id].icon}</span><div><b>${t('rl_' + id)}</b> ${tierBadge(relTier(id))}<span class="d">${t('rld_' + id)}</span></div></div>`; }).join(''); }
-  if (tab === 'boss') { m = BOSS_IDS.length; body = BOSS_IDS.map(b => { if (!seen.boss.includes(b)) return unk; n++; return `<div class="row2 bossrow"><canvas class="cxp" data-b="${b}" width="72" height="72"></canvas><div><b>${t('b_' + b)}</b> <span class="pc">${t('cx_kills', {n: (stats.bk || {})[b] || 0})}</span><span class="d">${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span></div></div>`; }).join(''); }
+  if (tab === 'boss') { m = BOSS_IDS.length; body = BOSS_IDS.map(b => { if (!seen.boss.includes(b)) return unk; n++; return `<div class="row2 bossrow"><canvas class="cxp" data-b="${b}" width="72" height="72"></canvas><div><b>${t('b_' + b)}</b> <span class="pc">${t('cx_kills', {n: (stats.bk || {})[b] || 0})}</span><span class="d">${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d lore">${t('lore_' + b)}</span></div></div>`; }).join(''); }
   if (tab === 'ev') { m = EVENTS.length; body = EVENTS.map(([id]) => { if (!seen.ev.includes(id)) return unk; n++; return `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b><span class="d">${t('evd_' + id)}</span></div></div>`; }).join(''); }
   if (tab === 'fate') { const ids = Object.keys(FATES); m = ids.length; body = ids.map(f => { if (!seen.fate.includes(f)) return unk; n++; return `<div class="row2"><span class="ri">${FATES[f]}</span><div><b>${t('f_' + f)}</b><span class="d">${t('fd_' + f)}</span></div></div>`; }).join(''); }
   show('ov-codex', `<h2 class="h">📚 ${t('cx_title')}</h2>${tabs('cx', ['items', 'rel', 'boss', 'ev', 'fate'], tab)}<p class="stats">${t('cx_prog', {n, m})}</p><div class="list">${body}</div>${closeBtn('ov-codex')}`);
@@ -289,7 +303,7 @@ function showFates(talent, cb) {
   let i = 0;
   show('ov-fate', `<h2 class="h" style="color:#d6b4ff;--i:${i++}">${t('fate_title')}</h2><p style="--i:${i++}">${t('fate_sub')}</p>
     ${opts.map(f => `<button class="card fate" style="--i:${i++}" data-f="${f}"><span class="ci">${FATES[f]}</span><span><b>${t('f_' + f)}</b><span>${t('fd_' + f)}</span></span></button>`).join('')}`);
-  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); if (cb) cb(b.dataset.f); else newRun('pve', pendingTalent, b.dataset.f); });
+  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); const f = b.dataset.f; if (cb) cb(f); else showGunMods(g => newRun('pve', pendingTalent, f, g)); });
   if (BOT && cb) later(() => { hide('ov-fate'); cb(opts[0]); }, 5);
 }
 
@@ -299,7 +313,7 @@ function introCine(done) {
   const b = S.boss.id, pvp = S.mode === 'pvp', c = $('cine');
   c.innerHTML = `<div class="spot"></div><div class="cone"></div><div class="bar t"></div><div class="bar b"></div>
     <div class="cc">
-      <div class="kick h">${pvp ? t('pvp_title') : t('stage_fmt', {n: S.stage})}</div>
+      <div class="kick h">${stageLabel()}${S.boss.elite ? ' · ' + t('elite_kick') : ''}</div>
       <canvas class="bigav bigcv" width="200" height="200"></canvas>
       <div class="bigname h">${pvp ? 'P1 vs P2' : t('b_' + b)}</div>
       <div class="type"></div>
@@ -340,7 +354,7 @@ function loadCine(live, blank, done) {
   const tb = $('table'), L = $('layer'), n = live + blank, W = 22, G = 11;
   tb.classList.add('cine');
   L.innerHTML = `<div class="ltitle h">${t('load_title', {n: S.loadNo})}</div><div class="tray2" style="width:${n * W + (n - 1) * G}px"></div>
-    <div class="lsub"><b>${live}</b> ${t('live')} · <i>${blank}</i> ${t('blank')}${overtime() ? `<em class="ot">${t('ot_load', {n: overtime()})}</em>` : ''}</div><div class="skip">${t('skip')}</div>`;
+    <div class="lsub"><b>${live}</b> ${t('live')} · <i>${blank}</i> ${t('blank')}${overtime() ? `<em class="ot">${t('ot_load', {n: overtime()})}</em>` : ''}${modCount() ? `<em class="am">${t('ammo_n', {n: modCount()})}</em>` : ''}</div><div class="skip">${t('skip')}</div>`;
   const tray = L.querySelector('.tray2'), els = [];
   for (let i = 0; i < n; i++) {
     const e = document.createElement('div'); e.className = 'lsh ' + (i < live ? 'live' : 'blank'); e.textContent = i < live ? '●' : '○';
@@ -384,10 +398,10 @@ function loadCine(live, blank, done) {
     done();
   });
 }
-function enrageCine(id, done) {
+function enrageCine(id, done, title, desc) {
   const c = $('cine');
   c.innerHTML = `<div class="red"></div><div class="bar t"></div><div class="bar b"></div>
-    <div class="cc"><canvas class="bigav bigcv" width="200" height="200"></canvas><div class="bigname h glitch">${t('enrage_title')}</div><div class="type" style="color:#ffd0d0">${t('en_' + id)}</div></div><div class="skip">${t('skip')}</div>`;
+    <div class="cc"><canvas class="bigav bigcv" width="200" height="200"></canvas><div class="bigname h glitch">${title || t('enrage_title')}</div><div class="type" style="color:#ffd0d0">${desc || t('en_' + id)}</div></div><div class="skip">${t('skip')}</div>`;
   c.classList.add('show');
   const q = s => c.querySelector(s);
   runCine(async tok => {
@@ -466,10 +480,14 @@ function floatAt(anchorId, text, cls) {
 }
 
 /* ---------- run / duel / load ---------- */
-function newRun(mode, talent, fate) {
+function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
+  const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode, diff: mode === 'pvp' ? 'normal' : menuDiff, twisted: menuTwisted, talent, fate,
+    mode: 'pve', diff: cfg.diff || menuDiff, twisted: menuTwisted, talent, fate,
+    kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
+    curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
+    mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
     stage: 1, order: shuffle(BOSS_POOL.slice()).slice(0, 4).concat('dealer'),
     boss: null, hp: {1: 0, 2: 0}, maxHp: {1: 0, 2: 0}, armor: {1: 0, 2: 0}, items: {1: emptyInv(), 2: emptyInv()},
     mag: [], gold: [], know: {1: [], 2: []}, tray: [], loadNo: 0, event: 'normal', event2: null, doubleEv: false, turn: 1,
@@ -484,23 +502,28 @@ function newRun(mode, talent, fate) {
     const i = S.order.indexOf('tactician');
     if (i === 0 || i === 1) { const j = 2 + rnd(2); [S.order[i], S.order[j]] = [S.order[j], S.order[i]]; }
   }
-  let mh = mode === 'pvp' ? 6 : DIFF[S.diff].php;
-  mh = Math.max(4, mh + fateHp(fate));
+  let mh = Math.max(4, DIFF[S.diff].php + fateHp(fate) + (cfg.hpd || 0));
+  if (S.rules.maxHp) mh = S.rules.maxHp;
   S.maxHp[1] = mh; S.hp[1] = mh;
-  if (mode === 'pve') { stats.runs++; saveStats(); see('fate', fate); }
+  if (S.rules.cursed) { const cs = shuffle(Object.keys(CURSES)).slice(0, 3); cs.forEach(c => addCurse(c)); }
+  stats.runs++; if (!BOT) { stats.school[talent] = (stats.school[talent] || 0) + 1; if (S.daily) { const d = stats.dailies[S.daily] = stats.dailies[S.daily] || {tries: 0}; d.tries++; } } saveStats(); see('fate', fate);
   startDuel();
 }
 
 function startDuel() {
-  S.boss = {id: S.mode === 'pvp' ? 'p2' : S.order[S.stage - 1], phase2: false};
+  const id = nextBossId();
+  let elite = S.elite || null; if (!elite && endTier() >= 2) elite = pick(ELITE_PASSIVES);
+  S.boss = {id, phase2: false, phase3: false, elite, learned: S.learned || null, rule: null};
+  S.elite = null; S.learned = null; S.prevBoss = id;
   S.maxHp[2] = bossHp(); S.hp[2] = S.maxHp[2];
-  if (S.mode === 'pvp') { S.maxHp[1] = 6; S.hp[1] = 6; }
-  else see('boss', S.boss.id);
+  see('boss', S.boss.id);
   S.items = {1: emptyInv(), 2: emptyInv()};
-  S.armor = {1: pve() ? (set2('tank') ? 1 : 0) + (S.smithArmor || 0) : 0, 2: 0};
+  S.armor = {1: (set2('tank') ? 1 : 0) + (S.smithArmor || 0), 2: elite === 'armored' ? 1 : 0};
+  S.mem = {self: 0, mag: 0, saw: 0, heal: 0, deal: 0}; S.ctimeUsed = false; S.trigUsed = false; S.luckyUsed = false; S.luckyB = false;
+  S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.mods = []; S.hl = [];
   S.loadNo = 0; S.coinUsed = false; S.adrenUsed = false; S.adrenB = false; S.undyingUsed = false; S.magUses = {1: 0, 2: 0}; S.streak = {1: 0, 2: 0};
   S.jam = {1: false, 2: false}; S.cuffed = 0; S.cuffLock = {1: false, 2: false}; S.saw = 0; S.sawKeep = false; S.deal = false;
-  S.alert = 0; S.noItems = 0; S.sharedDeal = false; S.hint = null; S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.doubleEv = false; S.event2 = null;
+  S.alert = 0; S.noItems = 0; S.sharedDeal = false; S.hint = null; S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.doubleEv = !!S.rules.double; S.event2 = null;
   S.reactive = false; S.tookDmg = false; S.dcopy = null; S.dig = 0; S.dieLine = ''; S.winLine = '';
   S.turn = 1; S.viewer = 1; S.log = []; S.phase = 'play'; S.over = false; S.mag = []; S.gold = []; S.tray = []; S.know = {1: [], 2: []}; S.resume = 0; S.event = 'normal';
   S.busy = true; prevHp = null; prevHand = null; setBoss(S.boss.id); clearTable(); render();
@@ -511,26 +534,30 @@ function eventStart(e, m) {
   if (e === 'vision' && cur >= 0) { S.know[1][cur] = S.know[2][cur] = m[cur] ? 1 : 2; }
   if (e === 'golden' && m.length) S.gold[rnd(m.length)] = 1;
   if (e === 'misfire') S.jamFirst = true;
+  if (e === 'ammo') { const n = addMods(m, 2); addLog('log_ammo_ev', {n}); }
   see('ev', e);
 }
 function startLoad() {
   if (S.over) return;
   S.loadNo++; S.busy = true; S.heat = 0; S.saw = 0; S.sawKeep = false; S.resume = 0; sel = null; forgeSel = []; clearTable();
   S.hint = null; S.sharedDeal = false; S.blindSelf = 0; S.tray = []; S.forgeUsed = {1: 0, 2: 0}; S.event2 = null; S.jamFirst = false;
-  S.loadHit = 0; S.loadHitB = 0; S.leechUsed = false; S.leechB = false; S.coinB = false; S.goldUsed = false; S.oracleUsed = false;
-  const total = Math.min(8, 2 + S.loadNo + rnd(3));
+  S.loadHit = 0; S.loadHitB = 0; S.trigUsed = false; S.leechUsed = false; S.leechB = false; S.coinB = false; S.goldUsed = false; S.oracleUsed = false;
+  S.totLoads = (S.totLoads || 0) + 1; S.hexOn = !!S.hexNext; S.hexNext = false;
+  let total = Math.min(8, 2 + S.loadNo + rnd(3));
   let live = Math.random() < 0.5 ? Math.floor(total / 2) : Math.ceil(total / 2);
   if (Math.random() < 0.25) live += Math.random() < 0.5 ? -1 : 1;
   live = Math.max(1, Math.min(total - 1, live));
   if (S.fate === 'russian') live = 1;
+  if (S.gunmod === 'bigmag') total++;
   const m = shuffle(Array.from({length: total}, (_, i) => i < live ? 1 : 0));
   S.know = {1: Array(total).fill(0), 2: Array(total).fill(0)};
   if (S.boss.id === 'gambler' && m[0] !== 1) { const j = m.indexOf(1); m[j] = 0; m[0] = 1; }
   if (S.boss.id === 'gambler') { S.know[1][0] = 1; S.know[2][0] = 1; }
-  S.mag = m; S.gold = Array(total).fill(0);
-  if (S.doubleEv) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
+  if (dRule('firstlive')) { const c = total - 1; if (m[c] !== 1) { const j = m.indexOf(1); m[j] = 0; m[c] = 1; } S.know[1][c] = S.know[2][c] = 1; addLog('log_rule_firstlive'); }
+  S.mag = m; S.gold = Array(total).fill(0); S.mods = Array(total).fill(0);
+  if (S.doubleEv || endTier() >= 3) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
   else {
-    const chaos = S.fate === 'chaos';
+    const chaos = S.fate === 'chaos' || endTier() >= 1;
     let pool = EVENTS;
     if (gentleStage()) pool = pool.filter(e => GENTLE_EV.includes(e[0]));
     if (chaos) pool = pool.filter(e => e[0] !== 'normal');
@@ -538,7 +565,12 @@ function startLoad() {
     S.event = (!chaos && S.loadNo === 1 && S.stage === 1 && pve()) ? 'normal' : weighted(pool);
   }
   eventStart(S.event, m); if (S.event2) eventStart(S.event2, m);
+  live = m.filter(x => x).length;
+  if (R('warhead')) { const js = m.map((x, j) => j).filter(j => m[j] && !S.mods[j]); if (js.length) { const j = pick(js); S.mods[j] = 'burst'; S.know[1][j] = 1; addLog('log_warhead', {n: total - j}, 1); } }
+  if (dRule('special')) { addMods(m, 2); addLog('log_rule_special'); }
+  if (S.boss.id === 'pale') { m.forEach((x, j) => { if (x && !S.mods[j]) S.mods[j] = pick(Object.keys(AMMO)); }); addLog('log_pale_ammo'); }
   addLog('log_loaded', {l: live, b: total - live});
+  hl(['L', live, total - live, [S.event, S.event2].filter(Boolean), modCount()]);
   if (overtime()) addLog('log_ot', {n: overtime()});
   if (pve()) {
     if (S.talent === 'eye') { const j = rnd(total); S.know[1][j] = m[j] ? 1 : 2; addLog('log_eye', {n: total - j, r: m[j] ? '$live' : '$blank'}, 1); }
@@ -547,6 +579,7 @@ function startLoad() {
     if (S.fate === 'blind') extra += 1;
     if (R('thirdeye')) extra += 1;
     if (set4('intel')) extra += 2;
+    if (S.gunmod === 'scope') extra += 1;
     if (S.seerNext) { S.seerNext = false; extra += total; }
     if (set2('intel') || R('thirdeye')) { const half = Math.ceil(total / 2); let l = 0; for (let j = total - 1; j >= total - half; j--) l += m[j]; S.hint = {n: half, l}; addLog('log_hint', {n: half, l}, 1); }
     if (extra) { const n = revealRandom(1, extra); if (n) addLog('log_reveal', {n}, 1); }
@@ -558,13 +591,14 @@ function startLoad() {
   S.trap = S.boss.id === 'tactician';
   deal(1, dealCount(1)); deal(2, dealCount(2));
   if (S.boss.id === 'butcher') give(2, 'saw');
+  bossLoadPerks();
   if (ev('supply')) { deal(1, 2); deal(2, 2); }
   if (pve()) {
     if (S.box && S.loadNo === 1) { deal(1, S.box); S.box = 0; }
     if (R('slaughter')) give(1, 'saw');
     if (R('stock') && S.loadNo === 1) deal(1, 2);
     if (R('thief') && dealerResist() && count(2) <= 2) addLog('log_thief_block');
-    else if (R('thief')) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length && count(1) < capOf()) { const k = pick(own); S.items[2][k]--; S.items[1][k]++; addLog('log_thief', {it: '#' + k}); } }
+    else if (R('thief')) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length && count(1) < capOf(1)) { const k = pick(own); S.items[2][k]--; S.items[1][k]++; addLog('log_thief', {it: '#' + k}); } }
     if (R('puppet') && S.cuffed === 0) { S.cuffed = 2; addLog('log_puppet'); }
     if (BR('slaughter')) give(2, 'saw');
     if (BR('thief')) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { const k = pick(own); S.items[1][k]--; give(2, k); addLog('log_stolen_d', {it: '#' + k}); } }
@@ -582,6 +616,10 @@ function beginTurn(pid) {
   if (S.hp[1] <= 0 || S.hp[2] <= 0) return endDuel();
   if (!S.mag.length) { S.turn = pid; return startLoad(); }
   const op = 3 - pid;
+  if (S.poison && S.poison[pid] > 0) {
+    S.poison[pid]--; hurt(pid, 1); addLog('log_poison_tick', {who: '@' + pid}); hl(['P', pid]); rescue(); sfx('hurt');
+    if (S.hp[pid] <= 0) { render(); return endDuel(); }
+  }
   let blockItems = false;
   if (S.cuffed === pid && pve() && pid === 2 && S.alert > 0) { S.cuffed = 0; S.alert--; blockItems = true; addLog('log_alert_use'); sfx('clank'); }
   if (S.cuffed === pid) {
@@ -592,13 +630,15 @@ function beginTurn(pid) {
     render(); sfx('clank');
     return later(() => { S.busy = false; beginTurn(op); }, 1200);
   }
-  S.turn = pid; S.cuffLock[op] = false; S.aiUses = 0; S.dShield = false; S.deal = false; S.resume = 0; S.noItems = blockItems ? pid : 0;
+  let frozen = false; if (S.freeze === pid) { S.freeze = 0; frozen = true; addLog('log_frozen', {who: '@' + pid}); }
+  S.turn = pid; S.cuffLock[op] = false; S.aiUses = 0; S.dShield = false; S.deal = false; S.resume = 0; S.noItems = (blockItems || frozen) ? pid : 0;
   if (!S.sawKeep) S.saw = 0;
   if (isAI(pid) && S.boss.id === 'doctor' && S.hp[2] < S.maxHp[2] && Math.random() < 0.2) { heal(2, 1); addLog('log_doctor'); }
   if (human(pid)) {
     let ch = DEAL_BASE;
     if (pve()) { if (S.talent === 'luck') ch *= 2; if (R('dice')) ch *= 2; if (S.fate === 'casino') ch *= 2; if (set2('luck')) ch *= 1.5; if (R('horn')) ch = 1; }
     S.deal = Math.random() < Math.min(1, ch);
+    if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
   if (S.mode === 'pvp' && S.viewer !== pid && !BOT) return showHandoff(pid);
@@ -617,8 +657,9 @@ function awaitAction() {
 function canAct() { return !!S && !S.over && !S.busy && S.phase === 'play' && human(S.turn) && !anyOverlay() && (S.mode === 'pve' || S.viewer === S.turn) && S.mag.length > 0; }
 
 /* ---------- damage: one function for the real shot and the preview ---------- */
-function dmgCalc(pid, target) {
+function dmgCalc(pid, target, real) {
   const i = S.mag.length - 1, gold = !!S.gold[i], known = S.know[1][i] === 1;
+  const mod = (real || (pid === 1 && known)) && !(S.boss.id === 'pale' && pid === 1) ? (S.mods || [])[i] || 0 : 0;
   const meHit = pve() && pid === 1 && target === 'enemy', bossHit = isAI(pid) && target === 'enemy';
   const dealOn = S.deal || S.sharedDeal, adds = [], mults = [];
   if (S.twisted) adds.push(['twisted', 1]);
@@ -633,17 +674,24 @@ function dmgCalc(pid, target) {
     if (R('mark') && known) adds.push(['mark', 1]);
     if (R('coldshot') && S.cuffed === 2) adds.push(['coldshot', 1]);
     if (R('reactive') && S.reactive) adds.push(['reactive', 1]);
+    if (curse('cblood')) adds.push(['cblood', 1]);
+    if (S.gunmod === 'longbarrel') adds.push(['longbarrel', 1]);
+    if (S.gunmod === 'trigger' && !S.trigUsed) adds.push(['trigger', 1]);
   }
+  if (isAI(pid) && S.boss.id === 'pale' && S.boss.phase2) adds.push(['pale', 1]);
+  if (isAI(pid) && endTier() >= 3) adds.push(['endless', endTier() - 2 + Math.max(0, endTier() - 4)]);
+  if (mod === 'burst') adds.push(['burst', 2]);
   if (bossHit) { if (BR('hollow') && S.hp[1] === S.maxHp[1]) adds.push(['hollow', 1]); if (BR('overkill')) adds.push(['overkill', S.loadHitB]); }
   if (gold) adds.push(['gold', 2]);
   if (S.saw === pid) mults.push(['saw', sawMult(pid)]);
   if (meHit && R('golden') && !S.goldUsed) mults.push(['golden', 2]);
   if (meHit && R('allin') && S.hp[1] <= 2) mults.push(['allin', 2]);
+  if (meHit && curse('ctime') && !S.ctimeUsed) mults.push(['ctime', 2]);
   if (ev('stakes')) mults.push(['stakes', 2]);
   if (target === 'self') { if (dealOn && !(pid === 1 && pve() && set2('luck'))) mults.push(['deal', 2]); if (ev('blood')) mults.push(['blood', 2]); }
   const victim = target === 'self' ? pid : 3 - pid;
-  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), armor: S.armor[victim] || 0});
-  return {dmg: r.raw, extra: r.extra, gold, net: r.net, absorbed: r.absorbed, steps: r.steps};
+  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), limit: victim === 2 ? endLimit() : 0, armor: mod === 'pierce' ? 0 : S.armor[victim] || 0});
+  return {dmg: r.raw, extra: r.extra, gold, net: r.net, absorbed: r.absorbed, steps: r.steps, mod};
 }
 function dmgFormula(c) {
   let out = '';
@@ -669,8 +717,8 @@ async function fire(target) {
       if (sh && human(pid)) unlock(24);
       S.resume = pid; render(); res = {misfire: true, ejected: sh === 1}; return res;
     }
-    const calc = dmgCalc(pid, target), sawOn = S.saw === pid, knewIt = (S.know[pid] || [])[S.mag.length - 1] > 0;
-    const [shell] = popShell();
+    const calc = dmgCalc(pid, target, true), sawOn = S.saw === pid, knewIt = (S.know[pid] || [])[S.mag.length - 1] > 0;
+    const [shell, , , mod0] = popShell(), mod = calc.mod;
     const live = shell === 1; S.tray.push(live ? 'L' : 'B');
     if (human(pid)) { S.stats.shots++; if (!BOT) { stats.shots++; saveStats(); if (stats.shots >= 100) unlock(28); } }
     let dmg = 0, dealt = 0;
@@ -684,7 +732,16 @@ async function fire(target) {
       if (calc.extra) addLog('log_capped', {n: calc.extra});
       if (target === 'self' && pid === 1 && pve() && R('coin') && !S.coinUsed) { S.coinUsed = true; dmg = 0; addLog('log_coin'); }
       if (target === 'self' && isAI(pid) && BR('coin') && !S.coinB) { S.coinB = true; dmg = 0; addLog('log_coin_b'); }
-      dealt = hurt(victim, dmg);
+      if (dmg && target === 'self' && S.gunmod === 'lucky') {
+        if (pid === 1 && !S.luckyUsed) { S.luckyUsed = true; dmg = 0; addLog('log_lucky'); }
+        else if (isAI(pid) && !S.luckyB) { S.luckyB = true; dmg = 0; addLog('log_lucky_b'); }
+      }
+      dealt = hurt(victim, dmg, mod === 'pierce');
+      if (mod) ammoHit(mod, victim);
+      if (victim === 1 && dealt && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
+      if (meHit) { if (curse('ctime')) S.ctimeUsed = true; if (S.gunmod === 'trigger') S.trigUsed = true; }
+      if (meHit && dealt && curse('cblind')) { deal(1, 1); addLog('log_cblind'); }
+      if (pid === 1 && dealt > (S.maxHit || 0) && victim === 2) S.maxHit = dealt;
       if (target === 'self' && dealOn) addLog('log_deal_lose');
       addLog(target === 'self' ? 'log_live_self' : 'log_live_enemy', {who: '@' + pid, tg: '@' + victim, d: dealt});
       if (target === 'self' && S.mini[pid]) { S.mini[pid] = false; S.guts[pid] = 0; }
@@ -724,7 +781,9 @@ async function fire(target) {
           if (R('gshield') && S.armor[1] < 3) { S.armor[1]++; addLog('log_gshield'); if (S.armor[1] >= 3) unlock(20); }
           if (set4('luck')) { hurt(2, 1); addLog('log_gambler_god', {who: '@2'}); }
         }
-        if (ev('blood')) addLog('log_blank_blood'); else { addLog('log_blank_self', {who: '@' + pid}); next = pid; }
+        if (ev('blood')) addLog('log_blank_blood');
+        else if (dRule('noselfkeep')) addLog('log_rule_noselfkeep');
+        else { addLog('log_blank_self', {who: '@' + pid}); next = pid; }
       } else { S.streak[pid] = 0; addLog('log_blank_enemy', {who: '@' + pid}); }
       if (S.twisted && S.mag.length > 1) { shuffleMag(); addLog('log_twist'); }
     }
@@ -732,6 +791,8 @@ async function fire(target) {
       if (!live && pid === 1 && pve() && R('chainsaw')) { S.sawKeep = true; addLog('log_chainsaw'); }
       else { S.saw = 0; S.sawKeep = false; }
     }
+    if (pid === 1 && target === 'self' && S.mem) { S.mem.self++; if (dealOn) S.mem.deal++; }
+    hl(['S', pid, target === 'self' ? 1 : 0, live ? 1 : 0, dealt, mod || 0]);
     S.deal = false; S.resume = next;
     render();
     res = {live, dmg: dealt || dmg, victim}; return res;
@@ -745,7 +806,8 @@ async function fire(target) {
     else if (pve() && S.hp[1] <= 0) { S.busy = true; S.winLine = taunt('win', undefined, true) || bossLine('win'); await wait(1700); if (g0 !== gen) return; }
     return endDuel();
   }
-  if (pve() && !S.boss.phase2 && S.hp[2] * 2 <= S.maxHp[2]) return enrage(() => { taunt('enrage'); proceed(next); });
+  if (!S.boss.phase2 && S.hp[2] <= S.maxHp[2] * (S.boss.id === 'dealer' ? 0.7 : 0.5)) return enrage(() => { taunt('enrage'); proceed(next); });
+  if (S.boss.id === 'dealer' && S.boss.phase2 && !S.boss.phase3 && S.hp[2] <= S.maxHp[2] * 0.35) return phase3(() => proceed(next));
   if (pve()) {
     if (res.live && res.victim === 2 && res.dmg) { if (S.hp[2] <= 2) taunt('bossLow', 0.8); else taunt('hurt', 0.6); }
     else if (res.live && res.victim === 1 && res.dmg) { if (S.hp[1] <= 2) taunt('lowYou', 0.9); else taunt('hit', 0.6); }
@@ -770,7 +832,7 @@ function enrage(cb) {
   if (id === 'butcher') give(2, 'saw');
   if (id === 'gambler') {
     const own = ITEMS.filter(k => S.items[1][k] > 0);
-    if (own.length && count(2) < capOf()) { const k = pick(own); S.items[1][k]--; S.items[2][k]++; addLog('log_stolen', {it: '#' + k}); }
+    if (own.length && count(2) < capOf(2)) { const k = pick(own); S.items[1][k]--; S.items[2][k]++; addLog('log_stolen', {it: '#' + k}); }
     if (S.mag.length > 1) { shuffleMag(); addLog('log_twist'); }
     S.sharedDeal = true; addLog('log_shared_deal');
   }
@@ -780,8 +842,17 @@ function enrage(cb) {
   if (id === 'dealer') {
     S.doubleEv = true; const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1];
     eventStart(S.event, S.mag); eventStart(S.event2, S.mag); deal(2, 2); addLog('log_double');
+    S.boss.rule = pick(DEALER_RULES); addLog('log_rule_next', {r: '$dr_' + S.boss.rule});
   }
-  enrageCine(id, () => { setRage(true); render(); cb(); });
+  if (id === 'collector') { for (let n = 0; n < 2; n++) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (!own.length) break; const k = pick(own); S.items[1][k]--; give(2, k); addLog('log_stolen', {it: '#' + k}); } }
+  if (id === 'pale') { heal(2, 2); addLog('log_pale_rage'); }
+  hl(['E', 'enrage']);
+  enrageCine(id, () => { setRage(true); render(); cb(); }, null, id === 'dealer' ? t('en_dealer') + ' ' + t('rule_next', {r: t('dr_' + S.boss.rule)}) : null);
+}
+function phase3(cb) {
+  S.boss.phase3 = true; if (!S.boss.rule) S.boss.rule = pick(DEALER_RULES);
+  addLog('log_phase3', {r: '$dr_' + S.boss.rule}); hl(['E', 'phase3']);
+  enrageCine('dealer', () => { setRage(true); render(); taunt('enrage', undefined, true); cb(); }, t('ph3_title'), t('dr_' + S.boss.rule) + ' — ' + t('drd_' + S.boss.rule));
 }
 
 /* ---------- items ---------- */
@@ -791,10 +862,14 @@ function useItem(name, pid) {
   const fx = {name, pid};
   if (name === 'cuffs' && (S.cuffed !== 0 || S.cuffLock[pid])) { if (hum) addLog('log_cant_cuff', {}, pid); render(); return {st: 'invalid'}; }
   if (name === 'saw' && S.saw === pid) { if (hum) addLog('log_cant_saw', {}, pid); render(); return {st: 'invalid'}; }
+  if (name === 'saw' && pid === 1 && S.gunmod === 'trigger') { addLog('log_cant_trigger', {}, 1); render(); return {st: 'invalid'}; }
   if (name === 'mirror' && count(op) === 0) { if (hum) addLog('log_no_target', {}, pid); render(); return {st: 'invalid'}; }
   const free = pid === 1 && pve() && set4('ctrl') && Math.random() < 0.25;
   if (!free) inv[name]--; else addLog('log_free', {it: '#' + name});
   sfx('item'); if (hum) countUse(name);
+  hl(['I', pid, name]);
+  if (pid === 1 && S.mem) { const mk = {magnifier: 'mag', phone: 'mag', saw: 'saw', smoke: 'heal', pills: 'heal'}[name]; if (mk) S.mem[mk]++; }
+  if (pid === 1 && dRule('armorfeed') && S.armor[2] < 3) { S.armor[2]++; addLog('log_rule_armorfeed'); }
   if (pid === 1 && pve() && S.trap) { S.trap = false; addLog('log_trap', {it: '#' + name}); render(); fx.fail = true; return {st: 'used', fx}; }
   if (S.jam[pid] && pid === 2 && dealerResist() && !S.dShield) { S.dShield = true; addLog('log_dshield', {it: '#' + name}); }
   else if (S.jam[pid]) {
@@ -851,6 +926,7 @@ function useItem(name, pid) {
       if (Math.random() < 0.5) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
       else {
         hurt(pid, 1); addLog('log_pills_bad', {who}); sfx('hurt');
+        if (pid === 1 && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
         rescue();
         if (S.hp[pid] <= 0) { render(); return {st: 'dead', fx}; }
         adrenCheck();
@@ -875,6 +951,10 @@ async function doItem(name, pid) {
     await wait(250); if (g0 !== gen) return 'gone';
     addLog('log_react_inv'); const r2 = useItem('inverter', 2); render();
     await itemFx(r2.fx); if (g0 !== gen || !S) return 'gone';
+  }
+  if (pid === 1 && (name === 'magnifier' || name === 'phone') && S.boss.learned === 'mag' && r.st === 'used' && !r.fx.fail && S.mag.length > 1 && Math.random() < 0.35) {
+    await wait(250); if (g0 !== gen) return 'gone';
+    shuffleMag(); addLog('log_mem_shuffle'); sfx('shuffle'); render();
   }
   if (pid === 1 && pve() && r.st === 'used') taunt('item', 0.25);
   if (r.st === 'reload') { S.busy = false; S.turn = pid; startLoad(); return 'gone'; }
@@ -922,13 +1002,15 @@ function aiParams(pid) {
   if (pid === 1 && BOT && window.__BOTSTYLE) { const bs = window.__BOTSTYLE; return {mistake: 0.04, smart: true, thr: bs === 'luck' ? 0.62 : bs === 'fire' ? 0.45 : 0.5, style: bs === 'fire' ? 'aggressive' : bs === 'ctrl' ? 'control' : bs === 'luck' ? 'luckbot' : undefined}; }
   if (pid === 1 || S.mode === 'pvp') return {mistake: 0.04, smart: true, thr: 0.5};
   const d = DIFF[S.diff];
-  let mistake = d.mist[S.stage - 1];
+  let mistake = d.mist[si()];
   const smart = S.stage >= d.smartFrom;
   const style = BOSSES[S.boss.id].style;
   let thr = style === 'aggressive' ? 0.45 : style === 'defensive' ? 0.56 : 0.5;
   if (style === 'chaotic') thr = 0.35 + Math.random() * 0.3;
   if (style === 'digger') thr = 0.6;
   if (style === 'card') mistake *= 0.5;
+  if (S.boss.id === 'pale') mistake = 0;
+  if (endTier() >= 4) mistake = 0;
   return {mistake, smart, thr, style};
 }
 async function aiStep() {
@@ -957,9 +1039,10 @@ async function aiStep() {
       else if (p === 1 && P.smart && has('cuffs') && S.cuffed === 0 && !S.cuffLock[me] && S.mag.length >= 2) pickIt = 'cuffs';
       else if (unknown && p >= 0.3 && p <= 0.7 && has('beer') && S.mag.length >= 2) pickIt = 'beer';
       else if (P.smart && has('jammer') && !S.jam[op] && count(op) >= 3) pickIt = 'jammer';
-      else if (P.smart && has('mirror') && count(op) > 0 && count(me) < capOf()) pickIt = 'mirror';
+      else if (P.smart && has('mirror') && count(op) > 0 && count(me) < capOf(me)) pickIt = 'mirror';
       else if (P.smart && p >= 0.75 && has('saw') && sawReady) pickIt = 'saw';
     }
+    if (pickIt && st === 'hoard' && count(me) < 4 && !(pickIt === 'smoke' || pickIt === 'magnifier' || (pickIt === 'saw' && p === 1))) pickIt = null;
   }
   if (pickIt) {
     S.aiUses++; if (isAI(me)) taunt('bossItem', 0.3);
@@ -983,7 +1066,7 @@ function eligible(kind) {
   return Object.keys(REL).filter(id => {
     const d = REL[id];
     if (kind === 'legend' ? d.r !== 3 : d.r === 3) return false;
-    if (d.rep) return true; if (d.max) return (S.rel[id] || 0) < d.max; return !S.rel[id];
+    if (d.rep) return !(S.kind === 'endless' && (S.rel[id] || 0) >= 3); if (d.max) return (S.rel[id] || 0) < d.max; return !S.rel[id];
   });
 }
 function rollRelics(n, opts) {
@@ -1015,23 +1098,19 @@ function endDuel() {
   if (S.over) return;
   S.over = true; S.busy = false; gen++; abortCine(); clearTimeout(idleTm); const tt = $('taunt'); if (tt && !S.dieLine && !S.winLine) tt.remove();
   const pWin = S.hp[1] > 0;
-  if (S.mode === 'pvp') {
-    unlock(16); if (!BOT) { stats.pvp++; saveStats(); if (stats.pvp >= 10) unlock(32); }
-    store.del(SAVE_KEY); sfx('win');
-    const w = pWin ? 1 : 2;
-    report({mode: 'pvp', winner: w});
-    return showEnd(t('pvp_win', {who: t('p' + w)}), t('pvp_win_d', {hp: S.hp[w]}), 'var(--gold)', 'pvp', 'vict');
-  }
+  recordDuel(pWin);
   if (!pWin) {
     store.del(SAVE_KEY); sfx('enrage'); buzz(300);
-    stats.best = Math.max(stats.best || 0, S.stage - 1); saveStats();
+    if (S.kind === 'endless') recordEndless(); else if (S.boss.id !== 'pale') stats.best = Math.max(stats.best || 0, S.stage - 1);
+    saveStats();
     report({mode: 'pve', win: false, stage: S.stage, boss: S.boss.id, fate: S.fate, rel: Object.keys(S.rel).length});
-    const wl = S.winLine || bossLine('win');
-    return showEnd(t('lose'), t('lose_d', {n: S.stage, who: t('b_' + S.boss.id)}) + (wl ? `<span class="bline">${esc(t('b_' + S.boss.id))}：「${esc(wl)}」</span>` : ''), '#ff5a5a', 'pve', 'death');
+    const wl = S.winLine || bossLine('win'), who = t('b_' + S.boss.id);
+    const d = S.boss.id === 'pale' ? t('pale_lose_d') : S.kind === 'endless' ? t('end_lose_d', {n: S.stage - 1, who}) : t('lose_d', {n: S.stage, who});
+    return showEnd(S.boss.id === 'pale' ? t('pale_lose') : t('lose'), d + (wl ? `<span class="bline">${esc(who)}：「${esc(wl)}」</span>` : ''), '#ff5a5a', 'pve', 'death');
   }
   sfx('win');
   if (!S.dieLine) S.dieLine = bossLine('die');
-  stats.kills++; stats.bk = stats.bk || {}; stats.bk[S.boss.id] = (stats.bk[S.boss.id] || 0) + 1; stats.best = Math.max(stats.best || 0, S.stage); saveStats();
+  stats.kills++; stats.bk = stats.bk || {}; stats.bk[S.boss.id] = (stats.bk[S.boss.id] || 0) + 1; if (S.kind !== 'endless') stats.best = Math.max(stats.best || 0, Math.min(5, S.stage)); saveStats();
   if (stats.kills >= 25) unlock(29);
   if (S.hp[1] <= 1) unlock(6);
   if (S.hp[1] === S.maxHp[1]) unlock(10);
@@ -1039,22 +1118,37 @@ function endDuel() {
   if (S.loadNo <= 1) unlock(27);
   if (S.boss.id === 'butcher') unlock(8);
   if (S.boss.id === 'dealer') unlock(13);
-  if (S.stage >= 5) {
-    unlock(11); if (S.diff === 'hard') unlock(12); if (S.twisted) unlock(7);
-    stats.clears++; saveStats();
-    store.del(SAVE_KEY);
-    report({mode: 'pve', win: true, stage: 5, fate: S.fate, rel: Object.keys(S.rel).length});
-    return showEnd(t('run_clear'), t('run_clear_d'), 'var(--gold)', 'pve', 'vict');
+  if (S.boss.id === 'collector') unlock(40);
+  if (S.boss.elite) { S.legendNext = true; if (!BOT) { stats.elites++; saveStats(); } if (stats.elites >= 3) unlock(39); }
+  if (S.boss.id === 'pale') {
+    unlock(41); store.del(SAVE_KEY);
+    report({mode: 'pve', win: true, stage: 6, pale: true, fate: S.fate, rel: Object.keys(S.rel).length});
+    return showEnd(t('true_end'), t('true_end_d') + (S.dieLine ? `<span class="bline">${esc(t('b_pale'))}：「${esc(S.dieLine)}」</span>` : ''), '#dfe8ff', 'pve', 'vict');
   }
+  if (S.kind !== 'endless' && S.stage >= 5) {
+    unlock(11); if (S.diff === 'hard') unlock(12); if (S.twisted) unlock(7);
+    if ((S.curses || []).length >= 2) unlock(38);
+    stats.clears++; saveStats(); runRewards();
+    if (S.curses.length && S.kind !== 'daily') { S.paleNext = true; S.order[5] = 'pale'; toast('👁 ' + t('pale_omen')); }
+    else {
+      store.del(SAVE_KEY);
+      report({mode: 'pve', win: true, stage: 5, fate: S.fate, rel: Object.keys(S.rel).length});
+      return showEnd(t('run_clear'), t('run_clear_d') + (S.kind === 'daily' ? `<span class="bline">${t('daily_done')}</span>` : S.kind === 'chal' ? `<span class="bline">${t('chal_done', {c: t('ch_' + S.chal)})}</span>` : ''), 'var(--gold)', 'pve', 'vict');
+    }
+  }
+  if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
+  S.learned = learnFrom(S.mem);
   const left = count(1), full = S.hp[1] === S.maxHp[1] ? 2 : 0;
   S.lastGain = {n: left + full, i: left, f: full}; S.chips += left + full; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
+  S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false;
   prevHp = null; render();
   S.over = false;
-  S.picks = S.fate === 'greedy' ? 2 : 1; S.after = 'stage'; S.rerolled = false;
+  S.picks = (S.fate === 'greedy' ? 2 : 1) + (curse('csoul') ? 1 : 0); S.after = 'stage'; S.rerolled = false;
+  if (S.battleBonus) { S.battleBonus = false; S.picks++; S.chips += 3; S.lastGain.n += 3; S.lastGain.b = 3; }
   S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3);
   S.phase = 'reward'; store.set(SAVE_KEY, S);
   showReward();
@@ -1088,15 +1182,16 @@ function showReward() {
   }, 5);
 }
 function chooseReward(id) {
+  if (!S || S.phase !== 'reward' || !S.rewards) return;
   if (id) applyRelic(id);
   S.picks--;
   if (S.picks > 0) { S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3); store.set(SAVE_KEY, S); return showReward(); }
+  if (S.legendNext && S.after === 'stage') { S.legendNext = false; const lg = rollRelics(2, {legend: true}); if (lg.length) { S.rewards = lg; S.picks = 1; store.set(SAVE_KEY, S); return showReward(); } }
   hide('ov-reward'); S.rewards = null;
   if (S.after !== 'stage') return toNextDuel();
-  heal(1, stageHeal());
   S.stage++;
-  if (Math.random() < ENC_CHANCE) { S.enc = pick(Object.keys(ENC)); S.phase = 'enc'; store.set(SAVE_KEY, S); return showEncounter(); }
-  toNextDuel();
+  if (S.paleNext) { S.paleNext = false; S.hp[1] = S.maxHp[1]; return toNextDuel(); }
+  S.routeOpts = null; showRoute();
 }
 function toNextDuel() { S.phase = 'play'; S.enc = null; gen++; startDuel(); }
 function encOpts(e) {
@@ -1109,25 +1204,29 @@ function encOpts(e) {
     shrine: [{k: 'purge', cost: 3}, {k: 'sacrifice'}, {k: 'leave'}],
     smith: [{k: 'armor', cost: 2}, {k: 'melt', need: 'rel'}, {k: 'leave'}],
     seer: [{k: 'foresee', cost: 1}, {k: 'refate', cost: 2}, {k: 'leave'}],
-    ghost: [{k: 'allin', need: 'chips'}, {k: 'swaprel', need: 'rel'}, {k: 'leave'}]
+    ghost: [{k: 'allin', need: 'chips'}, {k: 'swaprel', need: 'rel'}, {k: 'leave'}],
+    altar: [{k: 'c0', curse: 0}, {k: 'c1', curse: 1}, {k: 'leave'}]
   }[e];
 }
 function showEncounter() {
   const e = S.enc; let i = 0;
   const nrel = Object.keys(S.rel).length;
+  if (e === 'altar' && !S.altar) S.altar = shuffle(Object.keys(CURSES).filter(c => !S.curses.includes(c))).slice(0, 2);
   show('ov-enc', `<div class="ver h" style="--i:${i++}">${t('enc_kick')} · ${t('stage_fmt', {n: S.stage})}</div><div class="encicon" style="--i:${i++}">${ENC[e]}</div>
     <h2 class="h" style="color:var(--gold);--i:${i++}">${t('en_' + e)}</h2><p style="--i:${i++}">${t('end_' + e)}</p>
     <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${S.pact ? ' · ' + t('curse_n', {n: S.pact}) : ''}</p>
-    ${encOpts(e).map(o => { const ok = (!o.cost || S.chips >= o.cost) && (o.need !== 'rel' || nrel > 0) && (o.need !== 'chips' || S.chips > 0);
+    ${encOpts(e).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
+      const ok = (!o.cost || S.chips >= o.cost) && (o.need !== 'rel' || nrel > 0) && (o.need !== 'chips' || S.chips > 0);
+      if (c) return `<button class="card curse" style="--i:${i++}" data-o="${o.k}"><span class="ci">${CURSES[c]}</span><span><b>${t('cu_' + c)}</b><span>${t('cud_' + c)}</span><br><span class="dim">${t('altar_gift')}</span></span></button>`;
       return `<button class="card" style="--i:${i++}" data-o="${o.k}" ${ok ? '' : 'disabled'}><span><b>${t('eo_' + e + '_' + o.k)}</b>${ok ? '' : `<span>${t('need_more')}</span>`}</span></button>`; }).join('')}`);
   $('ov-enc').querySelectorAll('[data-o]').forEach(b => b.onclick = () => resolveEnc(b.dataset.o));
-  if (BOT) later(() => resolveEnc({clinic: 'heal', armory: 'haul'}[e] || 'leave'), 5);
+  if (BOT) later(() => resolveEnc(e === 'altar' && window.__CURSE && S.altar.length ? 'c0' : {clinic: 'heal', armory: 'haul'}[e] || 'leave'), 5);
 }
 function encResult(msg) {
   show('ov-enc', `<div class="encicon">${ENC[S.enc]}</div><h2 class="h" style="color:var(--gold)">${t('en_' + S.enc)}</h2><p style="font-size:17px;color:#fff">${msg}</p>
     <p class="stats">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}</p><button class="mbtn go" id="enc-go">${t('cont_btn')}</button>`);
-  $('enc-go').onclick = () => { hide('ov-enc'); toNextDuel(); };
-  if (BOT) later(() => { hide('ov-enc'); toNextDuel(); }, 5);
+  $('enc-go').onclick = () => { hide('ov-enc'); S.altar = null; toNextDuel(); };
+  if (BOT) later(() => { hide('ov-enc'); S.altar = null; toNextDuel(); }, 5);
 }
 function relPick(kind) {
   S.picks = 1; S.phase = 'reward'; hide('ov-enc');
@@ -1137,8 +1236,10 @@ function relPick(kind) {
   store.set(SAVE_KEY, S); showReward();
 }
 function resolveEnc(o) {
+  if (!S || S.phase !== 'enc') return;
   const e = S.enc;
   if (o === 'leave') return encResult(t('res_leave'));
+  if (e === 'altar') { const c = S.altar[o === 'c0' ? 0 : 1]; addCurse(c); S.chips += 3; sfx('enrage'); return encResult(t('res_curse', {c: t('cu_' + c)})); }
   const pay = n => { S.chips -= n; sfx('coin'); };
   if (e === 'merchant') { if (o === 'buy') pay(4); else { S.maxHp[1] = Math.max(3, S.maxHp[1] - 1); S.hp[1] = Math.min(S.hp[1], S.maxHp[1]); } return relPick('merchant'); }
   if (e === 'table') {
@@ -1150,7 +1251,7 @@ function resolveEnc(o) {
   if (e === 'pact') { S.pact = (S.pact || 0) + 1; return relPick('legend'); }
   if (e === 'armory') { if (o === 'haul') { S.box += 4; return encResult(t('res_box')); } const r = rollRelics(1, {common: true})[0]; if (r) { applyRelic(r); return encResult(t('res_got', {r: t('rl_' + r)})); } S.box += 4; return encResult(t('res_box')); }
   if (e === 'shrine') {
-    if (o === 'purge') { pay(3); if (S.pact > 0) { S.pact--; return encResult(t('res_purge')); } S.maxHp[1]++; heal(1, 1); return encResult(t('res_bless')); }
+    if (o === 'purge') { pay(3); if (S.curses.length) { const c = dropCurse(); return encResult(t('res_purge_c', {c: t('cu_' + c)})); } if (S.pact > 0) { S.pact--; return encResult(t('res_purge')); } S.maxHp[1]++; heal(1, 1); return encResult(t('res_bless')); }
     S.maxHp[1] = Math.max(3, S.maxHp[1] - 2); S.hp[1] = Math.min(S.hp[1], S.maxHp[1]); return relPick('legend');
   }
   if (e === 'smith') {
@@ -1196,6 +1297,9 @@ function showBuild() {
     <div class="list">
       ${S.fate ? `<div class="card fate" style="width:100%"><span class="ci">${FATES[S.fate]}</span><span><b>${t('fate_lbl')} · ${t('f_' + S.fate)}</b><span>${t('fd_' + S.fate)}</span></span></div>` : ''}
       ${tal ? `<div class="card" style="width:100%"><span class="ci">${tal.icon}</span><span><b>${t('talent_lbl')} · ${t('t_' + tal.id)}</b><span>${t('td_' + tal.id)}</span><br>${tagChip(TALENT_TAG[tal.id], ' +1')}</span></div>` : ''}
+      ${S.gunmod && S.gunmod !== 'none' ? `<div class="card" style="width:100%"><span class="ci">${GUN_MODS[S.gunmod]}</span><span><b>${t('gun_lbl')} · ${t('gm_' + S.gunmod)}</b><span>${t('gmd_' + S.gunmod)}</span></span></div>` : ''}
+      ${S.curses.map(c => `<div class="card curse" style="width:100%"><span class="ci">${CURSES[c]}</span><span><b>${t('curse_lbl')} · ${t('cu_' + c)}</b><span>${t('cud_' + c)}</span></span></div>`).join('')}
+      ${S.path.length ? `<div class="ver h" style="margin-top:6px">${t('route_lbl')}</div><div class="track">${S.path.map(n => `<i>${ROUTE_NODES[n]}</i>`).join('<b>›</b>')}</div>` : ''}
       <div class="ver h" style="margin-top:6px">${t('sets_lbl')}</div>${sets}
       <div class="ver h" style="margin-top:6px">${t('relics_lbl')} · ${rels.length}</div>${relList}
     </div>
@@ -1210,17 +1314,19 @@ function showEnd(title, desc, color, kind, cls) {
   const el = $('ov-end'); el.className = 'ov ' + (cls || '');
   show('ov-end', `<h1 class="h" style="color:${color}">${title}</h1><p style="--i:0">${desc}</p>${stats2}
     <button class="mbtn go" id="e-again" style="--i:3">${t('again')}</button><button class="mbtn" id="e-menu" style="--i:4">${t('menu')}</button>`);
-  $('e-again').onclick = () => { hide('ov-end'); if (kind === 'pvp') newRun('pvp', null, null); else showTalents(); };
+  $('e-again').onclick = () => { hide('ov-end'); const k = S && S.kind; if (k === 'daily') showDaily(); else if (k === 'chal') showChallenges(); else { runCfg = {kind: k === 'endless' ? 'endless' : 'camp'}; showTalents(); } };
   $('e-menu').onclick = () => { hide('ov-end'); S = null; render(); renderMenu(); };
 }
 function report(r) {
   if (!BOT) return;
   (window.__results = window.__results || []).push(r);
   r.relAt = S && S.relAt ? Object.assign({}, S.relAt) : {}; r.rels = S && S.rel ? Object.keys(S.rel) : []; r.talent = S && S.talent; r.diff = S && S.diff;
+  if (S) { r.kind = S.kind; r.gunmod = S.gunmod; r.curses = S.curses.slice(); r.path = S.path.slice(); r.maxHit = S.maxHit; r.loads = S.totLoads; r.hp = S.hp[1]; }
   if (window.__LOOP) setTimeout(() => {
-    hideAll(); if (r.mode === 'pvp') return newRun('pvp', null, null);
+    hideAll();
     const bs = window.__BOTSTYLE, tal = {fire: 'eye', ctrl: 'pack', luck: 'luck'}[bs] || pick(TALENTS).id;
-    newRun('pve', tal, window.__FATE || pick(Object.keys(FATES)));
+    runCfg = Object.assign({kind: window.__KIND || 'camp'}, window.__CFG || {});
+    newRun('pve', tal, window.__FATE || pick(Object.keys(FATES)), window.__GUNMOD || pick(Object.keys(GUN_MODS)));
   }, 0);
 }
 
@@ -1228,9 +1334,10 @@ function report(r) {
 function save() { if (S && !S.over) store.set(SAVE_KEY, S); }
 function cont() {
   const s = store.get(SAVE_KEY, null); if (!s) return;
-  gen++; flushTweens(); abortCine(); S = s; sel = null; forgeSel = []; S.busy = false; hideAll(); prevHp = null; prevHand = null;
+  gen++; flushTweens(); abortCine(); S = migrate(s); sel = null; forgeSel = []; S.busy = false; hideAll(); prevHp = null; prevHand = null;
   resetScene(); setBoss(S.boss.id); render();
   if (S.phase === 'reward') return showReward();
+  if (S.phase === 'route') return showRoute();
   if (S.phase === 'enc') return showEncounter();
   if (S.hp[1] <= 0 || S.hp[2] <= 0) return endDuel();
   if (S.resume) return proceed(S.resume);
@@ -1276,10 +1383,10 @@ function peekHtml(el) {
     return card('🧮', t(tg === 'self' ? 'fx_title_self' : 'fx_title_enemy'), `<span class="pk-f">${esc(dmgFormula(c))}</span>${line(t('fx_note'))}`);
   }
   if (el.id === 'evt') { const evs = [S.event, S.event2].filter(Boolean); return card(evs.map(e => EV_ICON[e]).join(''), evs.map(e => t('ev_' + e)).join(' + '), evs.map(e => line(t('evd_' + e))).join('')); }
-  if (el.id === 'fatep') return S.fate ? card(FATES[S.fate], t('fate_lbl') + ' · ' + t('f_' + S.fate), line(t('fd_' + S.fate))) : '';
+  if (el.id === 'fatep') return S.fate ? card(FATES[S.fate], t('fate_lbl') + ' · ' + t('f_' + S.fate), line(t('fd_' + S.fate)) + extraRunLines().map(line).join('')) : '';
   if (el.id === 'boss') {
     if (S.mode === 'pvp') return '';
-    const b = S.boss.id; return card(BOSSES[b].icon, t('b_' + b), line(t('lb_passive') + '：' + t('p_' + b)) + line(t('en_' + b)) + line(t('lb_style') + '：' + t('ai_' + BOSSES[b].style)));
+    const b = S.boss.id; return card(BOSSES[b].icon, t('b_' + b), line(t('lb_passive') + '：' + t('p_' + b)) + line(t('en_' + b)) + line(t('lb_style') + '：' + t('ai_' + BOSSES[b].style)) + bossExtraLines().map(line).join(''));
   }
   const k = el.dataset.k;
   if (k && ITEMS.includes(k)) return card(ICON[k], t('i_' + k), `${tierBadge(ITEM_TIER[k])}${line(t('d_' + k))}`, tierCol(ITEM_TIER[k]));
@@ -1312,10 +1419,10 @@ function renderSheet(v) {
   if (!sel || !S || $('table').classList.contains('cine')) { sh.className = ''; sh.innerHTML = ''; return; }
   let icon, title, desc, useBtn = '', tc = '';
   if (sel === 'event') { icon = [S.event, S.event2].filter(Boolean).map(e => EV_ICON[e]).join(''); const evs = [S.event, S.event2].filter(Boolean); title = evs.map(e => t('ev_' + e)).join(' + '); desc = evs.map(e => t('evd_' + e)).join(' / '); }
-  else if (sel === 'fate') { if (!S.fate) { sel = null; sh.className = ''; return; } icon = FATES[S.fate]; title = t('fate_lbl') + ' · ' + t('f_' + S.fate); desc = t('fd_' + S.fate); }
+  else if (sel === 'fate') { if (!S.fate) { sel = null; sh.className = ''; return; } icon = FATES[S.fate]; title = t('fate_lbl') + ' · ' + t('f_' + S.fate); desc = [t('fd_' + S.fate)].concat(extraRunLines()).join(' / '); }
   else if (sel === 'boss') {
     const b = S.boss.id; icon = BOSSES[b].icon; title = S.mode === 'pvp' ? t('p' + (3 - v)) : t('b_' + b);
-    desc = S.mode === 'pvp' ? t('p_p2') : `${t('p_' + b)} · ${t('boss_tip', {e: t('en_' + b)})} · ${t('lb_style')}：${t('ai_' + BOSSES[b].style)}`;
+    desc = [`${t('p_' + b)} · ${t('boss_tip', {e: t('en_' + b)})} · ${t('lb_style')}：${t('ai_' + BOSSES[b].style)}`].concat(bossExtraLines()).join(' / ');
   } else if (sel === 'forge') {
     icon = '🔥'; title = t('forge'); desc = t('forge_hint', {n: forgeLeft()});
     const ok = canAct() && forgeLeft() > 0 && forgeValid();
@@ -1341,7 +1448,7 @@ function render() {
   if (!S) { $('stage').textContent = ''; $('lowhp').className = ''; return; }
   const pvp = S.mode === 'pvp', v = viewer() || S.turn, b = S.boss ? S.boss.id : 'p2';
   const topId = pvp ? 3 - v : 2, botId = pvp ? v : 1;
-  $('stage').textContent = pvp ? t('pvp_title') : `${t('stage_fmt', {n: S.stage})} · ${t('diff_' + S.diff)}${S.twisted ? ' · ☣' : ''} · 💠${S.chips}`;
+  $('stage').textContent = `${stageLabel()} · ${t('diff_' + S.diff)}${S.twisted ? ' · ☣' : ''} · 💠${S.chips}`;
   $('b-build').textContent = '🧬 ' + Object.keys(S.rel || {}).length;
   if (!$('avatar').style.backgroundImage) $('avatar').textContent = pvp ? '👤' : BOSSES[b].icon;
   $('bname').textContent = pvp ? t('p' + topId) : t('b_' + b);
@@ -1351,7 +1458,7 @@ function render() {
   const evs = [S.event, S.event2].filter(Boolean);
   $('evt').textContent = evs.map(e => EV_ICON[e] + ' ' + t('ev_' + e)).join(' + ');
   $('evt').style.visibility = S.loadNo ? 'visible' : 'hidden';
-  $('fatep').textContent = S.fate ? FATES[S.fate] + ' ' + t('f_' + S.fate) : '';
+  $('fatep').textContent = S.fate ? FATES[S.fate] + ' ' + t('f_' + S.fate) + (S.curses || []).map(c => ' ' + CURSES[c]).join('') + (S.gunmod && S.gunmod !== 'none' ? ' ' + GUN_MODS[S.gunmod] : '') : '';
   $('fatep').style.display = S.fate ? '' : 'none';
   const seatPip = {[topId]: ['hp2', 'e'], [botId]: ['hp1', 'p']};
   for (const pid of [1, 2]) {
@@ -1381,12 +1488,12 @@ function render() {
   if (tb.textContent !== tt) { tb.textContent = tt; anim(tb, [{opacity: 0, transform: 'translateY(-8px)'}, {opacity: 1, transform: 'none'}], 300, {fill: 'none'}); }
   tb.className = 'turn h' + (mine ? ' mine' : '');
   const L = S.mag.filter(x => x).length, B = S.mag.length - L;
-  $('ammo').textContent = !S.mag.length ? '' : fogged() ? t('ammo_fog') : t('ammo_fmt', {l: L, b: B});
+  $('ammo').textContent = !S.mag.length ? '' : (fogged() || curse('cblind')) ? t('ammo_fog') : t('ammo_fmt', {l: L, b: B}) + (modCount() ? ' · ' + t('ammo_n', {n: modCount()}) : '');
   const k = S.know[v] || [];
   let sh = '';
   for (let i = S.mag.length - 1; i >= 0; i--) {
-    const q = k[i], gd = S.gold && S.gold[i];
-    sh += `<div class="shell ${i === S.mag.length - 1 ? 'cur' : ''} ${q === 1 ? 'live' : q === 2 ? 'blank' : ''} ${gd ? 'gold' : ''}">${q === 1 ? '●' : q === 2 ? '○' : gd ? '★' : '?'}</div>`;
+    const q = k[i], gd = S.gold && S.gold[i], md = q === 1 && S.mods && S.mods[i];
+    sh += `<div class="shell ${i === S.mag.length - 1 ? 'cur' : ''} ${q === 1 ? 'live' : q === 2 ? 'blank' : ''} ${gd ? 'gold' : ''} ${md ? 'mod' : ''}">${md ? AMMO[md] : q === 1 ? '●' : q === 2 ? '○' : gd ? '★' : '?'}</div>`;
   }
   $('shells').innerHTML = sh;
   $('tray').innerHTML = S.tray && S.tray.length ? `<span class="tl">${t('tray_lbl')}</span>${S.tray.map(x => x === '|' ? '<i class="sep"></i>' : `<i class="ts ${x === 'L' ? 'l' : 'b'}"></i>`).join('')}` : '';
@@ -1405,6 +1512,12 @@ function render() {
   if (pve() && S.boss && S.boss.id === 'digger') st.push(['g', t('st_dig', {n: S.dig || 0, m: S.boss.phase2 ? 1 : 2})]);
   if (S.dcopy && pve()) st.push(['p', t('st_dcopy', {r: '$rl_' + S.dcopy})]);
   if (S.reactive && pve()) st.push(['r', t('st_reactive')]);
+  [1, 2].forEach(pid => { if (S.poison && S.poison[pid]) st.push(['r', t('st_poison', {who: '@' + pid, n: S.poison[pid]})]); });
+  if (S.freeze) st.push(['g', t('st_freeze', {who: '@' + S.freeze})]);
+  if (S.hexNext) st.push(['p', t('st_hex')]);
+  if (S.boss.elite) st.push(['r', t('st_elite', {e: '$el_' + S.boss.elite})]);
+  if (S.boss.learned) st.push(['p', t('st_mem', {m: MEMORY[S.boss.learned] + ' ' + t('mem_' + S.boss.learned)})]);
+  if (S.boss.id === 'dealer' && S.boss.rule) st.push(['r', S.boss.phase3 ? t('st_rule', {r: '$dr_' + S.boss.rule}) : t('st_rule_next', {r: '$dr_' + S.boss.rule})]);
   $('status').innerHTML = st.map(([c, x]) => `<span class="st ${c}">${esc(x)}</span>`).join('');
   const vl = visibleLog();
   $('info').innerHTML = vl[0] ? `${esc(t(vl[0].k, vl[0].p))}${vl[1] ? `<small>${esc(t(vl[1].k, vl[1].p))}</small>` : ''}` : '';
@@ -1438,8 +1551,4 @@ function render() {
   } else { $('s-self').textContent = t('sub_self'); $('s-enemy').textContent = t('sub_enemy'); }
 }
 
-window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg)};
-if (!TEXT[lang]) lang = 'zh';
-document.documentElement.lang = HTML_LANG[lang];
-applyCos(); render(); renderMenu();
-}
+
