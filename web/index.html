@@ -478,6 +478,48 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
   #sidelog .slh{font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:2px}
   #sidelog .sl{line-height:1.35}#sidelog .sl.new{color:#fff}
 }
+/* v34: QTE mini-games + arcade */
+.qcv{display:block;width:100%;max-width:min(100%,calc(46vh * 1.5));aspect-ratio:3/2;height:auto;border-radius:10px;border:1px solid #3a322c;background:#0b0908;touch-action:none;margin:0 auto}
+.qte .qw{min-height:0}
+.qbtn{width:100%;max-width:min(100%,calc(46vh * 1.5));padding:12px;border-radius:12px;background:#2a2119;border:1px solid var(--gold);color:var(--gold);font-weight:700;font-size:16px;touch-action:none}
+.qbtn.on{background:var(--gold);color:#1a140e}
+.qte .qbox{width:min(100%,380px)}
+.hubg button.wide{grid-column:1/-1;min-height:74px;flex-direction:row;gap:12px}
+.hubg button.wide span{font-size:28px}
+.mgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.mgc{position:relative;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;background:#191715;border:1px solid #3a3533;color:#e6dcc6;min-height:56px}
+.mgc.atk{border-color:#5a2a2a}
+.mgc span{grid-row:1/3;font-size:24px;text-align:center}.mgc b{font-size:14px;color:var(--gold)}.mgc small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgc i{position:absolute;right:8px;top:6px;font-style:normal;font-size:11px}
+.mgc:active{border-color:var(--gold)}
+@media (orientation:landscape) and (max-height:500px){.qcv,.qbtn{max-width:min(100%,calc(52vh * 1.5))}.qte .qbox{gap:6px;padding:10px}.qte .qhd small{display:none}}
+/* v34: manga entrance */
+#cine.manga{background:#e9e2d2;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.2px);background-size:5px 5px}
+#cine.manga .mgp{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px calc(48px + env(safe-area-inset-bottom)) 12px;display:grid;grid-template-columns:1fr;grid-template-rows:21% 30% 1fr;gap:12px}
+#cine.manga .mp{position:relative;border:4px solid #0d0d0d;background:#f5f1e7;overflow:hidden;opacity:0;box-shadow:5px 5px 0 rgba(0,0,0,.25)}
+#cine.manga .mp canvas{position:absolute;inset:0;width:100%;height:100%}
+#cine.manga .p1{transform:rotate(-.8deg)}#cine.manga .p2{transform:rotate(.7deg)}#cine.manga .p3{transform:rotate(-.4deg)}
+#cine.manga .sfx{position:absolute;z-index:2;font-weight:900;font-style:italic;font-family:"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;color:#111;-webkit-text-stroke:5px #fff;paint-order:stroke fill;letter-spacing:-.04em;opacity:0;transform:rotate(-10deg);white-space:nowrap;line-height:1}
+#cine.manga .s1{right:6%;top:10%;font-size:clamp(30px,9vw,64px)}
+#cine.manga .s2{right:5%;top:24%;font-size:clamp(40px,13vw,96px);color:#c41d22}
+#cine.manga .bub{position:absolute;z-index:2;left:5%;top:12%;max-width:52%;background:#fff;border:3px solid #111;border-radius:50% / 42%;padding:14px 18px;font-weight:800;font-size:clamp(13px,3.6vw,17px);color:#111;line-height:1.35;text-align:center;opacity:0}
+#cine.manga .bub::after{content:"";position:absolute;right:-16px;bottom:18%;border:10px solid transparent;border-left:18px solid #111;transform:rotate(18deg)}
+#cine.manga .bub span{display:block;min-height:1.3em}
+#cine.manga .cap{position:absolute;z-index:3;left:4%;top:5%;max-width:min(56%,340px);background:#fff;border:3px solid #111;padding:6px 9px;color:#111;font-size:clamp(11px,3vw,13px);line-height:1.35;opacity:0;text-align:left}
+#cine.manga .cap .kick{font-size:11px;letter-spacing:.2em;color:#555;opacity:1;font-weight:700}
+#cine.manga .nmb{position:absolute;z-index:2;left:0;right:0;bottom:6%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;opacity:0;padding-left:5%}
+#cine.manga .ep{background:#111;color:#fff;font-weight:800;font-size:clamp(12px,3.4vw,16px);padding:3px 10px;transform:skewX(-10deg)}
+#cine.manga .nm{background:#c41d22;color:#fff;font-size:clamp(34px,11vw,64px);line-height:1;padding:4px 22px 6px 14px;transform:skewX(-10deg);-webkit-text-stroke:2px #111;paint-order:stroke fill;box-shadow:4px 4px 0 #111}
+#cine.manga .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-width:90%}
+#cine.manga .pips .pip{width:16px;height:9px;background:#bbb;border:1px solid #111}
+#cine.manga .pips .pip.on{background:#c41d22}
+#cine.manga .skip{color:#333}
+@media (orientation:landscape){
+  #cine.manga .mgp{grid-template-columns:40% 1fr;grid-template-rows:44% 1fr;inset:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  #cine.manga .p1{grid-column:1;grid-row:1}#cine.manga .p2{grid-column:1;grid-row:2}#cine.manga .p3{grid-column:2;grid-row:1/3}
+  #cine.manga .s1{font-size:clamp(28px,5vw,60px)}#cine.manga .s2{font-size:clamp(40px,8vw,110px)}
+  #cine.manga .nm{font-size:clamp(32px,6vw,72px)}#cine.manga .bub{font-size:clamp(12px,1.7vw,17px)}
+}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -554,7 +596,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v33';
+const VERSION = 'v34';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -2597,6 +2639,91 @@ Object.assign(TEXT.ja, {
   qkb_ring: 'Space / Enter', qkb_mash: 'Space を連打', qkb_seq: '矢印キーか WASD', qkb_hold: 'Space を押して離す'
 });
 TEXT.zh.log_title = '最近发生'; TEXT.en.log_title = 'Recent'; TEXT.ja.log_title = '最近の出来事';
+/* ---------- v34 strings: QTE mini-games, arcade ---------- */
+Object.assign(TEXT.zh, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: '接弹壳', mg_whack: '打地鼠', mg_lockpick: '撬锁', mg_dodge: '躲碎片', mg_stack: '叠筹码', mg_simon: '听声记序', mg_knives: '跳刀', mg_cups: '猜骰盅', mg_tug: '拔河', mg_chess: '逃将', mg_rhythm: '节奏格挡', mg_slap: '拍手', mg_memory: '记牌', mg_balance: '藏视线',
+  qi_catch: '左右移动托盘，接住落下的 3 枚弹壳', qi_whack: '老鼠探头就敲它，别乱敲空洞', qi_lockpick: '左右移动撬棍找位置（越热越近），然后按住「转锁」；转不动时别硬拧，撬棍会断', qi_dodge: '看地上的红影，换到安全的那一列', qi_stack: '筹码滑到正上方时点一下放下，歪出去的部分会掉；叠满 5 枚', qi_simon: '先听它按顺序亮起，再照着按出来', qi_knives: '低处的刀跳过去，高处的刀蹲下躲', qi_cups: '盯住骰子在哪个盅下，洗完后选出来', qi_tug: '左右交替快速按，把针推回去', qi_chess: '你的王被将军了：把它走到不被攻击的相邻格', qi_rhythm: '铲子落到圈上时按对应的一侧', qi_slap: '手从哪边伸过来就往哪边拍', qi_memory: '记住两张 A♠ 的位置（会有两张换位），然后翻出它们', qi_balance: '按住上浮、松开下沉，让眼睛待在暗影里，直到左边的条满',
+  qkb_catch: '← → 或 A D', qkb_whack: '数字 1–6 或 Q W E / A S D', qkb_lockpick: '← → 移动，按住空格转锁', qkb_dodge: '← → 或 1 2 3', qkb_stack: '空格 / 回车', qkb_simon: '方向键或 WASD', qkb_knives: '↑ / 空格 跳，↓ 蹲', qkb_cups: '1 2 3，或 ← → 加空格', qkb_tug: '← → 交替（或 A D）', qkb_chess: '方向键选格 + 空格，或小键盘 1–9', qkb_rhythm: '← →（或 F J）', qkb_slap: '方向键或 WASD', qkb_memory: '数字 1–6 或 Q W E / A S D', qkb_balance: '按住空格 / ↑',
+  mg_ready: '准备', mg_turn: '按住 转锁', mg_nice: '完美!', mg_listen: '听……', mg_you: '轮到你！', mg_jump: '跳', mg_duck: '蹲', mg_pick: '在哪个下面？', mg_watch: '看好了', mg_alt: '要交替按！', mg_check: '将军!', mg_perf: '完美', mg_ok: '挡住', mg_miss: '漏', mg_remember: '记住 A♠', mg_find2: '翻出两张 A♠', mg_hold_rise: '按住上浮 · 松开下沉',
+  mg_arcade: '小游戏练习', mg_arcade_s: '已玩 {n}/{m}', mg_arcade_d: '对局里的 14 个 QTE 小游戏都在这里，可以随便练。练习没有奖励也没有惩罚，只记录你的最好成绩（⭐⭐ 完美 · ⭐ 成功）。', mg_hidden: '还没遇到它。',
+  qd_shellcatch: '一枚弹壳从桌上弹起，还有两枚跟着飞出来。接住：3 枚全接 +2 道具，接到 2 枚 +1 道具；接不到什么也不发生。',
+  qd_rat: '老鼠从桌下的洞里钻出来，要叼走你的道具。挨个敲回去：全中（最多敲空 1 次）还能从鼠窝翻出 1 个道具；敲中太少会丢 1 个道具。',
+  qd_crate: '桌下有个生锈的补给箱。撬开它：成功 +1 护甲；一根撬棍都没断就是完美，再 +1 道具。断两根就失败。',
+  qd_chandelier: '头顶的吊灯在掉玻璃。看地上的红影换列躲开：被砸 2 次算失败（−1 HP，先扣护甲，不会致死）；一次都没被砸到，顺手捡到 1 个道具。',
+  qd_bet: '恶魔推来一摞筹码：叠满 5 枚算赢。叠得够整齐（完美）+1 HP，满血则 +1 道具；叠成了 +1 道具；塌了输掉 1 个道具。',
+  qd_whisper: '墙后有人在按顺序敲子弹。记住并复述 5 下：全对看到接下来两发，对 3 下以上看到下一发。',
+  qd_knife: '屠夫一把接一把地甩刀。低刀跳、高刀蹲：被划中 2 次失败（−1 HP）；一刀都没中就接住最后一把，变成你的锯子。',
+  qd_dice: '赌徒把骰子扣进三个盅里来回洗。猜中骰子：飞快猜中是完美，反拿它 1 个道具；猜错它拿走你 1 个道具。',
+  qd_needle: '瘟医拿着针扑过来，和它拔河。左右交替把针推回去：很快推回是完美，抢下 1 个道具；被扎到会中毒 2 回合。',
+  qd_check: '战术家把你的王将死在棋盘中央。走到安全的相邻格：失败你被铐住、跳过下回合；很快走对是完美，它的下一个道具失效。',
+  qd_shovel: '掘墓人一铲接一铲地砸。跟着节奏在两侧格挡：漏挡太多 −1 HP；几乎全是完美格挡就把它的护甲震掉 1 层。',
+  qd_snatch: '收藏家的手从四面八方伸向你的包。把手全拍开：漏 2 只以上被拿走 1 个道具；一只都没漏，反拿它 1 个。',
+  qd_cards: '庄家亮出 6 张牌又盖上，中间偷换了两张。翻出两张 A♠：都翻对看到接下来两发，翻对一张看到下一发；全错 −1 HP 且它多拿 1 个道具。',
+  qd_gaze: '苍白者的目光扫过整张桌子。把视线藏进移动的暗影里：撑满就成功，几乎没露头是完美（+1 HP）；被看穿 −1 HP 并冻结（下回合不能用道具）。',
+  qr_bet_p: '筹码叠得笔直：回复 1 HP（满血就拿 1 个道具）', qr_bet_g: '叠成了：赢 1 个道具', qr_bet_f: '筹码塌了，交出{it}',
+  qte_lead: '你的回合偶尔会遇到桌边事件，恶魔的回合偶尔会对你出招。每一种都是一个几秒钟的小游戏（共 14 种），结果分完美、成功、失败。每次装填最多各一次，第一局第一次装填不会出现；同一局里没遇到过的事件会优先出现。QTE 造成的伤害先打护甲，而且不会把你打到 0 HP。设置里可把 QTE 调成「宽松」（更慢、判定更宽）或「自动」（一律按「成功」结算）。收藏 → 小游戏练习 可以随时练。',
+  set_qte_d: '宽松：小游戏更慢、判定更宽；自动：不用操作，一律按「成功」结算（没有完美奖励，也不会失败）。',
+  keys_qte: 'QTE 小游戏：每个游戏框里都写了对应按键（方向键 / WASD、空格、数字键）'
+});
+Object.assign(TEXT.en, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: 'Shell Catch', mg_whack: 'Whack-a-Rat', mg_lockpick: 'Lockpick', mg_dodge: 'Glass Dodge', mg_stack: 'Chip Stack', mg_simon: 'Echo', mg_knives: 'Knife Hop', mg_cups: 'Cups', mg_tug: 'Tug of War', mg_chess: 'Escape Check', mg_rhythm: 'Rhythm Block', mg_slap: 'Slap Away', mg_memory: 'Card Memory', mg_balance: 'Hide Your Gaze',
+  qi_catch: 'Move the tray to catch all 3 falling shells', qi_whack: 'Bonk each rat as it pops up — don\'t whack empty holes', qi_lockpick: 'Slide the pick to find the spot (warmer = closer), then hold TURN. If it won\'t turn, let go or the pick snaps', qi_dodge: 'Watch the red shadows and move to the safe lane', qi_stack: 'Tap to drop the chip when it\'s over the stack; overhang falls off. Stack 5', qi_simon: 'Watch the order the pads light up, then repeat it', qi_knives: 'Jump the low knives, duck the high ones', qi_cups: 'Keep your eye on the cup with the die, then pick it', qi_tug: 'Alternate left and right fast to push the needle back', qi_chess: 'Your king is in check: move it to a neighbouring square that isn\'t attacked', qi_rhythm: 'Hit the matching side as each shovel lands on its ring', qi_slap: 'Slap toward whichever side a hand reaches from', qi_memory: 'Remember where the two A♠ are (two cards swap), then flip them', qi_balance: 'Hold to rise, release to sink — keep the eye inside the shadow until the bar fills',
+  qkb_catch: '← → or A D', qkb_whack: '1–6 or Q W E / A S D', qkb_lockpick: '← → to move, hold Space to turn', qkb_dodge: '← → or 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: 'Arrow keys or WASD', qkb_knives: '↑ / Space jump, ↓ duck', qkb_cups: '1 2 3, or ← → then Space', qkb_tug: 'Alternate ← → (or A D)', qkb_chess: 'Arrows + Space, or numpad 1–9', qkb_rhythm: '← → (or F J)', qkb_slap: 'Arrow keys or WASD', qkb_memory: '1–6 or Q W E / A S D', qkb_balance: 'Hold Space / ↑',
+  mg_ready: 'READY', mg_turn: 'Hold to TURN', mg_nice: 'Perfect!', mg_listen: 'Listen…', mg_you: 'Your turn!', mg_jump: 'jump', mg_duck: 'duck', mg_pick: 'Which cup?', mg_watch: 'Watch closely', mg_alt: 'Alternate!', mg_check: 'Check!', mg_perf: 'Perfect', mg_ok: 'Block', mg_miss: 'Miss', mg_remember: 'Remember the A♠', mg_find2: 'Find both A♠', mg_hold_rise: 'hold = rise · release = sink',
+  mg_arcade: 'Mini-game Arcade', mg_arcade_s: 'Played {n}/{m}', mg_arcade_d: 'All 14 QTE mini-games from the duels, free to practise. No rewards or penalties — only your best result is kept (⭐⭐ perfect · ⭐ success).', mg_hidden: 'Not met yet.',
+  qd_shellcatch: 'A shell bounces off the table and two more follow. Catch all 3 for +2 items, 2 for +1 item; miss and nothing happens.',
+  qd_rat: 'Rats pop out of the holes under the table to steal your items. Bonk them back: all of them (at most 1 whiff) and you also dig 1 item out of the nest; too few and you lose 1 item.',
+  qd_crate: 'A rusty supply crate under the table. Pick the lock: success gives +1 armor; no pick snapped is perfect and adds +1 item. Snap two and you fail.',
+  qd_chandelier: 'The chandelier is raining glass. Use the red shadows to switch lanes: hit twice and you fail (−1 HP, armor first, never lethal); untouched and you pick up 1 item.',
+  qd_bet: 'The demon pushes a pile of chips at you: stack 5 to win. Neat enough (perfect) +1 HP, or +1 item at full HP; stacked +1 item; topple it and you lose 1 item.',
+  qd_whisper: 'Something behind the wall taps out the shells in order. Repeat all 5 and you see the next two shells; 3 or more right shows the next one.',
+  qd_knife: 'The Butcher throws knife after knife. Jump the low, duck the high: cut twice and you fail (−1 HP); untouched and you catch the last one — it becomes your saw.',
+  qd_dice: 'The Gambler hides a die under three cups and shuffles. Pick the right cup: fast and right is perfect and you take 1 of its items; wrong and it takes 1 of yours.',
+  qd_needle: 'The Plague Doctor lunges with a needle — tug of war. Alternate left/right to push it back: fast is perfect and you snatch 1 item; lose and you\'re poisoned for 2 turns.',
+  qd_check: 'The Tactician has your king in check. Move to a safe neighbouring square: fail and you\'re cuffed (skip your next turn); fast and right is perfect and its next item fizzles.',
+  qd_shovel: 'The Gravedigger swings again and again. Block on the beat on both sides: miss too many and −1 HP; nearly all perfect and you knock off 1 of its armor.',
+  qd_snatch: 'The Collector\'s hands reach for your bag from every side. Slap them all away: let 2 or more through and it takes 1 item; let none through and you take 1 of its.',
+  qd_cards: 'The Dealer shows 6 cards, turns them down and swaps two. Find both A♠: both shows the next two shells, one shows the next shell; none and −1 HP while it draws 1 item.',
+  qd_gaze: 'The Pale One\'s stare sweeps the table. Keep your eyes inside the moving shadow until the bar fills: barely seen is perfect (+1 HP); get caught and −1 HP plus frozen (no items next turn).',
+  qr_bet_p: 'A perfect tower: +1 HP (or 1 item at full HP)', qr_bet_g: 'Stacked: you win 1 item', qr_bet_f: 'The tower topples — hand over {it}',
+  qte_lead: 'Now and then a table event pops up on your turn, and demons attack you on theirs. Each one is a short mini-game (14 in all) scored perfect, success or fail. At most one of each per load, never on the very first load of a run, and events you haven\'t met this run come first. QTE damage hits armor first and never takes you to 0 HP. In Settings you can set QTE to "relaxed" (slower, more forgiving) or "auto" (always Success). Practise any time in Collection → Mini-game Arcade.',
+  set_qte_d: 'Relaxed: mini-games are slower and more forgiving. Auto: no input, always resolved as Success (no perfect bonus, never a failure).',
+  keys_qte: 'QTE mini-games: each box shows its keys (arrows / WASD, Space, number keys)'
+});
+Object.assign(TEXT.ja, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: '薬莢キャッチ', mg_whack: 'ネズミたたき', mg_lockpick: 'ピッキング', mg_dodge: 'ガラスよけ', mg_stack: 'チップ積み', mg_simon: '音の記憶', mg_knives: 'ナイフ跳び', mg_cups: 'カップ当て', mg_tug: '綱引き', mg_chess: '王手回避', mg_rhythm: 'リズム防御', mg_slap: '手はたき', mg_memory: 'カード記憶', mg_balance: '視線隠し',
+  qi_catch: 'トレイを左右に動かして、落ちてくる薬莢3つを受け止める', qi_whack: '顔を出したネズミをたたく。空の穴はたたかない', qi_lockpick: 'ピックを左右に動かして位置を探し（熱いほど近い）、「回す」を長押し。回らないときに粘るとピックが折れる', qi_dodge: '床の赤い影を見て、安全な列へ移る', qi_stack: 'チップが真上に来たらタップで落とす。はみ出た分は落ちる。5枚積む', qi_simon: '光る順番を覚えて、同じ順に押す', qi_knives: '低いナイフは跳び、高いナイフはしゃがむ', qi_cups: 'サイコロの入ったカップを目で追い、最後に選ぶ', qi_tug: '左右を交互にすばやく押して、針を押し返す', qi_chess: 'キングが王手：攻撃されていない隣のマスへ動かす', qi_rhythm: 'シャベルが輪に重なった瞬間、その側を押す', qi_slap: '手が伸びてきた方向をはたく', qi_memory: '2枚の A♠ の位置を覚える（2枚が入れ替わる）。その後めくる', qi_balance: '押すと上昇、離すと下降。目を影の中に保ち、左のバーを満たす',
+  qkb_catch: '← → か A D', qkb_whack: '1〜6 か Q W E / A S D', qkb_lockpick: '← → で移動、Space 長押しで回す', qkb_dodge: '← → か 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: '矢印キーか WASD', qkb_knives: '↑ / Space でジャンプ、↓ でしゃがむ', qkb_cups: '1 2 3、または ← → と Space', qkb_tug: '← → を交互に（A D でも可）', qkb_chess: '矢印キー + Space、またはテンキー 1〜9', qkb_rhythm: '← →（F J でも可）', qkb_slap: '矢印キーか WASD', qkb_memory: '1〜6 か Q W E / A S D', qkb_balance: 'Space / ↑ を長押し',
+  mg_ready: 'READY', mg_turn: '長押しで回す', mg_nice: 'パーフェクト!', mg_listen: '聞いて……', mg_you: 'きみの番！', mg_jump: 'ジャンプ', mg_duck: 'しゃがむ', mg_pick: 'どのカップ？', mg_watch: 'よく見て', mg_alt: '交互に押す！', mg_check: '王手!', mg_perf: 'パーフェクト', mg_ok: 'ガード', mg_miss: 'ミス', mg_remember: 'A♠ を覚えて', mg_find2: 'A♠ を2枚めくれ', mg_hold_rise: '押す＝上昇 · 離す＝下降',
+  mg_arcade: 'ミニゲーム練習', mg_arcade_s: 'プレイ済み {n}/{m}', mg_arcade_d: '対戦に出てくる QTE ミニゲーム14種をここで自由に練習できる。報酬もペナルティもなく、ベスト結果だけが記録される（⭐⭐ パーフェクト · ⭐ 成功）。', mg_hidden: 'まだ出会っていない。',
+  qd_shellcatch: '薬莢が卓から跳ね、さらに2つ続く。3つ全部で アイテム+2、2つで +1。取り逃しても何も起きない。',
+  qd_rat: '卓の下の穴からネズミが出てきてアイテムを狙う。たたき戻せ：全部（空振り1回まで）なら巣からアイテムを1つ見つける。少なすぎるとアイテムを1つ失う。',
+  qd_crate: '卓の下に錆びた補給箱。錠を開けろ：成功でアーマー+1。ピックを1本も折らなければパーフェクトで、さらにアイテム+1。2本折ると失敗。',
+  qd_chandelier: 'シャンデリアからガラスが降ってくる。赤い影を見て列を移れ：2回当たると失敗（HP−1。アーマーから減り、致命にはならない）。無傷ならアイテムを1つ拾う。',
+  qd_bet: '悪魔がチップの山を押してよこす。5枚積めば勝ち。きれいに積めば（パーフェクト）HP+1、満タンならアイテム+1。積めたらアイテム+1。崩すとアイテムを1つ失う。',
+  qd_whisper: '壁の向こうで誰かが弾の順番を叩いている。5回ぶん覚えて繰り返せ：全部正解で次の2発、3回以上で次の1発がわかる。',
+  qd_knife: 'ブッチャーが次々とナイフを投げる。低いのは跳び、高いのはしゃがむ：2回切られると失敗（HP−1）。無傷なら最後の1本を受け止め、自分のノコギリになる。',
+  qd_dice: 'ギャンブラーがサイコロを3つのカップに隠して混ぜる。当てろ：すばやく当てればパーフェクトで相手のアイテムを1つ奪う。外すと自分のアイテムを1つ取られる。',
+  qd_needle: 'ペストドクターが針を持って飛びかかる。綱引きだ。左右交互に押して押し返せ：早ければパーフェクトでアイテムを1つ奪う。負けると2ターン毒。',
+  qd_check: 'タクティシャンがキングに王手をかけた。安全な隣のマスへ：失敗で手錠（次のターンを飛ばす）。すばやく正解ならパーフェクトで、相手の次のアイテムが不発になる。',
+  qd_shovel: '墓掘りがシャベルを何度も振り下ろす。両側でリズムよく防げ：取りこぼしが多いと HP−1。ほぼ全部パーフェクトなら相手のアーマーを1枚はがす。',
+  qd_snatch: 'コレクターの手が四方からかばんへ伸びる。全部はたけ：2本以上通すとアイテムを1つ取られる。1本も通さなければ相手のを1つ奪う。',
+  qd_cards: 'ディーラーが6枚を見せて伏せ、2枚をすり替える。A♠ を2枚めくれ：2枚で次の2発、1枚で次の1発がわかる。0枚なら HP−1 で、相手がアイテムを1つ引く。',
+  qd_gaze: '青白い者の視線が卓をなめる。動く影の中に目を隠し、バーを満たせ：ほとんど見られなければパーフェクト（HP+1）。見抜かれると HP−1 で凍結（次のターンアイテム不可）。',
+  qr_bet_p: 'まっすぐ積めた：HP+1（満タンならアイテム1つ）', qr_bet_g: '積めた：アイテムを1つ獲得', qr_bet_f: 'チップが崩れた。{it}を差し出す',
+  qte_lead: '自分のターンにはときどき卓の周りでイベントが起き、悪魔のターンには悪魔が技を仕掛けてくる。どれも数秒のミニゲーム（全14種）で、パーフェクト・成功・失敗で判定される。どちらも装填ごとに最大1回、ランの最初の装填では起きず、そのランでまだ出会っていないイベントが優先される。QTE のダメージはアーマーから減り、HP が0になることはない。設定で「ゆるめ」（遅く・判定が広い）や「自動」（常に「成功」）にできる。コレクション → ミニゲーム練習 でいつでも練習できる。',
+  set_qte_d: 'ゆるめ：ミニゲームが遅く、判定が広い。自動：操作なしで常に「成功」扱い（パーフェクト報酬なし、失敗もなし）。',
+  keys_qte: 'QTE ミニゲーム：各画面に対応キーが表示される（矢印 / WASD、Space、数字キー）'
+});
+/* boss epithets for the manga entrance */
+Object.assign(TEXT.zh, {ep_butcher: '剁骨之手', ep_gambler: '千面赌鬼', ep_doctor: '瘟疫的看护', ep_tactician: '冷血棋手', ep_digger: '七尺之下', ep_collector: '灵魂收藏家', ep_dealer: '桌边的主人', ep_pale: '无名之白'});
+Object.assign(TEXT.en, {ep_butcher: 'The Cleaver', ep_gambler: 'Loaded Dice', ep_doctor: 'Bedside Plague', ep_tactician: 'Cold Opening', ep_digger: 'Six Feet Under', ep_collector: 'Keeper of Souls', ep_dealer: 'The House', ep_pale: 'Nameless White'});
+Object.assign(TEXT.ja, {ep_butcher: '骨断ちの手', ep_gambler: '千の顔の博徒', ep_doctor: '疫病の看護人', ep_tactician: '冷血の指し手', ep_digger: '六尺の下', ep_collector: '魂の蒐集家', ep_dealer: '卓の主', ep_pale: '名もなき白'});
+TEXT.zh.qr_rat_p = '全敲回去了，还从鼠窝里翻出 1 个道具'; TEXT.en.qr_rat_p = 'Bonked them all — and 1 item from the nest'; TEXT.ja.qr_rat_p = '全部たたき返した。巣からアイテムも1つ';
+TEXT.zh.qr_rat_g = '老鼠被敲跑了'; TEXT.en.qr_rat_g = 'The rats scatter'; TEXT.ja.qr_rat_g = 'ネズミは逃げていった';
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3320,7 +3447,8 @@ function setHands(pid) {
 }
 function setBoss(id) {
   SC.dying = false;
-  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
+  SC.nextAct = SC.t + 2.5;
+  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
   setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
@@ -3365,6 +3493,7 @@ function updateScene(dt) {
     SC.hpGhost += (frac - SC.hpGhost) * Math.min(1, dt * 1.8); if (SC.hpGhost < frac) SC.hpGhost = frac;
     B.root.tint = SC.hit > 0.02 ? [255, 50, 40, Math.min(0.7, SC.hit)] : frac < 0.999 ? [60, 0, 0, (1 - frac) * 0.28] : null;
     if (frac < 0.35) B.head.rot[2] = Math.sin(t * 9) * 0.025;
+    bossActs(B, dt, frac);
   }
   SC.hit *= Math.exp(-dt * 5); SC.flash *= Math.exp(-dt * 16); SC.shake *= Math.exp(-dt * 9);
   { const g = SC.gun.g, sh = SC.gunShadow, hgt = g.pos[1] - 0.75; sh.vis = hgt < 0.45; sh.pos = [g.pos[0] + Math.cos(g.rot[1]) * 0.15, 0.753, g.pos[2] - Math.sin(g.rot[1]) * 0.15]; sh.rot = [0, g.rot[1], 0]; const k = 1 + hgt * 2; sh.scl = [k, 1, k]; }
@@ -3513,10 +3642,10 @@ async function shotAnim(pid, target, onBang) {
     if (res.dmg > 0) {
       if (topSeat(res.victim)) {
         const B = SC.boss, h = toApp(V3.add(HEAD(), [0, 0.05, 0.1]));
-        setTimeout(() => { SC.hit = 1; if (h) impactAt(h.x, h.y, Math.min(4, res.dmg)); sfx('impact'); retrigger($('boss'), 'hitshake'); retrigger($('boss'), 'hitred'); }, D(90));
+        setTimeout(() => { SC.hit = 1; if (h) impactAt(h.x, h.y, Math.min(4, res.dmg)); sfx('impact'); retrigger($('boss'), 'hitshake'); retrigger($('boss'), 'hitred'); bossReact('hurt'); }, D(90));
         if (B) tween(120, k => { B.nod = -0.55 * k; }, ease.out).then(() => tween(700, k => { B.nod = -0.55 * (1 - k); }));
       } else {
-        blackout(1300); buzz([60, 40, 160]); retrigger($('merow'), 'hitshake');
+        blackout(1300); buzz([60, 40, 160]); retrigger($('merow'), 'hitshake'); setTimeout(() => bossReact('gloat'), D(700));
       }
     }
     bigWord(true);
@@ -3888,7 +4017,7 @@ function runCine(fn, done) {
 }
 const step = (tok, ms) => new Promise(r => sched(() => r(tok.alive && tok.g === gen), RM ? 0 : ms * SPEED));
 function skipCine() { if (cine) cine.finish(); }
-function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1', 'shake2', 'shake3'); c.innerHTML = ''; try { c.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
+function closeCine() { const c = $('cine'); c.classList.remove('show', 'shake1', 'shake2', 'shake3', 'manga'); c.innerHTML = ''; try { c.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
 function abortCine() {
   if (cine) { cine.alive = false; cine.done = true; cine = null; }
   closeCine(); $('table').classList.remove('cine'); $('layer').innerHTML = ''; $('fx').innerHTML = '';
@@ -4247,7 +4376,7 @@ function startDuel() {
   S.reactive = false; S.tookDmg = false; S.dcopy = null; S.dig = 0; S.dieLine = ''; S.winLine = '';
   S.turn = 1; S.viewer = 1; S.log = []; S.phase = 'play'; S.over = false; S.mag = []; S.gold = []; S.tray = []; S.know = {1: [], 2: []}; S.resume = 0; S.event = 'normal';
   S.busy = true; prevHp = null; prevHand = null; setBoss(S.boss.id); clearTable(); render();
-  introCine(startLoad);
+  (mangaOk() ? mangaIntro : introCine)(startLoad);
 }
 function eventStart(e, m) {
   const cur = m.length - 1;
@@ -4328,7 +4457,7 @@ function startLoad() {
     const a = take(1), b = take(2); a.forEach(k => give(2, k)); b.forEach(k => give(1, k)); deal(1, 1); deal(2, 1); addLog('log_swap');
   }
   render();
-  loadCine(live, total - live, () => { S.busy = false; if (S.loadNo === 1) taunt('intro'); else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
+  loadCine(live, total - live, () => { S.busy = false; if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
 }
 
 function beginTurn(pid) {
@@ -5277,25 +5406,25 @@ function render() {
 let qteMode = store.get('br_qte', 'normal'); // normal | easy | auto
 /* events on your turn: some are chances (fail = nothing), some are threats (fail = a penalty) */
 const QTE_EV = {
-  shellcatch: {icon: '🫳', kind: 'ring'},
-  rat: {icon: '🐀', kind: 'ring', need: () => count(1) > 0},
-  crate: {icon: '📦', kind: 'mash'},
-  chandelier: {icon: '💡', kind: 'seq', n: 3},
-  bet: {icon: '🎲', kind: 'hold'},
-  whisper: {icon: '👂', kind: 'seq', n: 4, need: () => S.mag.length > 0}
+  shellcatch: {icon: '🫳', kind: 'catch'},
+  rat: {icon: '🐀', kind: 'whack', need: () => count(1) > 0},
+  crate: {icon: '📦', kind: 'lockpick'},
+  chandelier: {icon: '💡', kind: 'dodge'},
+  bet: {icon: '🎰', kind: 'stack'},
+  whisper: {icon: '👂', kind: 'simon', need: () => S.mag.length > 0}
 };
 /* demon attacks on its turn: every demon has one */
 const BOSS_QTE = {
-  butcher: {id: 'knife', icon: '🔪', kind: 'ring'},
-  gambler: {id: 'dice', icon: '🎲', kind: 'seq', n: 3},
-  doctor: {id: 'needle', icon: '💉', kind: 'mash'},
-  tactician: {id: 'check', icon: '♟️', kind: 'seq', n: 4},
-  digger: {id: 'shovel', icon: '⚰️', kind: 'hold'},
-  collector: {id: 'snatch', icon: '🏺', kind: 'ring'},
-  dealer: {id: 'cards', icon: '🃏', kind: 'seq', n: 4},
-  pale: {id: 'gaze', icon: '👁', kind: 'hold'}
+  butcher: {id: 'knife', icon: '🔪', kind: 'knives'},
+  gambler: {id: 'dice', icon: '🎲', kind: 'cups'},
+  doctor: {id: 'needle', icon: '💉', kind: 'tug'},
+  tactician: {id: 'check', icon: '♟️', kind: 'chess'},
+  digger: {id: 'shovel', icon: '⚰️', kind: 'rhythm'},
+  collector: {id: 'snatch', icon: '🏺', kind: 'slap'},
+  dealer: {id: 'cards', icon: '🃏', kind: 'memory'},
+  pale: {id: 'gaze', icon: '👁', kind: 'balance'}
 };
-const QTE_EV_CHANCE = 0.14, QTE_BOSS_CHANCE = 0.13, QTE_BOSS_RAGE = 0.24;
+const QTE_EV_CHANCE = 0.18, QTE_BOSS_CHANCE = 0.15, QTE_BOSS_RAGE = 0.26;
 const QTE_KINDS = ['ring', 'mash', 'seq', 'hold'];
 
 /* at most one table event and one demon attack per load; never on the very first load of a run */
@@ -5304,7 +5433,12 @@ function qteRoll(pid) {
   if (pid === 1) {
     if (S.qteEv === S.loadNo || Math.random() >= QTE_EV_CHANCE) return null;
     const ids = Object.keys(QTE_EV).filter(k => !QTE_EV[k].need || QTE_EV[k].need());
-    return ids.length ? {side: 'ev', id: pick(ids)} : null;
+    if (!ids.length) return null;
+    /* shuffle bag: events you have not met this run come first */
+    const met = S.qteMet || (S.qteMet = []), fresh = ids.filter(k => !met.includes(k)), id = pick(fresh.length ? fresh : ids);
+    if (!fresh.length) met.length = 0;
+    met.push(id);
+    return {side: 'ev', id};
   }
   const b = BOSS_QTE[S.boss.id];
   if (!b || S.qteBoss === S.loadNo || Math.random() >= (S.boss.phase2 ? QTE_BOSS_RAGE : QTE_BOSS_CHANCE)) return null;
@@ -5319,7 +5453,7 @@ function qteScale() {
 function qte(kind, o) {
   return new Promise(resolve => {
     if (BOT) { const p = typeof window.__QTE === 'number' ? window.__QTE : 0.6, r = Math.random(); return resolve({res: r < p * 0.3 ? 'perfect' : r < p ? 'good' : 'fail', el: null}); }
-    const g0 = gen, k = qteScale(), auto = qteMode === 'auto';
+    const g0 = gen, k = qteScale(), auto = qteMode === 'auto' && !o.practice;
     const old = $('qte'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'qte'; el.className = 'qte ' + (o.boss ? 'atk' : 'ev');
     el.innerHTML = `<div class="qbox"><div class="qhd"><span class="qi">${o.icon}</span><div><b>${esc(o.title)}</b><small>${esc(o.desc)}</small></div></div>
@@ -5329,14 +5463,15 @@ function qte(kind, o) {
     sfx(o.boss ? 'thud' : 'deal'); buzz(o.boss ? [60, 40, 60] : 30);
     const w = el.querySelector('.qw'), bar = el.querySelector('.qtime i');
     let done = false, raf = 0;
-    const finish = res => { if (done) return; done = true; cancelAnimationFrame(raf); el.classList.add('done'); resolve({res, el}); };
-    const alive = () => { if (gen !== g0 || !S) { if (!done) { done = true; cancelAnimationFrame(raf); el.remove(); resolve({res: 'abort', el: null}); } return false; } return true; };
+    const finish = res => { if (done) return; done = true; cancelAnimationFrame(raf); window.__qkey = null; el.classList.add('done'); resolve({res, el}); };
+    const alive = () => { if (gen !== g0 || (!S && !o.practice)) { if (!done) { done = true; cancelAnimationFrame(raf); el.remove(); resolve({res: 'abort', el: null}); } return false; } return true; };
     const lead = 650; let t0 = performance.now() + lead;
     if (auto) {
       w.innerHTML = `<div class="qauto">…</div>`;
       setTimeout(() => { if (alive()) finish('good'); }, 900);
       return;
     }
+    if (MG[kind]) return mgRun(kind, {w, bar, k, finish, alive, t0, isDone: () => done});
     if (kind === 'ring') {
       const T = 1500, tt = T * 0.62, good = 150 * k, perf = 60 * k;
       w.innerHTML = `<button class="qring" aria-label="tap"><i class="tgt"></i><i class="rg"></i></button>`;
@@ -5453,9 +5588,8 @@ async function runQte(q, next) {
 function qteRules() {
   const row = (ic, b, d) => `<div class="row2"><span class="ri">${ic}</span><div><b>${b}</b><span class="d">${d}</span></div></div>`;
   return `<h3>${t('qte_lbl')}</h3><p class="stats" style="text-align:left">${t('qte_lead')}</p>
-    <div class="list">${QTE_KINDS.map(k => row({ring: '⭕', mash: '👆', seq: '⬅️', hold: '✋'}[k], t('qk_' + k), t('qi_' + k))).join('')}</div>
-    <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('qk_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
-    <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('qk_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
+    <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('mg_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
+    <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('mg_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
 }
 /* ---------- v31: main menu split into play / collection / settings; difficulty picked when you start a run ---------- */
 /* run setup: difficulty + twisted, shown before the talent pick for campaign, endless and rule challenges */
@@ -5488,12 +5622,14 @@ function showCollect() {
       <button id="m-ach"><span>🏆</span><b>${t('m_ach')}</b><small>${ach.length}/${ACH_N}</small></button>
       <button id="m-cos"><span>🎨</span><b>${t('m_cos')}</b><small>${cosN}/${cosM}</small></button>
       <button id="m-stats"><span>📊</span><b>${t('m_stats_t')}</b><small>${t('hub_stats_d', {n: stats.duels || 0})}</small></button>
+      <button id="m-arcade" class="wide"><span>🕹</span><b>${t('mg_arcade')}</b><small>${t('mg_arcade_s', {n: Object.keys(mgBest).length, m: MG_IDS.length})}</small></button>
     </div>
     <button class="mbtn" id="hub-back">${t('back')}</button>`);
   $('m-codex').onclick = () => showCodex();
   $('m-ach').onclick = showAch;
   $('m-cos').onclick = showCos;
   $('m-stats').onclick = () => showStats();
+  $('m-arcade').onclick = () => showArcade();
   $('hub-back').onclick = () => renderMenu();
 }
 /* settings: language, sound, voice, power saving, QTE */
@@ -5559,6 +5695,7 @@ document.addEventListener('keydown', e => {
   const k = e.code, q = $('qte');
   /* QTE first: space / enter / arrows */
   if (q && !q.classList.contains('done')) {
+    if (window.__qkey && window.__qkey(k, true, e.repeat)) { if (k !== 'Escape' && k !== 'Tab') e.preventDefault(); return; }
     const sp = k === 'Space' || k === 'Enter' || k === 'NumpadEnter';
     if (sp && !e.repeat) { press(q.querySelector('.qring') || q.querySelector('.qmash') || q.querySelector('.qhold')); e.preventDefault(); }
     if (k in KEY_DIR && !e.repeat) { press(q.querySelector(`.qpad [data-d="${KEY_DIR[k]}"]`)); e.preventDefault(); }
@@ -5598,6 +5735,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => {
   const q = $('qte');
+  if (window.__qkey) window.__qkey(e.code, false, false);
   if (q && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) release(q.querySelector('.qhold'));
 });
 function digit(code) { const m = /^(Digit|Numpad)([1-9])$/.exec(code); return m ? +m[2] : 0; }
@@ -5645,6 +5783,877 @@ function keysBlock() {
 function renderSideLog(vl) {
   const el = $('sidelog'); if (!el || !el.offsetParent) return;
   el.innerHTML = `<div class="slh">${t('log_title')}</div>` + vl.slice(0, 10).map((e, i) => `<div class="sl ${i ? '' : 'new'}">${esc(t(e.k, e.p))}</div>`).join('');
+}
+/* ---------- v34: QTE mini-games — every event and every demon attack is its own little game ---------- */
+const MGW = 300, MGH = 200;
+const MG = {};
+const MG_IDS = ['catch', 'whack', 'lockpick', 'dodge', 'stack', 'simon', 'knives', 'cups', 'tug', 'chess', 'rhythm', 'slap', 'memory', 'balance'];
+const clampN = (v, a, b) => v < a ? a : v > b ? b : v;
+const R01 = () => Math.random();
+const isL = c => c === 'ArrowLeft' || c === 'KeyA', isR = c => c === 'ArrowRight' || c === 'KeyD';
+const isU = c => c === 'ArrowUp' || c === 'KeyW', isD = c => c === 'ArrowDown' || c === 'KeyS';
+const isSp = c => c === 'Space' || c === 'Enter' || c === 'NumpadEnter';
+const GRID6 = {KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6};
+const key6 = c => digit(c) || GRID6[c] || 0;
+function mgTone(f, d, ty, v) { if (!sound || !actx || SPEED < 0.5) return; try { tone(actx.currentTime, f, d || 0.08, ty || 'triangle', v || 0.2); } catch (e) {} }
+const mgOk = n => mgTone(700 + n * 140, 0.07, 'triangle', 0.2), mgBad = () => mgTone(150, 0.18, 'sawtooth', 0.18);
+
+/* drawing helpers (logical 300×200) */
+function mgBg(c, a, b) { const g = c.createLinearGradient(0, 0, 0, MGH); g.addColorStop(0, a || '#1f1915'); g.addColorStop(1, b || '#0b0908'); c.fillStyle = g; c.fillRect(0, 0, MGW, MGH); }
+function mgTx(c, s, x, y, sz, col, al, wt) { c.font = (wt || 700) + ' ' + sz + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle = col || '#eadfca'; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); }
+function mgEm(c, s, x, y, sz, rot) {
+  c.save(); c.translate(x, y); if (rot) c.rotate(rot);
+  c.font = sz + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 0); c.restore();
+}
+function mgRR(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function mgPop(g, s, x, y, col) { (g.pops = g.pops || []).push({s, x, y, col: col || '#ffd36b', t: g.e}); }
+function mgPops(g, c) { if (!g.pops) return; g.pops = g.pops.filter(p => g.e - p.t < 650); for (const p of g.pops) { const k = (g.e - p.t) / 650; c.globalAlpha = 1 - k; mgTx(c, p.s, p.x, p.y - k * 22, 15, p.col); c.globalAlpha = 1; } }
+
+/* runs one mini-game inside a QTE box; the host (qte) owns the timer bar and the result card */
+function mgRun(id, h) {
+  const G = MG[id], {w, bar, k, finish, alive, t0, isDone} = h;
+  w.innerHTML = `<canvas class="qcv" width="${MGW * 2}" height="${MGH * 2}"></canvas>${G.btn ? `<button class="qbtn">${t(G.btn)}</button>` : ''}`;
+  const cv = w.querySelector('canvas'), c = cv.getContext('2d');
+  const g = {c, k, e: -1, held: new Set(), ended: false, pd: false, btnHeld: false, easy: qteMode === 'easy'};
+  g.end = res => { if (g.ended) return; g.ended = true; g.res = res; g.endE = g.e; setTimeout(() => finish(res), G.endDelay || 420); };
+  g.hL = () => g.held.has('ArrowLeft') || g.held.has('KeyA');
+  g.hR = () => g.held.has('ArrowRight') || g.held.has('KeyD');
+  g.hSp = () => g.held.has('Space') || g.held.has('Enter') || g.held.has('NumpadEnter');
+  G.init(g); window.__mg = {id, g, G};
+  const live = () => g.e >= 0 && !g.ended;
+  const pos = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * MGW, (ev.clientY - r.top) / r.height * MGH]; };
+  cv.addEventListener('pointerdown', ev => { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} g.pd = true; if (live() && G.down) G.down(g, ...pos(ev)); });
+  cv.addEventListener('pointermove', ev => { if (live() && G.move) G.move(g, ...pos(ev), g.pd); });
+  const up = ev => { g.pd = false; if (live() && G.up) G.up(g, ...pos(ev)); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const b = w.querySelector('.qbtn');
+  if (b) {
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); g.btnHeld = true; b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (e) {} if (live() && G.press) G.press(g); });
+    const bu = () => { g.btnHeld = false; b.classList.remove('on'); };
+    b.addEventListener('pointerup', bu); b.addEventListener('pointercancel', bu);
+  }
+  window.__qkey = (code, down, rep) => {
+    if (down) g.held.add(code); else g.held.delete(code);
+    if (live() && !rep && G.key) G.key(g, code, down);
+    return true;
+  };
+  let last = performance.now();
+  const loop = now => {
+    if (!alive() || isDone()) { window.__qkey = null; return; }
+    const dt = Math.min(50, now - last); last = now; g.e = now - t0;
+    if (live()) { if (G.step) G.step(g, dt); if (!g.ended && g.e >= g.T) g.end(G.timeout ? G.timeout(g) : 'fail'); }
+    bar.style.width = (100 * clampN(1 - Math.max(0, g.ended ? g.endE : g.e) / g.T, 0, 1)) + '%';
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, MGW, MGH);
+    G.draw(g, c); mgPops(g, c);
+    if (g.e < 0) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, MGW, MGH); mgTx(c, t('mg_ready'), 150, 100, 30, '#ffd36b', 'center', 900); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+/* 1. catch the shells: move the tray */
+MG.catch = {
+  init(g) {
+    const sk = Math.sqrt(g.k); g.x = 150; g.tw = clampN(60 * g.k, 46, 100); g.fall = 1450 * sk; g.gap = 780 * sk; g.n = 0;
+    g.sh = [0, 1, 2].map(i => ({x: 40 + R01() * 220, vx: (R01() - 0.5) * 0.1 / sk, t0: 120 + i * g.gap, y: -14, st: 0, r: R01() * 6, live: R01() < 0.5}));
+    g.T = 120 + 2 * g.gap + g.fall + 500;
+  },
+  step(g, dt) {
+    const v = 0.36 * dt; if (g.hL()) g.x -= v; if (g.hR()) g.x += v; g.x = clampN(g.x, g.tw / 2, MGW - g.tw / 2);
+    for (const s of g.sh) {
+      if (s.st || g.e < s.t0) continue;
+      const p = (g.e - s.t0) / g.fall; s.y = -14 + 200 * (0.35 * p + 0.65 * p * p); s.x += s.vx * dt; s.r += dt * 0.008;
+      if (s.x < 10 || s.x > 290) { s.vx = -s.vx; s.x = clampN(s.x, 10, 290); }
+      if (s.y >= 166 && s.y <= 186 && Math.abs(s.x - g.x) <= g.tw / 2 + 6) { s.st = 1; g.n++; mgOk(g.n); mgPop(g, '+1', s.x, 150); }
+      else if (s.y > 206) { s.st = 2; mgBad(); }
+    }
+    if (g.sh.every(s => s.st)) g.end(this.res(g));
+  },
+  res: g => g.n === 3 ? 'perfect' : g.n === 2 ? 'good' : 'fail',
+  timeout(g) { return this.res(g); },
+  down(g, x) { g.x = x; }, move(g, x, y, dn) { if (dn) g.x = x; },
+  draw(g, c) {
+    mgBg(c, '#1c2b22', '#0b120e');
+    c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(0, 186, MGW, 14);
+    for (const s of g.sh) {
+      if (s.st === 1 || g.e < s.t0 - 300) continue;
+      const sh = clampN((s.y + 14) / 200, 0, 1); c.fillStyle = `rgba(0,0,0,${0.15 + sh * 0.35})`; c.beginPath(); c.ellipse(s.x, 190, 6 + sh * 8, 3, 0, 0, 7); c.fill();
+      if (g.e < s.t0) continue;
+      c.save(); c.translate(s.x, s.y); c.rotate(s.r);
+      c.fillStyle = s.live ? '#c8282b' : '#3b6fd1'; mgRR(c, -5, -12, 10, 18, 2); c.fill();
+      c.fillStyle = '#d6a53a'; c.fillRect(-5, 6, 10, 6); c.restore();
+    }
+    c.fillStyle = '#7b5a33'; mgRR(c, g.x - g.tw / 2, 176, g.tw, 9, 4); c.fill();
+    c.fillStyle = '#a8814b'; mgRR(c, g.x - g.tw / 2 + 3, 176, g.tw - 6, 3, 2); c.fill();
+    mgEm(c, '🫳', g.x, 165, 18);
+    mgTx(c, `${g.n}/3`, 14, 14, 14, '#ffd36b', 'left');
+  }
+};
+
+/* 2. whack the rats: six holes */
+MG.whack = {
+  init(g) {
+    const sk = Math.sqrt(g.k); g.up = 850 * g.k; g.holes = [[60, 82], [150, 82], [240, 82], [60, 158], [150, 158], [240, 158]];
+    g.rats = []; let t = 150;
+    for (let i = 0; i < 6; i++) {
+      const busy = g.rats.filter(r => r.t0 + g.up > t - 80).map(r => r.h), free = [0, 1, 2, 3, 4, 5].filter(h => !busy.includes(h));
+      g.rats.push({h: pick(free), t0: t, st: 0, at: 0}); t += (i % 3 === 2 ? 240 : 540) * sk;
+    }
+    g.hit = 0; g.whiff = 0; g.bonk = []; g.T = t + g.up + 300;
+  },
+  hitHole(g, i) {
+    const r = g.rats.find(r => r.h === i && !r.st && g.e >= r.t0 && g.e < r.t0 + g.up);
+    g.bonk.push({h: i, t: g.e, ok: !!r});
+    if (r) { r.st = 1; r.at = g.e; g.hit++; mgOk(g.hit); mgPop(g, '💥', g.holes[i][0], g.holes[i][1] - 34); }
+    else { g.whiff++; mgTone(220, 0.05, 'square', 0.12); }
+  },
+  step(g) { for (const r of g.rats) if (!r.st && g.e > r.t0 + g.up) { r.st = 2; r.at = g.e; } if (g.rats.every(r => r.st)) g.end(this.res(g)); },
+  res: g => g.hit === 6 && g.whiff <= 1 ? 'perfect' : g.hit - g.whiff * 0.5 >= 4 ? 'good' : 'fail',
+  timeout(g) { return this.res(g); },
+  down(g, x, y) { let b = -1, bd = 50; g.holes.forEach(([hx, hy], i) => { const d = Math.hypot(x - hx, (y - hy + 14) * 0.8); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.hitHole(g, b); },
+  key(g, c, dn) { const n = dn && key6(c); if (n >= 1 && n <= 6) this.hitHole(g, n - 1); },
+  draw(g, c) {
+    mgBg(c, '#2a1f17', '#100b08');
+    g.holes.forEach(([x, y], i) => {
+      c.fillStyle = '#060404'; c.beginPath(); c.ellipse(x, y, 32, 11, 0, 0, 7); c.fill();
+      c.strokeStyle = '#4a3726'; c.lineWidth = 3; c.stroke();
+      const r = g.rats.find(r => r.h === i && g.e >= r.t0 && (!r.st || g.e - r.at < 260));
+      if (r) {
+        const a = clampN((g.e - r.t0) / 110, 0, 1), down = r.st ? clampN((g.e - r.at) / 220, 0, 1) : clampN((g.e - (r.t0 + g.up - 140)) / 140, 0, 1), up = a * (1 - down);
+        c.save(); c.beginPath(); c.rect(x - 34, y - 70, 68, 70); c.clip();
+        mgEm(c, r.st === 1 ? '😵' : '🐀', x, y + 8 - up * 30, 30); c.restore();
+      }
+      const bk = g.bonk.find(b => b.h === i && g.e - b.t < 160);
+      if (bk) mgEm(c, '🔨', x + 16, y - 30, 22, -0.6 + (g.e - bk.t) / 160);
+      if (FINE) mgTx(c, String(i + 1), x, y + 22, 10, '#8a7a66');
+    });
+    mgTx(c, `🐀 ${g.hit}/6`, 12, 14, 13, '#ffd36b', 'left');
+  }
+};
+
+/* 3. lockpick: find the sweet spot, then turn */
+MG.lockpick = {
+  btn: 'mg_turn', endDelay: 520,
+  init(g) { g.px = 0.5; g.s = R01() < 0.5 ? 0.08 + R01() * 0.3 : 0.62 + R01() * 0.3; g.rot = 0; g.str = 0; g.br = 0; g.tol = 0.05 * g.k; g.lockT = false; g.snap = -1e9; g.T = 7600 * Math.sqrt(g.k); },
+  step(g, dt) {
+    const v = 0.00055 * dt; if (g.hL()) g.px -= v; if (g.hR()) g.px += v; g.px = clampN(g.px, 0, 1);
+    const d = Math.abs(g.px - g.s), allow = clampN(1 - (d - g.tol) / 0.3, 0.04, 1), turning = g.hSp() || g.btnHeld;
+    if (!turning) g.lockT = false;
+    if (turning && !g.lockT) {
+      g.rot = Math.min(allow, g.rot + 0.00105 * dt);
+      if (g.rot >= 1) { mgTone(1500, 0.12); mgTone(900, 0.2); return g.end(g.br === 0 ? 'perfect' : 'good'); }
+      if (allow < 1 && g.rot >= allow - 0.003) { g.str += dt / 620; if (R01() < dt / 90) mgTone(1800 + R01() * 600, 0.02, 'square', 0.06); }
+      if (g.str >= 1) { g.br++; g.str = 0; g.rot = 0; g.lockT = true; g.snap = g.e; mgTone(2400, 0.05, 'square', 0.25); mgBad(); if (g.br >= 2) g.end('fail'); }
+    } else { g.rot = Math.max(0, g.rot - 0.0025 * dt); g.str = Math.max(0, g.str - dt / 900); }
+    g.heat = clampN(1 - d / 0.42, 0, 1);
+  },
+  down(g, x) { g.px = clampN((x - 30) / 240, 0, 1); }, move(g, x, y, dn) { if (dn) g.px = clampN((x - 30) / 240, 0, 1); },
+  draw(g, c) {
+    mgBg(c, '#221c16', '#0c0a08');
+    const cx = 150, cy = 86, sh = g.str > 0 ? (R01() - 0.5) * 3 * g.str : 0;
+    const hg = c.createRadialGradient(cx, cy, 30, cx, cy, 82); hg.addColorStop(0, `rgba(255,170,60,${(g.heat || 0) ** 2 * 0.32})`); hg.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = hg; c.fillRect(0, 0, MGW, MGH);
+    c.fillStyle = '#6b5532'; c.beginPath(); c.arc(cx + sh, cy, 60, 0, 7); c.fill();
+    c.strokeStyle = '#a7854a'; c.lineWidth = 4; c.stroke();
+    c.save(); c.translate(cx + sh, cy); c.rotate(g.rot * Math.PI / 2);
+    c.fillStyle = '#3c2f1d'; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.fill(); c.strokeStyle = '#8c6d3a'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#050403'; c.beginPath(); c.arc(0, -10, 8, 0, 7); c.fill(); c.beginPath(); c.moveTo(-5, -6); c.lineTo(5, -6); c.lineTo(3, 14); c.lineTo(-3, 14); c.closePath(); c.fill();
+    c.restore();
+    const a = (g.px - 0.5) * Math.PI * 0.85, broken = g.e - g.snap < 400;
+    c.save(); c.translate(cx + sh, cy + 4); c.rotate(a);
+    c.strokeStyle = broken ? 'rgba(200,200,200,.3)' : `rgb(${180 + g.str * 75},${180 - g.str * 140},${180 - g.str * 140})`; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, broken ? 40 : 92); c.stroke(); c.restore();
+    for (let i = 0; i < 2; i++) { c.strokeStyle = i < 2 - g.br ? '#cfcfcf' : '#3a3a3a'; c.lineWidth = 3; c.beginPath(); c.moveTo(14 + i * 10, 10); c.lineTo(14 + i * 10, 30); c.stroke(); }
+    c.fillStyle = '#2a2420'; mgRR(c, 30, 178, 240, 8, 4); c.fill();
+    c.fillStyle = '#ffd36b'; c.beginPath(); c.arc(30 + g.px * 240, 182, 7, 0, 7); c.fill();
+    mgTx(c, '🔓 ' + Math.round(g.rot * 100) + '%', 288, 14, 12, '#ffd36b', 'right');
+  }
+};
+
+/* 4. dodge the falling glass: three lanes */
+MG.dodge = {
+  init(g) {
+    const sk = Math.sqrt(g.k); g.lane = 1; g.lx = [55, 150, 245]; g.px = 150; g.warn = 720 * g.k; g.drops = [];
+    let t = g.warn * 0.7 + 120;
+    for (let i = 0; i < 6; i++) {
+      let lanes; if (i >= 2 && R01() < 0.45) { const safe = rnd(3); lanes = [0, 1, 2].filter(l => l !== safe); } else lanes = [rnd(3)];
+      g.drops.push({t, lanes, st: 0}); t += 540 * sk;
+    }
+    g.hits = 0; g.hurt = -1e9; g.T = t + 350;
+  },
+  step(g, dt) {
+    g.px += (g.lx[g.lane] - g.px) * Math.min(1, dt / 55);
+    const cur = g.lx.reduce((b, x, i) => Math.abs(x - g.px) < Math.abs(g.lx[b] - g.px) ? i : b, 0);
+    for (const d of g.drops) if (!d.st && g.e >= d.t) {
+      d.st = 1;
+      if (d.lanes.includes(cur)) { g.hits++; g.hurt = g.e; mgBad(); buzz(30); } else mgTone(2200 + R01() * 800, 0.06, 'triangle', 0.1);
+    }
+    if (g.drops.every(d => d.st) && g.e > g.drops[g.drops.length - 1].t + 200) g.end(this.res(g));
+  },
+  res: g => g.hits === 0 ? 'perfect' : g.hits === 1 ? 'good' : 'fail',
+  timeout(g) { return this.res(g); },
+  key(g, c, dn) { if (!dn) return; if (isL(c)) g.lane = Math.max(0, g.lane - 1); if (isR(c)) g.lane = Math.min(2, g.lane + 1); const n = digit(c); if (n >= 1 && n <= 3) g.lane = n - 1; },
+  down(g, x) { g.lane = x < 100 ? 0 : x < 200 ? 1 : 2; }, move(g, x, y, dn) { if (dn) this.down(g, x); },
+  draw(g, c) {
+    mgBg(c, '#1a1716', '#0a0908');
+    const sw = Math.sin(g.e / 260) * 18;
+    c.strokeStyle = '#555'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(150, 0); c.lineTo(150 + sw, 22); c.stroke();
+    mgEm(c, '💡', 150 + sw, 30, 22);
+    c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(0, 188, MGW, 12);
+    for (let i = 1; i < 3; i++) { c.strokeStyle = 'rgba(255,255,255,.05)'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(i * 100, 40); c.lineTo(i * 100, 190); c.stroke(); c.setLineDash([]); }
+    for (const d of g.drops) for (const l of d.lanes) {
+      const x = g.lx[l], dt = d.t - g.e;
+      if (dt > 0 && dt < g.warn) { const k = 1 - dt / g.warn; c.fillStyle = `rgba(229,56,59,${0.15 + 0.45 * k * (0.6 + 0.4 * Math.sin(g.e / 40))})`; c.beginPath(); c.ellipse(x, 186, 22 + 10 * k, 6, 0, 0, 7); c.fill(); }
+      if (dt > 0 && dt < 200) { const y = 30 + (1 - dt / 200) * 150; c.fillStyle = '#cfe8ff'; for (let j = 0; j < 3; j++) { c.beginPath(); c.moveTo(x - 10 + j * 10, y - 16 - j * 6); c.lineTo(x - 6 + j * 10, y - j * 6); c.lineTo(x - 14 + j * 10, y - 4 - j * 6); c.fill(); } }
+      if (dt <= 0 && dt > -320) { const k = -dt / 320; c.fillStyle = `rgba(207,232,255,${1 - k})`; for (let j = 0; j < 7; j++) { const a = j * 0.9; c.fillRect(x + Math.cos(a) * 30 * k, 184 - Math.abs(Math.sin(a)) * 26 * k, 3, 3); } }
+    }
+    const hurt = g.e - g.hurt < 300;
+    mgEm(c, hurt ? '😣' : '🧍', g.px, 168, 34);
+    if (hurt) { c.fillStyle = 'rgba(229,56,59,.25)'; c.fillRect(0, 0, MGW, MGH); }
+    mgTx(c, '💔 ' + g.hits, 12, 14, 13, '#ff9a9a', 'left');
+  }
+};
+
+/* 5. stack the chips: tap to drop, overhang falls off */
+MG.stack = {
+  endDelay: 600,
+  init(g) { g.base = 116; g.chips = [{x: 150, w: g.base}]; g.cur = {x: 30, w: g.base, dir: 1}; g.v = 0.15 / Math.sqrt(g.k); g.need = 5; g.perf = 0; g.fall = []; g.T = 9500 * Math.sqrt(g.k); },
+  drop(g) {
+    const top = g.chips[g.chips.length - 1], cu = g.cur;
+    if (Math.abs(cu.x - top.x) <= 4 * g.k) { cu.x = top.x; g.perf++; mgTone(1100 + g.perf * 120, 0.1); mgPop(g, t('mg_nice'), 150, this.y(g.chips.length) - 18); }
+    const l = Math.max(top.x - top.w / 2, cu.x - cu.w / 2), r = Math.min(top.x + top.w / 2, cu.x + cu.w / 2), y = this.y(g.chips.length);
+    if (r - l < 8) { g.fall.push({x: cu.x, w: cu.w, y, vy: 0}); mgBad(); return g.end('fail'); }
+    if (cu.x > top.x + 0.5) g.fall.push({x: (r + cu.x + cu.w / 2) / 2, w: cu.x + cu.w / 2 - r, y, vy: 0});
+    else if (cu.x < top.x - 0.5) g.fall.push({x: (cu.x - cu.w / 2 + l) / 2, w: l - (cu.x - cu.w / 2), y, vy: 0});
+    g.chips.push({x: (l + r) / 2, w: r - l}); mgTone(500 + g.chips.length * 60, 0.06, 'square', 0.12);
+    if (g.chips.length - 1 >= g.need) return g.end((r - l) >= g.base * 0.7 ? 'perfect' : 'good');
+    const d = g.chips.length % 2 ? 1 : -1; g.cur = {x: d > 0 ? 20 : 280, w: r - l, dir: d}; g.v *= 1.1;
+  },
+  y: n => 182 - n * 15,
+  step(g, dt) {
+    const cu = g.cur; cu.x += cu.dir * g.v * dt;
+    if (cu.x > 290) { cu.x = 290; cu.dir = -1; } if (cu.x < 10) { cu.x = 10; cu.dir = 1; }
+    for (const f of g.fall) { f.vy += 0.0012 * dt; f.y += f.vy * dt; }
+  },
+  down(g) { this.drop(g); }, key(g, c, dn) { if (dn && (isSp(c) || isD(c))) this.drop(g); },
+  chip(c, x, y, w, i) {
+    const col = ['#b3262a', '#1d1d1f', '#c9a13f', '#2a5bb8', '#1f7a46'][i % 5];
+    c.fillStyle = 'rgba(0,0,0,.35)'; mgRR(c, x - w / 2, y + 3, w, 12, 6); c.fill();
+    c.fillStyle = col; mgRR(c, x - w / 2, y, w, 12, 6); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)'; for (let s = x - w / 2 + 8; s < x + w / 2 - 6; s += 18) c.fillRect(s, y + 2, 6, 8);
+  },
+  draw(g, c) {
+    mgBg(c, '#173326', '#08130d');
+    g.chips.forEach((ch, i) => this.chip(c, ch.x, this.y(i), ch.w, i));
+    if (!g.ended) this.chip(c, g.cur.x, this.y(g.chips.length), g.cur.w, g.chips.length);
+    g.fall.forEach((f, i) => { c.globalAlpha = 0.7; this.chip(c, f.x, f.y, f.w, g.chips.length + i); c.globalAlpha = 1; });
+    mgTx(c, `${g.chips.length - 1}/${g.need}`, 14, 14, 14, '#ffd36b', 'left');
+    mgEm(c, '😈', 280, 18, 20);
+  }
+};
+
+/* 6. simon: remember the order the wall whispers */
+MG.simon = {
+  P: [[88, 104], [150, 46], [212, 104], [150, 162]], COL: ['#d9b45a', '#e5383b', '#3aa0ff', '#5ad17a'], F: [330, 440, 554, 659], AR: ['←', '↑', '→', '↓'],
+  init(g) { g.n = 5; g.seq = Array.from({length: g.n}, () => rnd(4)); g.st = 470 * Math.sqrt(g.k); g.showEnd = 250 + g.n * g.st; g.at = 0; g.flash = []; g.played = -1; g.T = g.showEnd + g.n * 1500 * Math.sqrt(g.k) + 600; },
+  step(g) {
+    if (g.e < g.showEnd) { const i = Math.floor((g.e - 250) / g.st); if (i >= 0 && i !== g.played) { g.played = i; mgTone(this.F[g.seq[i]], 0.22, 'sine', 0.25); } }
+  },
+  press(g, d) {
+    if (g.e < g.showEnd) return;
+    g.flash.push({d, t: g.e}); mgTone(this.F[d], 0.16, 'sine', 0.25);
+    if (d === g.seq[g.at]) { g.at++; if (g.at >= g.n) g.end('perfect'); }
+    else { mgBad(); g.wrong = d; g.end(g.at >= 3 ? 'good' : 'fail'); }
+  },
+  timeout: g => g.at >= 3 ? 'good' : 'fail',
+  key(g, c, dn) { if (!dn) return; if (isL(c)) this.press(g, 0); if (isU(c)) this.press(g, 1); if (isR(c)) this.press(g, 2); if (isD(c)) this.press(g, 3); },
+  down(g, x, y) { this.P.forEach(([px, py], i) => { if (Math.hypot(x - px, y - py) < 34) this.press(g, i); }); },
+  draw(g, c) {
+    mgBg(c, '#191414', '#090707');
+    const show = g.e < g.showEnd, i = Math.floor((g.e - 250) / g.st), on = show && i >= 0 && (g.e - 250 - i * g.st) < g.st * 0.68 ? g.seq[i] : -1;
+    this.P.forEach(([x, y], d) => {
+      const lit = d === on || g.flash.some(f => f.d === d && g.e - f.t < 180);
+      c.fillStyle = lit ? this.COL[d] : '#2a2320'; c.beginPath(); c.arc(x, y, 28, 0, 7); c.fill();
+      c.strokeStyle = this.COL[d]; c.lineWidth = 3; c.stroke();
+      if (lit) { c.shadowColor = this.COL[d]; c.shadowBlur = 20; c.fill(); c.shadowBlur = 0; }
+      mgTx(c, this.AR[d], x, y + 1, 20, lit ? '#111' : this.COL[d]);
+    });
+    mgEm(c, '👂', 150, 104, 26);
+    mgTx(c, show ? t('mg_listen') : t('mg_you'), 12, 14, 12, show ? '#cfc5b2' : '#ffd36b', 'left');
+    for (let j = 0; j < g.n; j++) { c.fillStyle = j < g.at ? '#5ad17a' : '#3a3330'; c.beginPath(); c.arc(240 + j * 11, 14, 4, 0, 7); c.fill(); }
+  }
+};
+
+/* 7. thrown knives: jump the low ones, duck the high ones */
+MG.knives = {
+  init(g) { const sk = Math.sqrt(g.k); g.fly = 860 * sk; g.kn = []; let t = 300; for (let i = 0; i < 5; i++) { g.kn.push({t0: t, hi: R01() < 0.5, st: 0}); t += (R01() < 0.3 ? 440 : 700) * sk; } g.hits = 0; g.jump = -1e9; g.duck = -1e9; g.hurt = -1e9; g.T = t + g.fly + 350; },
+  air: g => g.e - g.jump < 540,
+  ducking: g => g.e - g.duck < 540 || g.held.has('ArrowDown') || g.held.has('KeyS'),
+  doJump(g) { if (!this.air(g)) { g.jump = g.e; g.duck = -1e9; mgTone(500, 0.06, 'square', 0.1); } },
+  doDuck(g) { if (!this.air(g)) { g.duck = g.e; mgTone(300, 0.06, 'square', 0.1); } },
+  step(g) {
+    for (const n of g.kn) if (!n.st && g.e >= n.t0 + g.fly) {
+      const ok = n.hi ? this.ducking(g) : this.air(g); n.st = ok ? 1 : 2;
+      if (ok) mgTone(1600, 0.04, 'triangle', 0.12); else { g.hits++; g.hurt = g.e; mgBad(); buzz(30); }
+    }
+    if (g.kn.every(n => n.st)) g.end(this.res(g));
+  },
+  res: g => g.hits === 0 ? 'perfect' : g.hits === 1 ? 'good' : 'fail',
+  timeout(g) { return this.res(g); },
+  key(g, c, dn) { if (!dn) return; if (isU(c) || c === 'Space') this.doJump(g); if (isD(c)) this.doDuck(g); },
+  down(g, x, y) { if (y < 110) this.doJump(g); else this.doDuck(g); },
+  draw(g, c) {
+    mgBg(c, '#231716', '#0c0807');
+    c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(0, 100, MGW, 1);
+    mgTx(c, '↑ ' + t('mg_jump'), 150, 30, 11, 'rgba(255,255,255,.22)'); mgTx(c, '↓ ' + t('mg_duck'), 150, 192, 11, 'rgba(255,255,255,.22)');
+    c.fillStyle = '#2b201b'; c.fillRect(0, 178, MGW, 22);
+    mgEm(c, '🔪', 280, 60, 26, Math.sin(g.e / 120) * 0.3);
+    const air = this.air(g), duck = !air && this.ducking(g), hy = air ? Math.sin(Math.PI * (g.e - g.jump) / 540) * 50 : 0, X = 62, foot = 178 - hy, hurt = g.e - g.hurt < 300;
+    c.strokeStyle = hurt ? '#ff6b6b' : '#eadfca'; c.lineWidth = 4; c.lineCap = 'round';
+    const H = duck ? 30 : 56, head = foot - H;
+    c.beginPath(); c.arc(X, head + 7, 7, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(X, head + 14); c.lineTo(X, foot - (duck ? 10 : 22)); c.stroke();
+    c.beginPath(); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X - 8, foot); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X + 8, foot); c.stroke();
+    c.beginPath(); c.moveTo(X - 10, head + 22); c.lineTo(X + 10, head + 22); c.stroke();
+    for (const n of g.kn) {
+      const p = (g.e - n.t0) / g.fly, y = n.hi ? 128 : 166;
+      if (p < 0 && p > -0.35) { c.globalAlpha = 0.5 + 0.5 * Math.sin(g.e / 40); mgTx(c, '!', 290, y, 16, '#ff6b6b'); c.globalAlpha = 1; }
+      if (p < 0 || p > 1.5 || n.st === 1 && p > 1.2) continue;
+      const x = 285 - 223 * p;
+      c.fillStyle = '#d8dde3'; c.beginPath(); c.moveTo(x - 16, y); c.lineTo(x + 6, y - 4); c.lineTo(x + 6, y + 3); c.closePath(); c.fill();
+      c.fillStyle = '#5a3b22'; c.fillRect(x + 6, y - 3, 12, 6);
+    }
+    mgTx(c, '💔 ' + g.hits, 12, 14, 13, '#ff9a9a', 'left');
+  }
+};
+
+/* 8. cups: where is the die? */
+MG.cups = {
+  endDelay: 900,
+  init(g) {
+    const sk = Math.pow(g.k, 0.6); g.ball = rnd(3); g.rev = 950; g.sw = 360 * sk; g.nsw = 6 + (S && S.stage >= 5 ? 2 : 0); g.swS = g.rev + 300;
+    g.hist = [[0, 1, 2]]; g.pairs = [];
+    for (let i = 0; i < g.nsw; i++) { const a = rnd(3); let b = rnd(2); if (b >= a) b++; g.pairs.push([a, b]); const m = g.hist[i].slice(); const ca = m.indexOf(a), cb = m.indexOf(b); m[ca] = b; m[cb] = a; g.hist.push(m); }
+    g.pickAt = g.swS + g.nsw * g.sw; g.T = g.pickAt + 3200 * Math.sqrt(g.k); g.pick = -1; g.cur = 1;
+  },
+  sx: s => 75 + s * 75,
+  cupPos(g, cup) {
+    if (g.e < g.swS) return [this.sx(cup), 0];
+    const j = Math.min(g.nsw - 1, Math.floor((g.e - g.swS) / g.sw)), k = clampN((g.e - g.swS - j * g.sw) / g.sw, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+    const a = g.hist[j][cup], b = g.hist[j + 1][cup]; if (a === b) return [this.sx(a), 0];
+    return [this.sx(a) + (this.sx(b) - this.sx(a)) * e, (a < b ? -1 : 1) * Math.sin(Math.PI * e) * 22];
+  },
+  choose(g, slot) {
+    if (g.e < g.pickAt || g.pick >= 0) return;
+    g.pick = slot; const cup = g.hist[g.nsw].indexOf(slot), ok = cup === g.ball;
+    if (ok) mgTone(1200, 0.15); else mgBad();
+    g.end(ok ? (g.e - g.pickAt < 1400 * g.k ? 'perfect' : 'good') : 'fail');
+  },
+  timeout: () => 'fail',
+  key(g, c, dn) { if (!dn) return; const n = digit(c); if (n >= 1 && n <= 3) return this.choose(g, n - 1); if (isL(c)) g.cur = Math.max(0, g.cur - 1); if (isR(c)) g.cur = Math.min(2, g.cur + 1); if (isSp(c)) this.choose(g, g.cur); },
+  down(g, x) { this.choose(g, x < 112 ? 0 : x < 188 ? 1 : 2); },
+  draw(g, c) {
+    mgBg(c, '#1f3324', '#0a140d');
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, 150, MGW, 50);
+    const lift = s => g.e < g.rev ? Math.sin(Math.PI * clampN(g.e / g.rev, 0, 1)) * 40 : 0;
+    const fin = g.hist[g.nsw], end = g.ended;
+    const ballSlot = g.e < g.swS ? g.ball : fin[g.ball];
+    if (g.e < g.rev || end) { const bx = g.e < g.swS ? this.sx(g.ball) : this.sx(ballSlot); c.fillStyle = '#f4efe6'; mgRR(c, bx - 9, 138, 18, 18, 3); c.fill(); c.fillStyle = '#b3262a'; c.beginPath(); c.arc(bx, 147, 3, 0, 7); c.fill(); }
+    for (let cup = 0; cup < 3; cup++) {
+      let [x, dy] = this.cupPos(g, cup), up = g.e < g.rev ? lift() : 0;
+      if (end && (fin[cup] === g.pick || cup === g.ball)) up = 42;
+      const y = 156 + dy * 0.4 - up;
+      c.fillStyle = '#7a1f1f'; c.beginPath(); c.moveTo(x - 26, y); c.lineTo(x - 18, y - 50); c.lineTo(x + 18, y - 50); c.lineTo(x + 26, y); c.closePath(); c.fill();
+      c.fillStyle = '#c9a13f'; c.fillRect(x - 24, y - 12, 48, 4);
+      c.fillStyle = '#5a1515'; c.beginPath(); c.ellipse(x, y - 50, 18, 4, 0, 0, 7); c.fill();
+    }
+    if (g.e >= g.pickAt && !end) { for (let s = 0; s < 3; s++) mgTx(c, String(s + 1), this.sx(s), 178, 12, s === g.cur && FINE ? '#ffd36b' : '#8a7a66'); mgTx(c, t('mg_pick'), 150, 18, 13, '#ffd36b'); }
+    else if (g.e < g.rev) mgTx(c, t('mg_watch'), 150, 18, 13, '#cfc5b2');
+  }
+};
+
+/* 9. tug of war against the needle: alternate left / right */
+MG.tug = {
+  init(g) { g.r = 0; g.pull = 0.0003 / g.k; g.push = 0.085; g.last = -1; g.bad = -1e9; g.T = 5800 * Math.sqrt(g.k); g.fast = 2800 * Math.sqrt(g.k); },
+  press(g, side) {
+    if (g.last === side) { g.bad = g.e; mgTone(140, 0.05, 'square', 0.12); return; }
+    g.last = side; g.r -= g.push; g.kick = g.e; mgTone(side ? 520 : 440, 0.04, 'square', 0.1);
+    if (g.r <= -1) g.end(g.e < g.fast ? 'perfect' : 'good');
+  },
+  step(g, dt) { g.r += g.pull * dt * (1 + 0.5 * Math.sin(g.e / 260)); if (g.r >= 1) { mgBad(); g.end('fail'); } },
+  timeout: g => g.r <= -0.4 ? 'good' : 'fail',
+  key(g, c, dn) { if (!dn) return; if (isL(c) || c === 'KeyZ') this.press(g, 0); if (isR(c) || c === 'KeyX') this.press(g, 1); },
+  down(g, x) { this.press(g, x < 150 ? 0 : 1); },
+  draw(g, c) {
+    mgBg(c, '#1a1c1f', '#08090a');
+    const mx = 150 + g.r * 110, jit = g.e - (g.kick || -1e9) < 80 ? -2 : 0;
+    c.fillStyle = 'rgba(90,209,122,.18)'; c.fillRect(0, 70, 40, 60); c.fillStyle = 'rgba(229,56,59,.18)'; c.fillRect(260, 70, 40, 60);
+    c.strokeStyle = '#b89a6a'; c.lineWidth = 5; c.beginPath(); c.moveTo(28, 100); for (let x = 28; x <= 272; x += 8) c.lineTo(x, 100 + Math.sin(x / 9 + g.e / 60) * 1.2); c.stroke();
+    c.fillStyle = '#e5383b'; c.fillRect(mx - 3 + jit, 86, 6, 28);
+    mgEm(c, '✊', 22, 100, 26); mgEm(c, '💉', 280, 100, 26, Math.PI * 0.75);
+    const want = g.last === 0 ? 1 : g.last === 1 ? 0 : -1;
+    [[70, '←'], [230, '→']].forEach(([x, s], i) => { const on = want === -1 || want === i; c.fillStyle = on ? '#3b3128' : '#1d1916'; mgRR(c, x - 34, 148, 68, 40, 10); c.fill(); c.strokeStyle = on ? '#ffd36b' : '#3a3330'; c.lineWidth = 2; c.stroke(); mgTx(c, s, x, 168, 22, on ? '#ffd36b' : '#5a5048'); });
+    if (g.e - g.bad < 450) mgTx(c, t('mg_alt'), 150, 36, 16, '#ff9a9a');
+  }
+};
+
+/* 10. chess: the king is in check, find the safe square */
+MG.chess = {
+  endDelay: 900,
+  init(g) {
+    const KN = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+    const atk = pcs => {
+      const A = new Set(), occ = new Set(pcs.map(p => p.x + ',' + p.y));
+      for (const p of pcs) {
+        if (p.t === 'n') { for (const [dx, dy] of KN) A.add((p.x + dx) + ',' + (p.y + dy)); continue; }
+        const dirs = p.t === 'r' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+        for (const [dx, dy] of dirs) { let x = p.x + dx, y = p.y + dy; while (x >= 0 && x < 5 && y >= 0 && y < 5) { A.add(x + ',' + y); if (occ.has(x + ',' + y)) break; x += dx; y += dy; } }
+      }
+      return A;
+    };
+    let best = null;
+    for (let tries = 0; tries < 400; tries++) {
+      const pcs = [], n = 2 + (R01() < 0.5 ? 1 : 0);
+      while (pcs.length < n) { const x = rnd(5), y = rnd(5); if (Math.abs(x - 2) <= 1 && Math.abs(y - 2) <= 1) continue; if (pcs.some(p => p.x === x && p.y === y)) continue; pcs.push({x, y, t: pick(['r', 'b', 'n'])}); }
+      const A = atk(pcs); if (!A.has('2,2')) continue;
+      const safe = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && !A.has((2 + dx) + ',' + (2 + dy))) safe.push([2 + dx, 2 + dy]);
+      if (safe.length >= 1 && safe.length <= 2) { best = {pcs, A, safe}; break; }
+    }
+    if (!best) best = {pcs: [{x: 2, y: 0, t: 'r'}, {x: 0, y: 4, t: 'b'}], A: new Set(), safe: [[1, 1], [3, 1], [1, 3], [3, 3], [1, 2], [3, 2]]};
+    if (!best.A.size) best.A = atk(best.pcs);
+    Object.assign(g, best); g.cx = 2; g.cy = 2; g.ch = null; g.T = 5400 * Math.sqrt(g.k); g.fast = 2300 * g.k;
+  },
+  choose(g, x, y) {
+    if (Math.abs(x - 2) > 1 || Math.abs(y - 2) > 1 || (x === 2 && y === 2)) return;
+    g.ch = [x, y]; const ok = !g.A.has(x + ',' + y);
+    if (ok) mgTone(1100, 0.12); else mgBad();
+    g.end(ok ? (g.e < g.fast ? 'perfect' : 'good') : 'fail');
+  },
+  timeout: () => 'fail',
+  key(g, c, dn) {
+    if (!dn) return;
+    const np = {Numpad7: [-1, -1], Numpad8: [0, -1], Numpad9: [1, -1], Numpad4: [-1, 0], Numpad6: [1, 0], Numpad1: [-1, 1], Numpad2: [0, 1], Numpad3: [1, 1]}[c];
+    if (np) return this.choose(g, 2 + np[0], 2 + np[1]);
+    if (isL(c)) g.cx = Math.max(1, g.cx - 1); if (isR(c)) g.cx = Math.min(3, g.cx + 1); if (isU(c)) g.cy = Math.max(1, g.cy - 1); if (isD(c)) g.cy = Math.min(3, g.cy + 1);
+    if (isSp(c)) this.choose(g, g.cx, g.cy);
+  },
+  down(g, x, y) { const cx = Math.floor((x - 65) / 34), cy = Math.floor((y - 15) / 34); this.choose(g, cx, cy); },
+  draw(g, c) {
+    mgBg(c, '#1b1815', '#0a0908');
+    const show = g.ended || g.easy;
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+      const px = 65 + x * 34, py = 15 + y * 34, near = Math.abs(x - 2) <= 1 && Math.abs(y - 2) <= 1;
+      c.fillStyle = (x + y) % 2 ? '#3d3128' : '#7d6a52'; c.fillRect(px, py, 34, 34);
+      if (near && !(x === 2 && y === 2)) { c.fillStyle = 'rgba(255,211,107,.10)'; c.fillRect(px, py, 34, 34); }
+      if (show && g.A.has(x + ',' + y)) { c.fillStyle = g.easy && !g.ended ? 'rgba(229,56,59,.22)' : 'rgba(229,56,59,.45)'; c.fillRect(px, py, 34, 34); }
+    }
+    c.strokeStyle = '#a7854a'; c.lineWidth = 2; c.strokeRect(65, 15, 170, 170);
+    for (const p of g.pcs) mgTx(c, {r: '♜', b: '♝', n: '♞'}[p.t], 65 + p.x * 34 + 17, 15 + p.y * 34 + 18, 26, '#ff6b6b', 'center', 400);
+    const kx = g.ch && g.ended ? g.ch[0] : 2, ky = g.ch && g.ended ? g.ch[1] : 2;
+    mgTx(c, '♚', 65 + kx * 34 + 17, 15 + ky * 34 + 18, 28, '#ffd36b', 'center', 400);
+    if (FINE && !g.ended && (g.cx !== 2 || g.cy !== 2)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 3; c.strokeRect(65 + g.cx * 34 + 2, 15 + g.cy * 34 + 2, 30, 30); }
+    if (!g.ended && Math.sin(g.e / 120) > 0) mgTx(c, t('mg_check'), 268, 100, 13, '#ff6b6b');
+  }
+};
+
+/* 11. rhythm: block the shovel swings as they land, two lanes */
+MG.rhythm = {
+  init(g) {
+    const sk = Math.sqrt(g.k); g.trav = 1150 * sk; g.win = [75 * g.k, 160 * g.k]; g.notes = [];
+    let t = g.trav * 0.5 + 200; const pat = [1, 1, 0.5, 0.5, 1, 0.5, 1];
+    for (let i = 0; i < 7; i++) { g.notes.push({t, lane: rnd(2), st: 0}); t += 430 * sk * pat[i]; }
+    g.miss = 0; g.perf = 0; g.whiff = 0; g.hitfx = []; g.T = g.notes[6].t + g.win[1] + 300;
+  },
+  press(g, lane) {
+    let b = null, bd = 1e9; for (const n of g.notes) if (!n.st && n.lane === lane) { const d = Math.abs(g.e - n.t); if (d < bd) { bd = d; b = n; } }
+    g.hitfx.push({lane, t: g.e});
+    if (b && bd <= g.win[1]) { b.st = 1; const p = bd <= g.win[0]; if (p) g.perf++; mgTone(p ? 1200 : 800, 0.06, 'square', 0.12); mgPop(g, p ? t('mg_perf') : t('mg_ok'), lane ? 195 : 105, 132, p ? '#ffd36b' : '#cfc5b2'); }
+    else { g.whiff++; mgTone(180, 0.05, 'square', 0.1); }
+  },
+  step(g) {
+    for (const n of g.notes) if (!n.st && g.e > n.t + g.win[1]) { n.st = 2; g.miss++; mgBad(); mgPop(g, t('mg_miss'), n.lane ? 195 : 105, 132, '#ff9a9a'); }
+    if (g.notes.every(n => n.st)) g.end(this.res(g));
+  },
+  res(g) { const m = g.miss + Math.floor(g.whiff / 2); return m === 0 && g.perf >= g.notes.length - 2 ? 'perfect' : m <= 2 ? 'good' : 'fail'; },
+  timeout(g) { return this.res(g); },
+  key(g, c, dn) { if (!dn) return; if (isL(c) || c === 'KeyF') this.press(g, 0); if (isR(c) || c === 'KeyJ') this.press(g, 1); },
+  down(g, x) { this.press(g, x < 150 ? 0 : 1); },
+  draw(g, c) {
+    mgBg(c, '#1a1a17', '#090908');
+    [105, 195].forEach((x, l) => {
+      c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(x - 32, 0, 64, MGH);
+      const hit = g.hitfx.some(h => h.lane === l && g.e - h.t < 120);
+      c.strokeStyle = hit ? '#ffd36b' : '#6b5a44'; c.lineWidth = 3; c.beginPath(); c.arc(x, 160, 22, 0, 7); c.stroke();
+      mgTx(c, l ? '→' : '←', x, 160, 18, hit ? '#ffd36b' : '#6b5a44');
+    });
+    for (const n of g.notes) {
+      if (n.st) continue; const y = 160 - (n.t - g.e) / g.trav * 150; if (y < -20) continue;
+      const x = n.lane ? 195 : 105;
+      c.fillStyle = '#8b949c'; c.beginPath(); c.moveTo(x - 16, y - 6); c.lineTo(x + 16, y - 6); c.quadraticCurveTo(x + 14, y + 12, x, y + 14); c.quadraticCurveTo(x - 14, y + 12, x - 16, y - 6); c.fill();
+      c.fillStyle = '#5a3b22'; c.fillRect(x - 2, y - 26, 4, 20);
+    }
+    mgEm(c, '⚰️', 22, 22, 20); mgTx(c, '✗ ' + g.miss, 288, 14, 13, '#ff9a9a', 'right');
+  }
+};
+
+/* 12. slap the reaching hands away from your pocket */
+MG.slap = {
+  init(g) {
+    const sk = Math.sqrt(g.k); g.reach = 1080 * sk; g.hands = []; let t = 200;
+    for (let i = 0; i < 6; i++) { let d = rnd(4); const prev = g.hands[g.hands.length - 1]; if (prev && prev.d === d && t - prev.t0 < g.reach) d = (d + 1 + rnd(3)) % 4; g.hands.push({t0: t, d, st: 0, at: 0}); t += (R01() < 0.3 ? 270 : 560) * sk; }
+    g.miss = 0; g.whiff = 0; g.T = t + g.reach + 300;
+  },
+  V: [[-1, 0], [0, -1], [1, 0], [0, 1]],
+  hpos(g, h) { const p = clampN((g.e - h.t0) / g.reach, 0, 1), D = h.d % 2 ? 100 : 150, r = D * (1 - p) + 20 * p, [vx, vy] = this.V[h.d]; return [150 + vx * r, 100 + vy * r, p]; },
+  slap(g, d) {
+    let b = null; for (const h of g.hands) if (!h.st && h.d === d && g.e >= h.t0 && (!b || h.t0 < b.t0)) b = h;
+    if (b) { b.st = 1; b.at = g.e; mgOk(3); const [x, y] = this.hpos(g, b); mgPop(g, '💥', x, y - 10); } else { g.whiff++; mgTone(200, 0.05, 'square', 0.1); }
+  },
+  step(g) {
+    for (const h of g.hands) if (!h.st && g.e >= h.t0 + g.reach) { h.st = 2; h.at = g.e; g.miss++; mgBad(); g.stole = g.e; }
+    if (g.hands.every(h => h.st)) g.end(this.res(g));
+  },
+  res(g) { const m = g.miss + Math.floor(g.whiff / 3); return m === 0 ? 'perfect' : m === 1 ? 'good' : 'fail'; },
+  timeout(g) { return this.res(g); },
+  key(g, c, dn) { if (!dn) return; if (isL(c)) this.slap(g, 0); if (isU(c)) this.slap(g, 1); if (isR(c)) this.slap(g, 2); if (isD(c)) this.slap(g, 3); },
+  down(g, x, y) { const dx = x - 150, dy = y - 100; this.slap(g, Math.abs(dx) * 0.67 > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); },
+  draw(g, c) {
+    mgBg(c, '#1d1720', '#0a080b');
+    c.strokeStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(300, 200); c.moveTo(300, 0); c.lineTo(0, 200); c.stroke();
+    const st = g.e - (g.stole || -1e9) < 300;
+    mgEm(c, '🎒', 150 + (st ? (R01() - 0.5) * 6 : 0), 100, 30);
+    for (const h of g.hands) {
+      if (g.e < h.t0 || (h.st && g.e - h.at > 220)) continue;
+      let [x, y] = this.hpos(g, h); const [vx, vy] = this.V[h.d];
+      if (h.st === 1) { const k = (g.e - h.at) / 220; x += vx * k * 80; y += vy * k * 60; }
+      const ex = 150 + vx * 170, ey = 100 + vy * 120;
+      c.strokeStyle = '#3b2f45'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke();
+      mgEm(c, '🖐', x, y, 26, [Math.PI / 2, Math.PI, -Math.PI / 2, 0][h.d]);
+    }
+    mgTx(c, '✗ ' + g.miss, 288, 14, 13, '#ff9a9a', 'right');
+  }
+};
+
+/* 13. memory: remember where the two A♠ are */
+MG.memory = {
+  endDelay: 1000,
+  init(g) {
+    const pool = shuffle(['K♥', '7♣', '3♦', 'Q♣', '9♥', 'J♦', '5♠', '8♣']).slice(0, 4); g.cards = shuffle(['A♠', 'A♠', ...pool]);
+    g.slot = [0, 1, 2, 3, 4, 5]; g.show = 1500 * g.k; const a = rnd(6); let b = rnd(5); if (b >= a) b++; g.swp = [a, b]; g.swT = g.show + 300; g.swD = 520 * Math.sqrt(g.k);
+    g.pickAt = g.swT + g.swD + 150; g.T = g.pickAt + 4200 * Math.sqrt(g.k); g.picks = [];
+  },
+  sp: s => [70 + (s % 3) * 80, 62 + Math.floor(s / 3) * 82],
+  cardAt(g, slot) { const done = g.e >= g.swT + g.swD; if (!done) return slot; const [a, b] = g.swp; return slot === a ? b : slot === b ? a : slot; },
+  choose(g, slot) {
+    if (g.e < g.pickAt || g.picks.includes(slot)) return;
+    g.picks.push(slot); const hit = g.cards[this.cardAt(g, slot)] === 'A♠';
+    if (hit) mgOk(g.picks.length + 2); else mgBad();
+    if (g.picks.length >= 2) { const n = g.picks.filter(s => g.cards[this.cardAt(g, s)] === 'A♠').length; g.end(n === 2 ? 'perfect' : n === 1 ? 'good' : 'fail'); }
+  },
+  timeout(g) { const n = g.picks.filter(s => g.cards[this.cardAt(g, s)] === 'A♠').length; return n >= 1 ? 'good' : 'fail'; },
+  key(g, c, dn) { const n = dn && key6(c); if (n >= 1 && n <= 6) this.choose(g, n - 1); },
+  down(g, x, y) { for (let s = 0; s < 6; s++) { const [cx, cy] = this.sp(s); if (Math.abs(x - cx) < 30 && Math.abs(y - cy) < 38) this.choose(g, s); } },
+  draw(g, c) {
+    mgBg(c, '#1f1418', '#0b0709');
+    for (let card = 0; card < 6; card++) {
+      let slot = card; const [a, b] = g.swp; let lift = 0;
+      const inSw = g.e >= g.swT && g.e < g.swT + g.swD, after = g.e >= g.swT + g.swD;
+      let [x, y] = this.sp(card);
+      if (card === a || card === b) {
+        const other = card === a ? b : a, [ox, oy] = this.sp(other);
+        if (inSw) { const k = (g.e - g.swT) / g.swD; x += (ox - x) * k; y += (oy - y) * k; lift = Math.sin(Math.PI * k) * 14; }
+        else if (after) { x = ox; y = oy; slot = other; }
+      }
+      const face = g.e < g.show || g.ended || g.picks.includes(slot);
+      const flipK = g.e >= g.show && g.e < g.show + 160 ? Math.abs(Math.cos(Math.PI * (g.e - g.show) / 160)) : 1;
+      c.save(); c.translate(x, y - lift); c.scale(flipK, 1);
+      c.fillStyle = face ? '#f4efe6' : '#5b1a22'; mgRR(c, -25, -34, 50, 68, 6); c.fill();
+      c.strokeStyle = face && g.cards[card] === 'A♠' ? '#ffd36b' : '#2a1014'; c.lineWidth = 2; c.stroke();
+      if (face) { const s = g.cards[card]; mgTx(c, s, 0, 0, s === 'A♠' ? 22 : 18, /[♥♦]/.test(s) ? '#c8282b' : '#111', 'center', 800); }
+      else { c.strokeStyle = 'rgba(255,211,107,.35)'; c.strokeRect(-19, -28, 38, 56); }
+      c.restore();
+      if (FINE && g.e >= g.pickAt && !g.ended) mgTx(c, String(slot + 1), x, y + 44, 10, '#8a7a66');
+    }
+    mgTx(c, g.e < g.show ? t('mg_remember') : t('mg_find2'), 150, 8, 11, '#ffd36b');
+  }
+};
+
+/* 14. balance: hide your gaze in the moving shadow (hold to rise, release to sink) */
+MG.balance = {
+  init(g) { g.m = 0.3; g.v = 0; g.z = 0.5; g.zt = 0.5; g.zh = clampN(0.26 * g.k, 0.17, 0.4); g.p = 0.2; g.out = 0; g.nt = 0; g.T = 7200 * Math.sqrt(g.k); },
+  step(g, dt) {
+    const hold = g.hSp() || g.held.has('ArrowUp') || g.held.has('KeyW') || g.pd;
+    g.v += (hold ? 0.0000034 : -0.0000030) * dt; g.v *= Math.pow(0.985, dt / 16); g.m += g.v * dt;
+    if (g.m < 0) { g.m = 0; g.v = Math.max(0, g.v) * 0.3; } if (g.m > 1) { g.m = 1; g.v = Math.min(0, g.v) * 0.3; }
+    if (g.e > g.nt) { g.zt = g.zh / 2 + R01() * (1 - g.zh); g.nt = g.e + (700 + R01() * 700) * g.k; }
+    g.z += (g.zt - g.z) * Math.min(1, dt / (650 * g.k));
+    const inside = Math.abs(g.m - g.z) <= g.zh / 2; g.in = inside;
+    g.p += inside ? dt / 3000 : -dt / 3200; if (!inside && g.e > 600) g.out += dt;
+    if (g.p >= 1) { mgTone(1300, 0.15); g.end(g.out < 700 ? 'perfect' : 'good'); } else if (g.p <= 0) { mgBad(); g.end('fail'); }
+  },
+  timeout: g => g.p >= 0.6 ? 'good' : 'fail',
+  draw(g, c) {
+    mgBg(c, '#1b1c22', '#08080b');
+    const X = 92, Y0 = 186, H = 170, yOf = v => Y0 - v * H;
+    const pale = c.createLinearGradient(X, 0, X + 46, 0); pale.addColorStop(0, 'rgba(230,236,255,.75)'); pale.addColorStop(1, 'rgba(200,210,240,.45)');
+    c.fillStyle = pale; c.fillRect(X, Y0 - H, 46, H);
+    c.fillStyle = '#0c0c12'; c.fillRect(X, yOf(g.z + g.zh / 2), 46, g.zh * H);
+    c.strokeStyle = g.in ? '#5ad17a' : '#555'; c.lineWidth = 2; c.strokeRect(X, yOf(g.z + g.zh / 2), 46, g.zh * H);
+    c.fillStyle = g.in ? '#5ad17a' : '#ff6b6b'; c.beginPath(); c.ellipse(X + 23, yOf(g.m), 14, 7, 0, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(X + 23, yOf(g.m), 3.5, 0, 7); c.fill();
+    c.fillStyle = '#26262c'; c.fillRect(X - 26, Y0 - H, 10, H); c.fillStyle = '#5ad17a'; c.fillRect(X - 26, Y0 - H * g.p, 10, H * g.p);
+    const ex = 228, ey = 96, pu = (g.m - 0.5) * -18, open = 0.75 + 0.25 * Math.sin(g.e / 300);
+    c.fillStyle = '#e9edf7'; c.beginPath(); c.ellipse(ex, ey, 44, 26 * open, 0, 0, 7); c.fill();
+    c.fillStyle = g.in ? '#444' : '#b3262a'; c.beginPath(); c.arc(ex - 8, ey + pu, 13, 0, 7); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(ex - 8, ey + pu, 6, 0, 7); c.fill();
+    mgTx(c, t('mg_hold_rise'), 228, 172, 11, 'rgba(255,255,255,.45)');
+  }
+};
+
+/* ---------- arcade: practice every mini-game from the collection menu (no rewards, no penalties) ---------- */
+let mgBest = store.get('br_mg', {});
+function mgSource(id) {
+  for (const k in QTE_EV) if (QTE_EV[k].kind === id) return {icon: QTE_EV[k].icon, title: t('qt_' + k), desc: t('qd_' + k), boss: false};
+  for (const b in BOSS_QTE) if (BOSS_QTE[b].kind === id) { const q = BOSS_QTE[b], hid = b === 'pale' && !seen.boss.includes('pale'); return {icon: hid ? '❔' : q.icon, title: hid ? '???' : t('b_' + b) + ' · ' + t('qt_' + q.id), desc: hid ? t('mg_hidden') : t('qd_' + q.id), boss: true}; }
+  return {icon: '🎮', title: id, desc: '', boss: false};
+}
+const MG_RANK = {perfect: '⭐⭐', good: '⭐', fail: '·'};
+function showArcade() {
+  const cards = MG_IDS.map(id => { const s = mgSource(id), b = mgBest[id]; return `<button class="mgc ${s.boss ? 'atk' : ''}" data-mg="${id}"><span>${s.icon}</span><b>${t('mg_' + id)}</b><small>${esc(s.title)}</small><i>${b ? MG_RANK[b] : ''}</i></button>`; });
+  show('ov-hub', `<h2 class="h" style="color:var(--gold)">🕹 ${t('mg_arcade')}</h2><p>${t('mg_arcade_d')}</p>
+    <div class="msec">${t('qte_ev_lbl')}</div><div class="mgg">${cards.slice(0, 6).join('')}</div>
+    <div class="msec">${t('qte_atk_lbl')}</div><div class="mgg">${cards.slice(6).join('')}</div>
+    <button class="mbtn" id="hub-back">${t('back')}</button>`);
+  $('ov-hub').querySelectorAll('[data-mg]').forEach(b => b.onclick = () => playArcade(b.dataset.mg));
+  $('hub-back').onclick = () => showCollect();
+}
+async function playArcade(id) {
+  hide('ov-hub'); audioInit();
+  const s = mgSource(id), g0 = gen;
+  const {res, el} = await qte(id, {icon: s.icon, title: t('mg_' + id) + ' · ' + s.title, desc: s.desc, boss: s.boss, practice: true});
+  if (res === 'abort' || g0 !== gen) return;
+  const ord = {fail: 0, good: 1, perfect: 2};
+  if (!mgBest[id] || ord[res] > ord[mgBest[id]]) { mgBest[id] = res; store.set('br_mg', mgBest); }
+  sfx(res === 'perfect' ? 'relic' : res === 'good' ? 'item' : 'hurt');
+  if (el) {
+    const box = el.querySelector('.qbox');
+    box.insertAdjacentHTML('beforeend', `<div class="qres r-${res}"><b class="h">${t('qres_' + res)}</b><span>${MG_RANK[res]}</span></div>`);
+    anim(box.querySelector('.qres'), [{transform: 'scale(1.6)', opacity: 0}, {transform: 'none', opacity: 1}], 260);
+    await new Promise(r => setTimeout(r, 1100));
+    el.remove();
+  }
+  showArcade();
+}
+
+/* ---------- v34: bosses move on their own (idle actions, signature moves, reactions) ---------- */
+const ACT_SIG = {butcher: 'slam', gambler: 'juggle', doctor: 'inhale', tactician: 'owl', digger: 'heave', collector: 'appraise', dealer: 'smug', pale: 'glitch'};
+const ACT_GEN = ['lean', 'look', 'tilt', 'laugh', 'stare'];
+const ACT_DUR = {lean: 1.7, look: 2.3, tilt: 1.5, laugh: 1.3, stare: 1.7, slam: 1.15, juggle: 2.1, inhale: 2.3, owl: 2.5, heave: 2.1, appraise: 2.3, smug: 1.9, glitch: 1.5, hurt: 0.75};
+function bossAct(id, force) {
+  const B = SC.boss; if (!B || SC.dying || !ACT_DUR[id]) return false;
+  if (B.act && B.act.pri && !force) return false;
+  B.act = {id, t0: SC.t, d: ACT_DUR[id], pri: force ? 1 : 0, fired: false};
+  return true;
+}
+function bossReact(kind) {
+  if (kind === 'hurt') bossAct('hurt', true);
+  else if (kind === 'gloat' && Math.random() < 0.75) bossAct(Math.random() < 0.6 ? 'laugh' : 'lean', true);
+  if (SC.boss) SC.nextAct = Math.max(SC.nextAct || 0, SC.t + 2.5);
+}
+const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+/* called every frame after the base sway: adds the current action on top */
+function bossActs(B, dt, frac, noSched) {
+  if (!B || SC.dying) return;
+  const id = SC.bossId;
+  if (!noSched && !B.act && SC.t > (SC.nextAct || 0)) {
+    if (SC.gunBusy) SC.nextAct = SC.t + 1.2;
+    else {
+      const sig = ACT_SIG[id], a = sig && Math.random() < 0.42 ? sig : pick(ACT_GEN);
+      bossAct(a);
+      SC.nextAct = SC.t + ACT_DUR[a] + (SC.rage ? 1.2 + Math.random() * 2.2 : 2.2 + Math.random() * 3.8);
+    }
+  }
+  let L = 0, Sw = 0, hx = 0, hy = 0, hz = 0, by = 0, bx = 0, sx = 1, eyeK = 0, tint = null;
+  const a = B.act;
+  if (a) {
+    const k = (SC.t - a.t0) / a.d;
+    if (k >= 1 || k < 0) B.act = null;
+    else {
+      const s = Math.sin(Math.PI * k);
+      switch (a.id) {
+        case 'lean': L = 0.13 * sm(s * 1.6); hx = 0.14 * sm(s * 1.6); break;
+        case 'look': hy = 0.62 * Math.sin(2 * Math.PI * k) * sm(s * 3); hx = -0.05 * s; break;
+        case 'tilt': hz = 0.34 * sm(s * 1.8); hy = 0.16 * sm(s * 1.8); break;
+        case 'laugh': by = Math.abs(Math.sin(k * Math.PI * 7)) * 0.03 * s; hx = -0.28 * sm(s * 2); L = -0.04 * s; break;
+        case 'stare': B.head.rot[1] *= 1 - sm(s * 3); hx = 0.06 * s; eyeK = sm(s * 2); L = 0.05 * s; break;
+        case 'slam': {
+          const up = k < 0.35 ? sm(k / 0.35) : 0, down = k >= 0.35 ? Math.max(0, 1 - (k - 0.35) / 0.65) : 0;
+          by = 0.05 * up - 0.02 * down; L = k < 0.35 ? -0.06 * up : 0.17 * sm(down * 1.4); hx = k < 0.35 ? -0.15 * up : 0.18 * down; eyeK = down;
+          if (k >= 0.35 && !a.fired) { a.fired = true; SC.shake = Math.max(SC.shake, 0.07); sfx('thud'); if (!$('cine').classList.contains('show')) { buzz(25); retrigger($('app'), 'shake1'); } }
+          break;
+        }
+        case 'juggle': hx = -0.12 * s; by = Math.abs(Math.sin(k * Math.PI * 5)) * 0.015 * s;
+          if (B.parts.dice) B.parts.dice.forEach((d, i) => { const ph = (k * 5 + i * 0.5) % 1, ar = 0.5 + (i ? 0.3 : -0.3); d.pos = [ar * 0.6 - 0.15 + Math.cos(ph * Math.PI) * 0.18 * (i ? 1 : -1), 1.45 + Math.sin(ph * Math.PI) * 0.38 * s, 0.25]; d.rot = [SC.t * 9 + i, SC.t * 7, 0]; });
+          break;
+        case 'inhale': { const b = k < 0.62 ? sm(k / 0.62) : 1 - sm((k - 0.62) / 0.38); sx = 1 + 0.07 * b; hx = -0.22 * b; by = 0.018 * b; eyeK = -0.5 * b; break; }
+        case 'owl': hy = 1.45 * sm(s * 1.4) * (a.dir || (a.dir = Math.random() < 0.5 ? -1 : 1)); hz = 0.08 * s; eyeK = 0.6 * s; break;
+        case 'heave': Sw = Math.sin(4 * Math.PI * k) * 0.055 * s; hx = 0.12 * Math.sin(4 * Math.PI * k + 1.5) * s; by = -0.01 * s; break;
+        case 'appraise': L = 0.11 * sm(s * 1.5); hz = 0.26 * sm(s * 1.5); eyeK = sm(s * 1.5); if (B.parts.jars) B.parts.jars.pos = [0, 0.035 * s + Math.sin(SC.t * 8) * 0.006 * s, 0]; break;
+        case 'smug': L = -0.1 * sm(s * 1.6); hx = -0.17 * sm(s * 1.6); hz = -0.1 * s; eyeK = k > 0.6 && k < 0.85 ? 1 : 0; break;
+        case 'glitch': { const st = Math.floor(k * 14); if (st % 3 === 1) { bx = ((st * 37) % 7 - 3) * 0.018; tint = [200, 225, 255, 0.55]; } by = 0.05 * s; hz = (st % 2 ? 0.1 : -0.1) * s; eyeK = st % 2; break; }
+        case 'hurt': { const h = k < 0.12 ? k / 0.12 : 1 - sm((k - 0.12) / 0.88); L = -0.12 * h; hx = -0.42 * h; hz = 0.12 * h; break; }
+      }
+    }
+  }
+  if (B.parts.jars && (!a || a.id !== 'appraise')) B.parts.jars.pos = [0, 0, 0];
+  B.body.rot = [L, 0, Sw];
+  B.body.pos = [bx, by, 0];
+  B.body.scl[0] = B.body.scl[2] = sx;
+  B.head.pos = [bx - 1.4 * Math.sin(Sw), 1.4 * Math.cos(L) + by, 1.4 * Math.sin(L)];
+  B.head.rot[0] += hx; B.head.rot[1] += hy; B.head.rot[2] = (frac < 0.35 ? B.head.rot[2] : 0) + hz;
+  const e0 = SC.rage ? [255, 40, 30] : B.eyeBase;
+  for (let i = 0; i < 3; i++) B.eye[i] = Math.max(0, Math.min(255, e0[i] * (1 + eyeK * 0.6) + 70 * Math.max(0, eyeK)));
+  if (tint) B.root.tint = tint;
+}
+
+/* ---------- v34: manga-style boss entrance (three panels slam onto a page) ---------- */
+const MANGA = {
+  butcher: {sfx: ['ギリッ', 'ドン!!'], p2: 'lean', roll: -0.08},
+  gambler: {sfx: ['カラ…', 'カラカラッ'], p2: 'tilt', roll: 0.1},
+  doctor: {sfx: ['シュー…', 'スゥゥ…'], p2: 'stare', roll: -0.05},
+  tactician: {sfx: ['カチッ', 'ギギギ…'], p2: 'look', roll: 0.06},
+  digger: {sfx: ['ザッ', 'ザクッ'], p2: 'lean', roll: -0.1},
+  collector: {sfx: ['コト…', 'ジィ…'], p2: 'tilt', roll: 0.08},
+  dealer: {sfx: ['パラッ', 'パラララ'], p2: 'smug', roll: -0.06},
+  pale: {sfx: ['……', 'ゾワッ'], p2: 'stare', roll: 0.12}
+};
+const MANGA_ENV = {amb: [0.16, 0.15, 0.15], lights: [{pos: [1.1, 2.3, -0.5], c: [1, 1, 1], i: 1.9, k: 0.3}, {pos: [-1.3, 1.5, -1.0], c: [1, 1, 1], i: 0.5, k: 0.3}]};
+const MANGA_SHOT = {
+  eyes: {pos: [0.0, 1.63, -0.82], tgt: [0, 1.61, -1.3], fov: 0.5, fovH: 1.15},
+  face: {pos: [0.46, 1.6, -0.74], tgt: [0, 1.62, -1.4], fov: 0.62, fovH: 1.2},
+  full: {pos: [-0.34, 0.98, -0.2], tgt: [0, 1.34, -1.45], fov: 0.8, fovH: 0.7}
+};
+function mangaLines(c, W, H, kind, seed) {
+  let s = seed; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  c.fillStyle = '#111';
+  if (kind === 'par') {
+    c.save(); c.translate(W / 2, H / 2); c.rotate(-0.5);
+    for (let i = 0; i < 70; i++) { const y = (R() - 0.5) * H * 1.8, x0 = (R() - 0.5) * W * 1.6, len = W * (0.25 + R() * 0.6), w = 0.6 + R() * 1.8; c.fillRect(x0, y, len, w); }
+    c.restore(); return;
+  }
+  const cx = W / 2, cy = H * (kind === 'focusHi' ? 0.36 : 0.5), r0 = Math.min(W, H) * (kind === 'focusHi' ? 0.42 : 0.34), M = Math.hypot(W, H);
+  for (let i = 0; i < 110; i++) {
+    const a = R() * Math.PI * 2, w = 0.003 + R() * 0.011, r1 = r0 * (0.9 + R() * 0.7);
+    c.beginPath(); c.moveTo(cx + Math.cos(a) * r1 * 1.25, cy + Math.sin(a) * r1); c.lineTo(cx + Math.cos(a - w) * M, cy + Math.sin(a - w) * M); c.lineTo(cx + Math.cos(a + w) * M, cy + Math.sin(a + w) * M); c.fill();
+  }
+}
+/* renders the boss into a panel as black/white ink with screentone; the eyes stay red */
+function mangaShot(cv, shot, lines, seed, roll) {
+  const B = SC.boss; if (!B) return;
+  const W = cv.width, H = cv.height, c = cv.getContext('2d');
+  const off = mangaShot.off || (mangaShot.off = document.createElement('canvas'));
+  off.width = W; off.height = H; const o = off.getContext('2d', {willReadFrequently: true});
+  o.clearRect(0, 0, W, H);
+  const keep = B.root.tint; B.root.tint = null;
+  for (let i = 0; i < 3; i++) B.eye[i] = [255, 30, 30][i];
+  const sh = MANGA_SHOT[shot], wide = shot === 'full' && W / H > 1.3, cam = {pos: sh.pos, tgt: wide ? [sh.tgt[0], sh.tgt[1] + 0.1, sh.tgt[2]] : sh.tgt, fov: Math.max(sh.fov + (wide ? 0.12 : 0), 2 * Math.atan(Math.tan(sh.fovH / 2) / (W / H)))};
+  render3D(o, W, H, [B.root], cam, MANGA_ENV);
+  B.root.tint = keep;
+  const img = o.getImageData(0, 0, W, H), d = img.data, A = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) A[i] = d[i * 4 + 3] > 30 ? 1 : 0;
+  const ow = Math.max(1, Math.round(W / 220));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (!A[i]) continue;
+    const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+    const edge = x < ow || y < ow || x >= W - ow || y >= H - ow || !A[i - ow] || !A[i + ow] || !A[i - ow * W] || !A[i + ow * W];
+    let v;
+    if (edge) v = 14;
+    else if ((r > 150 && g < 110 && b < 110) || (Math.max(r, g, b) - Math.min(r, g, b) > 120 && Math.max(r, g, b) > 175)) { d[p] = 205; d[p + 1] = 22; d[p + 2] = 28; d[p + 3] = 255; continue; }
+    else {
+      const l = 0.3 * r + 0.59 * g + 0.11 * b;
+      v = l < 40 ? 16 : l < 92 ? (((x >> 1) + (y >> 1)) & 1 ? 34 : 120) : l < 165 ? ((x & 3) === 0 && (y & 3) === 0 ? 70 : 200) : 246;
+    }
+    d[p] = d[p + 1] = d[p + 2] = v; d[p + 3] = 255;
+  }
+  o.putImageData(img, 0, 0);
+  c.clearRect(0, 0, W, H);
+  if (lines) mangaLines(c, W, H, lines, seed);
+  c.save(); c.translate(W / 2, H / 2); c.rotate(roll || 0); c.drawImage(off, -W / 2, -H / 2); c.restore();
+}
+/* advances the boss pose without the table scene (the scene loop is paused under a cutscene) */
+function mangaPose(dt) {
+  const B = SC.boss; if (!B) return; SC.t += dt; const t = SC.t;
+  B.head.rot[0] = Math.sin(t * 1.3) * 0.03; B.head.rot[1] = Math.sin(t * 0.55) * 0.1; B.head.rot[2] = 0; B.body.scl[1] = 1;
+  if (B.parts.dice) B.parts.dice.forEach((d, i) => { const a = t * 0.9 + i * Math.PI; d.pos = [Math.cos(a) * 0.46, 1.52 + Math.sin(t * 2 + i) * 0.05, Math.sin(a) * 0.22 + 0.05]; d.rot = [t * 1.3 + i, t * 0.9, 0]; });
+  bossActs(B, dt, 1, true);
+}
+function mangaLive(tok, cv, shot, lines, seed, roll, ms) {
+  return new Promise(res => {
+    const t0 = performance.now(); let last = t0, fr = 0;
+    const f = now => {
+      if (!tok.alive || !$('cine').contains(cv)) return res();
+      mangaPose(Math.min(0.05, (now - last) / 1000)); last = now;
+      if (fr++ % (LOWPOWER ? 3 : 2) === 0) mangaShot(cv, shot, lines, seed, roll);
+      const el = now - t0; if (el >= (RM ? 0 : ms * SPEED) && (!SC.boss.act || el > ms * 1.6 || RM)) { mangaShot(cv, shot, lines, seed, roll); return res(); }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+}
+const mangaOk = () => S && S.boss && MANGA[S.boss.id] && SC.boss && S.mode !== 'pvp' && !BOT;
+function mangaIntro(done) {
+  const id = S.boss.id, M = MANGA[id], c = $('cine'), line = bossLine('intro');
+  S.mangaSaid = !!line;
+  c.classList.add('manga');
+  c.innerHTML = `<div class="mgp">
+      <div class="mp p1"><canvas></canvas><b class="sfx s1">${M.sfx[0]}</b></div>
+      <div class="mp p2"><canvas></canvas>${line ? `<div class="bub"><span></span></div>` : ''}</div>
+      <div class="mp p3"><canvas></canvas><b class="sfx s2">${M.sfx[1]}</b>
+        <div class="cap"><div class="kick">${stageLabel()}${S.boss.elite ? ' · ' + t('elite_kick') : ''}</div><div class="pas">${esc(t('p_' + id))}</div></div>
+        <div class="nmb"><div class="ep">「${esc(t('ep_' + id))}」</div><div class="nm h">${t('b_' + id)}</div><div class="pips ${S.maxHp[2] > 8 ? 'many' : ''}">${pipRow(S.maxHp[2])}</div></div>
+      </div>
+    </div><div class="skip">${t('skip')}</div>`;
+  c.classList.add('show');
+  const q = s => c.querySelector(s), dpr = Math.min(2, window.devicePixelRatio || 1) * 0.8;
+  const cvs = [...c.querySelectorAll('.mp canvas')];
+  cvs.forEach(cv => { const r = cv.parentNode.getBoundingClientRect(), k = Math.min(dpr, Math.sqrt(360000 / Math.max(1, r.width * r.height))); cv.width = Math.max(60, Math.round(r.width * k)); cv.height = Math.max(60, Math.round(r.height * k)); });
+  const slam = (el, from) => anim(el, [{opacity: 0, transform: from}, {opacity: 1, transform: 'none', offset: 0.6}, {opacity: 1, transform: 'none'}], 320, {easing: 'cubic-bezier(.2,1.4,.4,1)'});
+  const pop = el => anim(el, [{opacity: 0, transform: 'scale(2.6) rotate(-14deg)'}, {opacity: 1, transform: 'scale(.92) rotate(-10deg)', offset: .7}, {opacity: 1, transform: 'scale(1) rotate(-10deg)'}], 300);
+  const B = SC.boss; B.act = null; SC.rage = false;
+  runCine(async tok => {
+    sfx('deal');
+    /* panel 1: the eyes */
+    bossAct('stare', true);
+    const l1 = mangaLive(tok, cvs[0], 'eyes', 'focus', 11, 0, 700);
+    slam(q('.p1'), 'translateX(-30%) scale(1.15)'); if (!await step(tok, 160)) return;
+    sfx('thud'); pop(q('.s1'));
+    await l1; if (!await step(tok, 250)) return;
+    /* panel 2: the face, with a line */
+    bossAct(M.p2, true);
+    const l2 = mangaLive(tok, cvs[1], 'face', 'par', 23, M.roll, 900);
+    slam(q('.p2'), 'translateX(30%) scale(1.1)'); sfx('cock');
+    if (!await step(tok, 300)) return;
+    const bub = q('.bub');
+    if (bub) {
+      anim(bub, [{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], 240);
+      const sp = bub.querySelector('span'), chars = [...line];
+      if (voiceMode === 'tts') voiceSpeak(id, line);
+      for (let i = 0; i < chars.length; i++) { sp.textContent += chars[i]; voiceBlip(id, chars[i], i); if (!await step(tok, 34)) return; }
+    }
+    await l2; if (!await step(tok, 380)) return;
+    /* panel 3: full body and the signature move */
+    const sig = ACT_SIG[id]; bossAct(sig, true);
+    const l3 = mangaLive(tok, cvs[2], 'full', 'focusHi', 37, -M.roll * 0.6, ACT_DUR[sig] * 1000 + 150);
+    slam(q('.p3'), 'translateY(25%) scale(1.12)'); if (!await step(tok, 240)) return;
+    sfx('thud'); retrigger(c, 'shake1'); pop(q('.s2'));
+    if (!await step(tok, 260)) return;
+    anim(q('.nmb'), [{opacity: 0, transform: 'translateX(-40%) skewX(-12deg)'}, {opacity: 1, transform: 'none'}], 320, {easing: 'cubic-bezier(.2,1.3,.4,1)'});
+    anim(q('.cap'), [{opacity: 0, transform: 'translateY(-12px)'}, {opacity: 1, transform: 'none'}], 300);
+    if (!await step(tok, 260)) return;
+    for (const p of c.querySelectorAll('.nmb .pip')) { p.classList.add('on', 'e'); anim(p, [{transform: 'scale(1.8)'}, {transform: 'none'}], 200); sfx('tick'); if (!await step(tok, 70)) return; }
+    await l3; if (!await step(tok, 1500)) return;
+    anim(q('.mgp'), [{opacity: 1, transform: 'none', filter: 'none'}, {opacity: 0, transform: 'scale(1.08) rotate(-1deg)', filter: 'brightness(3)'}], 420);
+    await step(tok, 400);
+  }, () => { B.act = null; closeCine(); c.classList.remove('manga'); setRage(!!(S && S.boss && S.boss.phase2)); done(); });
 }
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, endless, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
@@ -5936,7 +6945,7 @@ function advRules() {
     <h3>${t('m_endless')}</h3><ol class="rules">${TEXT[lang].rb_endless.map(x => `<li>${x}</li>`).join('')}</ol>`;
 }
 
-window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), portrait: (cv, id) => renderPortrait(cv, id), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
+window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), portrait: (cv, id) => renderPortrait(cv, id), _ev: s => eval(s), arcade: id => playArcade(id), bossAct: id => bossAct(id, true), get SC() { return SC; }, showArcade: () => showArcade(), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
 if (!TEXT[lang]) lang = 'zh';
 document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();

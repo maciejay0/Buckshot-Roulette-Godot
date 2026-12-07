@@ -1,0 +1,85 @@
+/* ---------- v34 strings: QTE mini-games, arcade ---------- */
+Object.assign(TEXT.zh, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: '接弹壳', mg_whack: '打地鼠', mg_lockpick: '撬锁', mg_dodge: '躲碎片', mg_stack: '叠筹码', mg_simon: '听声记序', mg_knives: '跳刀', mg_cups: '猜骰盅', mg_tug: '拔河', mg_chess: '逃将', mg_rhythm: '节奏格挡', mg_slap: '拍手', mg_memory: '记牌', mg_balance: '藏视线',
+  qi_catch: '左右移动托盘，接住落下的 3 枚弹壳', qi_whack: '老鼠探头就敲它，别乱敲空洞', qi_lockpick: '左右移动撬棍找位置（越热越近），然后按住「转锁」；转不动时别硬拧，撬棍会断', qi_dodge: '看地上的红影，换到安全的那一列', qi_stack: '筹码滑到正上方时点一下放下，歪出去的部分会掉；叠满 5 枚', qi_simon: '先听它按顺序亮起，再照着按出来', qi_knives: '低处的刀跳过去，高处的刀蹲下躲', qi_cups: '盯住骰子在哪个盅下，洗完后选出来', qi_tug: '左右交替快速按，把针推回去', qi_chess: '你的王被将军了：把它走到不被攻击的相邻格', qi_rhythm: '铲子落到圈上时按对应的一侧', qi_slap: '手从哪边伸过来就往哪边拍', qi_memory: '记住两张 A♠ 的位置（会有两张换位），然后翻出它们', qi_balance: '按住上浮、松开下沉，让眼睛待在暗影里，直到左边的条满',
+  qkb_catch: '← → 或 A D', qkb_whack: '数字 1–6 或 Q W E / A S D', qkb_lockpick: '← → 移动，按住空格转锁', qkb_dodge: '← → 或 1 2 3', qkb_stack: '空格 / 回车', qkb_simon: '方向键或 WASD', qkb_knives: '↑ / 空格 跳，↓ 蹲', qkb_cups: '1 2 3，或 ← → 加空格', qkb_tug: '← → 交替（或 A D）', qkb_chess: '方向键选格 + 空格，或小键盘 1–9', qkb_rhythm: '← →（或 F J）', qkb_slap: '方向键或 WASD', qkb_memory: '数字 1–6 或 Q W E / A S D', qkb_balance: '按住空格 / ↑',
+  mg_ready: '准备', mg_turn: '按住 转锁', mg_nice: '完美!', mg_listen: '听……', mg_you: '轮到你！', mg_jump: '跳', mg_duck: '蹲', mg_pick: '在哪个下面？', mg_watch: '看好了', mg_alt: '要交替按！', mg_check: '将军!', mg_perf: '完美', mg_ok: '挡住', mg_miss: '漏', mg_remember: '记住 A♠', mg_find2: '翻出两张 A♠', mg_hold_rise: '按住上浮 · 松开下沉',
+  mg_arcade: '小游戏练习', mg_arcade_s: '已玩 {n}/{m}', mg_arcade_d: '对局里的 14 个 QTE 小游戏都在这里，可以随便练。练习没有奖励也没有惩罚，只记录你的最好成绩（⭐⭐ 完美 · ⭐ 成功）。', mg_hidden: '还没遇到它。',
+  qd_shellcatch: '一枚弹壳从桌上弹起，还有两枚跟着飞出来。接住：3 枚全接 +2 道具，接到 2 枚 +1 道具；接不到什么也不发生。',
+  qd_rat: '老鼠从桌下的洞里钻出来，要叼走你的道具。挨个敲回去：全中（最多敲空 1 次）还能从鼠窝翻出 1 个道具；敲中太少会丢 1 个道具。',
+  qd_crate: '桌下有个生锈的补给箱。撬开它：成功 +1 护甲；一根撬棍都没断就是完美，再 +1 道具。断两根就失败。',
+  qd_chandelier: '头顶的吊灯在掉玻璃。看地上的红影换列躲开：被砸 2 次算失败（−1 HP，先扣护甲，不会致死）；一次都没被砸到，顺手捡到 1 个道具。',
+  qd_bet: '恶魔推来一摞筹码：叠满 5 枚算赢。叠得够整齐（完美）+1 HP，满血则 +1 道具；叠成了 +1 道具；塌了输掉 1 个道具。',
+  qd_whisper: '墙后有人在按顺序敲子弹。记住并复述 5 下：全对看到接下来两发，对 3 下以上看到下一发。',
+  qd_knife: '屠夫一把接一把地甩刀。低刀跳、高刀蹲：被划中 2 次失败（−1 HP）；一刀都没中就接住最后一把，变成你的锯子。',
+  qd_dice: '赌徒把骰子扣进三个盅里来回洗。猜中骰子：飞快猜中是完美，反拿它 1 个道具；猜错它拿走你 1 个道具。',
+  qd_needle: '瘟医拿着针扑过来，和它拔河。左右交替把针推回去：很快推回是完美，抢下 1 个道具；被扎到会中毒 2 回合。',
+  qd_check: '战术家把你的王将死在棋盘中央。走到安全的相邻格：失败你被铐住、跳过下回合；很快走对是完美，它的下一个道具失效。',
+  qd_shovel: '掘墓人一铲接一铲地砸。跟着节奏在两侧格挡：漏挡太多 −1 HP；几乎全是完美格挡就把它的护甲震掉 1 层。',
+  qd_snatch: '收藏家的手从四面八方伸向你的包。把手全拍开：漏 2 只以上被拿走 1 个道具；一只都没漏，反拿它 1 个。',
+  qd_cards: '庄家亮出 6 张牌又盖上，中间偷换了两张。翻出两张 A♠：都翻对看到接下来两发，翻对一张看到下一发；全错 −1 HP 且它多拿 1 个道具。',
+  qd_gaze: '苍白者的目光扫过整张桌子。把视线藏进移动的暗影里：撑满就成功，几乎没露头是完美（+1 HP）；被看穿 −1 HP 并冻结（下回合不能用道具）。',
+  qr_bet_p: '筹码叠得笔直：回复 1 HP（满血就拿 1 个道具）', qr_bet_g: '叠成了：赢 1 个道具', qr_bet_f: '筹码塌了，交出{it}',
+  qte_lead: '你的回合偶尔会遇到桌边事件，恶魔的回合偶尔会对你出招。每一种都是一个几秒钟的小游戏（共 14 种），结果分完美、成功、失败。每次装填最多各一次，第一局第一次装填不会出现；同一局里没遇到过的事件会优先出现。QTE 造成的伤害先打护甲，而且不会把你打到 0 HP。设置里可把 QTE 调成「宽松」（更慢、判定更宽）或「自动」（一律按「成功」结算）。收藏 → 小游戏练习 可以随时练。',
+  set_qte_d: '宽松：小游戏更慢、判定更宽；自动：不用操作，一律按「成功」结算（没有完美奖励，也不会失败）。',
+  keys_qte: 'QTE 小游戏：每个游戏框里都写了对应按键（方向键 / WASD、空格、数字键）'
+});
+Object.assign(TEXT.en, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: 'Shell Catch', mg_whack: 'Whack-a-Rat', mg_lockpick: 'Lockpick', mg_dodge: 'Glass Dodge', mg_stack: 'Chip Stack', mg_simon: 'Echo', mg_knives: 'Knife Hop', mg_cups: 'Cups', mg_tug: 'Tug of War', mg_chess: 'Escape Check', mg_rhythm: 'Rhythm Block', mg_slap: 'Slap Away', mg_memory: 'Card Memory', mg_balance: 'Hide Your Gaze',
+  qi_catch: 'Move the tray to catch all 3 falling shells', qi_whack: 'Bonk each rat as it pops up — don\'t whack empty holes', qi_lockpick: 'Slide the pick to find the spot (warmer = closer), then hold TURN. If it won\'t turn, let go or the pick snaps', qi_dodge: 'Watch the red shadows and move to the safe lane', qi_stack: 'Tap to drop the chip when it\'s over the stack; overhang falls off. Stack 5', qi_simon: 'Watch the order the pads light up, then repeat it', qi_knives: 'Jump the low knives, duck the high ones', qi_cups: 'Keep your eye on the cup with the die, then pick it', qi_tug: 'Alternate left and right fast to push the needle back', qi_chess: 'Your king is in check: move it to a neighbouring square that isn\'t attacked', qi_rhythm: 'Hit the matching side as each shovel lands on its ring', qi_slap: 'Slap toward whichever side a hand reaches from', qi_memory: 'Remember where the two A♠ are (two cards swap), then flip them', qi_balance: 'Hold to rise, release to sink — keep the eye inside the shadow until the bar fills',
+  qkb_catch: '← → or A D', qkb_whack: '1–6 or Q W E / A S D', qkb_lockpick: '← → to move, hold Space to turn', qkb_dodge: '← → or 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: 'Arrow keys or WASD', qkb_knives: '↑ / Space jump, ↓ duck', qkb_cups: '1 2 3, or ← → then Space', qkb_tug: 'Alternate ← → (or A D)', qkb_chess: 'Arrows + Space, or numpad 1–9', qkb_rhythm: '← → (or F J)', qkb_slap: 'Arrow keys or WASD', qkb_memory: '1–6 or Q W E / A S D', qkb_balance: 'Hold Space / ↑',
+  mg_ready: 'READY', mg_turn: 'Hold to TURN', mg_nice: 'Perfect!', mg_listen: 'Listen…', mg_you: 'Your turn!', mg_jump: 'jump', mg_duck: 'duck', mg_pick: 'Which cup?', mg_watch: 'Watch closely', mg_alt: 'Alternate!', mg_check: 'Check!', mg_perf: 'Perfect', mg_ok: 'Block', mg_miss: 'Miss', mg_remember: 'Remember the A♠', mg_find2: 'Find both A♠', mg_hold_rise: 'hold = rise · release = sink',
+  mg_arcade: 'Mini-game Arcade', mg_arcade_s: 'Played {n}/{m}', mg_arcade_d: 'All 14 QTE mini-games from the duels, free to practise. No rewards or penalties — only your best result is kept (⭐⭐ perfect · ⭐ success).', mg_hidden: 'Not met yet.',
+  qd_shellcatch: 'A shell bounces off the table and two more follow. Catch all 3 for +2 items, 2 for +1 item; miss and nothing happens.',
+  qd_rat: 'Rats pop out of the holes under the table to steal your items. Bonk them back: all of them (at most 1 whiff) and you also dig 1 item out of the nest; too few and you lose 1 item.',
+  qd_crate: 'A rusty supply crate under the table. Pick the lock: success gives +1 armor; no pick snapped is perfect and adds +1 item. Snap two and you fail.',
+  qd_chandelier: 'The chandelier is raining glass. Use the red shadows to switch lanes: hit twice and you fail (−1 HP, armor first, never lethal); untouched and you pick up 1 item.',
+  qd_bet: 'The demon pushes a pile of chips at you: stack 5 to win. Neat enough (perfect) +1 HP, or +1 item at full HP; stacked +1 item; topple it and you lose 1 item.',
+  qd_whisper: 'Something behind the wall taps out the shells in order. Repeat all 5 and you see the next two shells; 3 or more right shows the next one.',
+  qd_knife: 'The Butcher throws knife after knife. Jump the low, duck the high: cut twice and you fail (−1 HP); untouched and you catch the last one — it becomes your saw.',
+  qd_dice: 'The Gambler hides a die under three cups and shuffles. Pick the right cup: fast and right is perfect and you take 1 of its items; wrong and it takes 1 of yours.',
+  qd_needle: 'The Plague Doctor lunges with a needle — tug of war. Alternate left/right to push it back: fast is perfect and you snatch 1 item; lose and you\'re poisoned for 2 turns.',
+  qd_check: 'The Tactician has your king in check. Move to a safe neighbouring square: fail and you\'re cuffed (skip your next turn); fast and right is perfect and its next item fizzles.',
+  qd_shovel: 'The Gravedigger swings again and again. Block on the beat on both sides: miss too many and −1 HP; nearly all perfect and you knock off 1 of its armor.',
+  qd_snatch: 'The Collector\'s hands reach for your bag from every side. Slap them all away: let 2 or more through and it takes 1 item; let none through and you take 1 of its.',
+  qd_cards: 'The Dealer shows 6 cards, turns them down and swaps two. Find both A♠: both shows the next two shells, one shows the next shell; none and −1 HP while it draws 1 item.',
+  qd_gaze: 'The Pale One\'s stare sweeps the table. Keep your eyes inside the moving shadow until the bar fills: barely seen is perfect (+1 HP); get caught and −1 HP plus frozen (no items next turn).',
+  qr_bet_p: 'A perfect tower: +1 HP (or 1 item at full HP)', qr_bet_g: 'Stacked: you win 1 item', qr_bet_f: 'The tower topples — hand over {it}',
+  qte_lead: 'Now and then a table event pops up on your turn, and demons attack you on theirs. Each one is a short mini-game (14 in all) scored perfect, success or fail. At most one of each per load, never on the very first load of a run, and events you haven\'t met this run come first. QTE damage hits armor first and never takes you to 0 HP. In Settings you can set QTE to "relaxed" (slower, more forgiving) or "auto" (always Success). Practise any time in Collection → Mini-game Arcade.',
+  set_qte_d: 'Relaxed: mini-games are slower and more forgiving. Auto: no input, always resolved as Success (no perfect bonus, never a failure).',
+  keys_qte: 'QTE mini-games: each box shows its keys (arrows / WASD, Space, number keys)'
+});
+Object.assign(TEXT.ja, {
+  sub: 'BUCKSHOT REBORN · v34',
+  mg_catch: '薬莢キャッチ', mg_whack: 'ネズミたたき', mg_lockpick: 'ピッキング', mg_dodge: 'ガラスよけ', mg_stack: 'チップ積み', mg_simon: '音の記憶', mg_knives: 'ナイフ跳び', mg_cups: 'カップ当て', mg_tug: '綱引き', mg_chess: '王手回避', mg_rhythm: 'リズム防御', mg_slap: '手はたき', mg_memory: 'カード記憶', mg_balance: '視線隠し',
+  qi_catch: 'トレイを左右に動かして、落ちてくる薬莢3つを受け止める', qi_whack: '顔を出したネズミをたたく。空の穴はたたかない', qi_lockpick: 'ピックを左右に動かして位置を探し（熱いほど近い）、「回す」を長押し。回らないときに粘るとピックが折れる', qi_dodge: '床の赤い影を見て、安全な列へ移る', qi_stack: 'チップが真上に来たらタップで落とす。はみ出た分は落ちる。5枚積む', qi_simon: '光る順番を覚えて、同じ順に押す', qi_knives: '低いナイフは跳び、高いナイフはしゃがむ', qi_cups: 'サイコロの入ったカップを目で追い、最後に選ぶ', qi_tug: '左右を交互にすばやく押して、針を押し返す', qi_chess: 'キングが王手：攻撃されていない隣のマスへ動かす', qi_rhythm: 'シャベルが輪に重なった瞬間、その側を押す', qi_slap: '手が伸びてきた方向をはたく', qi_memory: '2枚の A♠ の位置を覚える（2枚が入れ替わる）。その後めくる', qi_balance: '押すと上昇、離すと下降。目を影の中に保ち、左のバーを満たす',
+  qkb_catch: '← → か A D', qkb_whack: '1〜6 か Q W E / A S D', qkb_lockpick: '← → で移動、Space 長押しで回す', qkb_dodge: '← → か 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: '矢印キーか WASD', qkb_knives: '↑ / Space でジャンプ、↓ でしゃがむ', qkb_cups: '1 2 3、または ← → と Space', qkb_tug: '← → を交互に（A D でも可）', qkb_chess: '矢印キー + Space、またはテンキー 1〜9', qkb_rhythm: '← →（F J でも可）', qkb_slap: '矢印キーか WASD', qkb_memory: '1〜6 か Q W E / A S D', qkb_balance: 'Space / ↑ を長押し',
+  mg_ready: 'READY', mg_turn: '長押しで回す', mg_nice: 'パーフェクト!', mg_listen: '聞いて……', mg_you: 'きみの番！', mg_jump: 'ジャンプ', mg_duck: 'しゃがむ', mg_pick: 'どのカップ？', mg_watch: 'よく見て', mg_alt: '交互に押す！', mg_check: '王手!', mg_perf: 'パーフェクト', mg_ok: 'ガード', mg_miss: 'ミス', mg_remember: 'A♠ を覚えて', mg_find2: 'A♠ を2枚めくれ', mg_hold_rise: '押す＝上昇 · 離す＝下降',
+  mg_arcade: 'ミニゲーム練習', mg_arcade_s: 'プレイ済み {n}/{m}', mg_arcade_d: '対戦に出てくる QTE ミニゲーム14種をここで自由に練習できる。報酬もペナルティもなく、ベスト結果だけが記録される（⭐⭐ パーフェクト · ⭐ 成功）。', mg_hidden: 'まだ出会っていない。',
+  qd_shellcatch: '薬莢が卓から跳ね、さらに2つ続く。3つ全部で アイテム+2、2つで +1。取り逃しても何も起きない。',
+  qd_rat: '卓の下の穴からネズミが出てきてアイテムを狙う。たたき戻せ：全部（空振り1回まで）なら巣からアイテムを1つ見つける。少なすぎるとアイテムを1つ失う。',
+  qd_crate: '卓の下に錆びた補給箱。錠を開けろ：成功でアーマー+1。ピックを1本も折らなければパーフェクトで、さらにアイテム+1。2本折ると失敗。',
+  qd_chandelier: 'シャンデリアからガラスが降ってくる。赤い影を見て列を移れ：2回当たると失敗（HP−1。アーマーから減り、致命にはならない）。無傷ならアイテムを1つ拾う。',
+  qd_bet: '悪魔がチップの山を押してよこす。5枚積めば勝ち。きれいに積めば（パーフェクト）HP+1、満タンならアイテム+1。積めたらアイテム+1。崩すとアイテムを1つ失う。',
+  qd_whisper: '壁の向こうで誰かが弾の順番を叩いている。5回ぶん覚えて繰り返せ：全部正解で次の2発、3回以上で次の1発がわかる。',
+  qd_knife: 'ブッチャーが次々とナイフを投げる。低いのは跳び、高いのはしゃがむ：2回切られると失敗（HP−1）。無傷なら最後の1本を受け止め、自分のノコギリになる。',
+  qd_dice: 'ギャンブラーがサイコロを3つのカップに隠して混ぜる。当てろ：すばやく当てればパーフェクトで相手のアイテムを1つ奪う。外すと自分のアイテムを1つ取られる。',
+  qd_needle: 'ペストドクターが針を持って飛びかかる。綱引きだ。左右交互に押して押し返せ：早ければパーフェクトでアイテムを1つ奪う。負けると2ターン毒。',
+  qd_check: 'タクティシャンがキングに王手をかけた。安全な隣のマスへ：失敗で手錠（次のターンを飛ばす）。すばやく正解ならパーフェクトで、相手の次のアイテムが不発になる。',
+  qd_shovel: '墓掘りがシャベルを何度も振り下ろす。両側でリズムよく防げ：取りこぼしが多いと HP−1。ほぼ全部パーフェクトなら相手のアーマーを1枚はがす。',
+  qd_snatch: 'コレクターの手が四方からかばんへ伸びる。全部はたけ：2本以上通すとアイテムを1つ取られる。1本も通さなければ相手のを1つ奪う。',
+  qd_cards: 'ディーラーが6枚を見せて伏せ、2枚をすり替える。A♠ を2枚めくれ：2枚で次の2発、1枚で次の1発がわかる。0枚なら HP−1 で、相手がアイテムを1つ引く。',
+  qd_gaze: '青白い者の視線が卓をなめる。動く影の中に目を隠し、バーを満たせ：ほとんど見られなければパーフェクト（HP+1）。見抜かれると HP−1 で凍結（次のターンアイテム不可）。',
+  qr_bet_p: 'まっすぐ積めた：HP+1（満タンならアイテム1つ）', qr_bet_g: '積めた：アイテムを1つ獲得', qr_bet_f: 'チップが崩れた。{it}を差し出す',
+  qte_lead: '自分のターンにはときどき卓の周りでイベントが起き、悪魔のターンには悪魔が技を仕掛けてくる。どれも数秒のミニゲーム（全14種）で、パーフェクト・成功・失敗で判定される。どちらも装填ごとに最大1回、ランの最初の装填では起きず、そのランでまだ出会っていないイベントが優先される。QTE のダメージはアーマーから減り、HP が0になることはない。設定で「ゆるめ」（遅く・判定が広い）や「自動」（常に「成功」）にできる。コレクション → ミニゲーム練習 でいつでも練習できる。',
+  set_qte_d: 'ゆるめ：ミニゲームが遅く、判定が広い。自動：操作なしで常に「成功」扱い（パーフェクト報酬なし、失敗もなし）。',
+  keys_qte: 'QTE ミニゲーム：各画面に対応キーが表示される（矢印 / WASD、Space、数字キー）'
+});
+/* boss epithets for the manga entrance */
+Object.assign(TEXT.zh, {ep_butcher: '剁骨之手', ep_gambler: '千面赌鬼', ep_doctor: '瘟疫的看护', ep_tactician: '冷血棋手', ep_digger: '七尺之下', ep_collector: '灵魂收藏家', ep_dealer: '桌边的主人', ep_pale: '无名之白'});
+Object.assign(TEXT.en, {ep_butcher: 'The Cleaver', ep_gambler: 'Loaded Dice', ep_doctor: 'Bedside Plague', ep_tactician: 'Cold Opening', ep_digger: 'Six Feet Under', ep_collector: 'Keeper of Souls', ep_dealer: 'The House', ep_pale: 'Nameless White'});
+Object.assign(TEXT.ja, {ep_butcher: '骨断ちの手', ep_gambler: '千の顔の博徒', ep_doctor: '疫病の看護人', ep_tactician: '冷血の指し手', ep_digger: '六尺の下', ep_collector: '魂の蒐集家', ep_dealer: '卓の主', ep_pale: '名もなき白'});
+TEXT.zh.qr_rat_p = '全敲回去了，还从鼠窝里翻出 1 个道具'; TEXT.en.qr_rat_p = 'Bonked them all — and 1 item from the nest'; TEXT.ja.qr_rat_p = '全部たたき返した。巣からアイテムも1つ';
+TEXT.zh.qr_rat_g = '老鼠被敲跑了'; TEXT.en.qr_rat_g = 'The rats scatter'; TEXT.ja.qr_rat_g = 'ネズミは逃げていった';

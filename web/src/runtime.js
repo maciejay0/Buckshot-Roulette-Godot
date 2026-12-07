@@ -70,7 +70,8 @@ function setHands(pid) {
 }
 function setBoss(id) {
   SC.dying = false;
-  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
+  SC.nextAct = SC.t + 2.5;
+  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
   setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
@@ -115,6 +116,7 @@ function updateScene(dt) {
     SC.hpGhost += (frac - SC.hpGhost) * Math.min(1, dt * 1.8); if (SC.hpGhost < frac) SC.hpGhost = frac;
     B.root.tint = SC.hit > 0.02 ? [255, 50, 40, Math.min(0.7, SC.hit)] : frac < 0.999 ? [60, 0, 0, (1 - frac) * 0.28] : null;
     if (frac < 0.35) B.head.rot[2] = Math.sin(t * 9) * 0.025;
+    bossActs(B, dt, frac);
   }
   SC.hit *= Math.exp(-dt * 5); SC.flash *= Math.exp(-dt * 16); SC.shake *= Math.exp(-dt * 9);
   { const g = SC.gun.g, sh = SC.gunShadow, hgt = g.pos[1] - 0.75; sh.vis = hgt < 0.45; sh.pos = [g.pos[0] + Math.cos(g.rot[1]) * 0.15, 0.753, g.pos[2] - Math.sin(g.rot[1]) * 0.15]; sh.rot = [0, g.rot[1], 0]; const k = 1 + hgt * 2; sh.scl = [k, 1, k]; }
@@ -263,10 +265,10 @@ async function shotAnim(pid, target, onBang) {
     if (res.dmg > 0) {
       if (topSeat(res.victim)) {
         const B = SC.boss, h = toApp(V3.add(HEAD(), [0, 0.05, 0.1]));
-        setTimeout(() => { SC.hit = 1; if (h) impactAt(h.x, h.y, Math.min(4, res.dmg)); sfx('impact'); retrigger($('boss'), 'hitshake'); retrigger($('boss'), 'hitred'); }, D(90));
+        setTimeout(() => { SC.hit = 1; if (h) impactAt(h.x, h.y, Math.min(4, res.dmg)); sfx('impact'); retrigger($('boss'), 'hitshake'); retrigger($('boss'), 'hitred'); bossReact('hurt'); }, D(90));
         if (B) tween(120, k => { B.nod = -0.55 * k; }, ease.out).then(() => tween(700, k => { B.nod = -0.55 * (1 - k); }));
       } else {
-        blackout(1300); buzz([60, 40, 160]); retrigger($('merow'), 'hitshake');
+        blackout(1300); buzz([60, 40, 160]); retrigger($('merow'), 'hitshake'); setTimeout(() => bossReact('gloat'), D(700));
       }
     }
     bigWord(true);

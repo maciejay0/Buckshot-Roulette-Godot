@@ -2,25 +2,25 @@
 let qteMode = store.get('br_qte', 'normal'); // normal | easy | auto
 /* events on your turn: some are chances (fail = nothing), some are threats (fail = a penalty) */
 const QTE_EV = {
-  shellcatch: {icon: '🫳', kind: 'ring'},
-  rat: {icon: '🐀', kind: 'ring', need: () => count(1) > 0},
-  crate: {icon: '📦', kind: 'mash'},
-  chandelier: {icon: '💡', kind: 'seq', n: 3},
-  bet: {icon: '🎲', kind: 'hold'},
-  whisper: {icon: '👂', kind: 'seq', n: 4, need: () => S.mag.length > 0}
+  shellcatch: {icon: '🫳', kind: 'catch'},
+  rat: {icon: '🐀', kind: 'whack', need: () => count(1) > 0},
+  crate: {icon: '📦', kind: 'lockpick'},
+  chandelier: {icon: '💡', kind: 'dodge'},
+  bet: {icon: '🎰', kind: 'stack'},
+  whisper: {icon: '👂', kind: 'simon', need: () => S.mag.length > 0}
 };
 /* demon attacks on its turn: every demon has one */
 const BOSS_QTE = {
-  butcher: {id: 'knife', icon: '🔪', kind: 'ring'},
-  gambler: {id: 'dice', icon: '🎲', kind: 'seq', n: 3},
-  doctor: {id: 'needle', icon: '💉', kind: 'mash'},
-  tactician: {id: 'check', icon: '♟️', kind: 'seq', n: 4},
-  digger: {id: 'shovel', icon: '⚰️', kind: 'hold'},
-  collector: {id: 'snatch', icon: '🏺', kind: 'ring'},
-  dealer: {id: 'cards', icon: '🃏', kind: 'seq', n: 4},
-  pale: {id: 'gaze', icon: '👁', kind: 'hold'}
+  butcher: {id: 'knife', icon: '🔪', kind: 'knives'},
+  gambler: {id: 'dice', icon: '🎲', kind: 'cups'},
+  doctor: {id: 'needle', icon: '💉', kind: 'tug'},
+  tactician: {id: 'check', icon: '♟️', kind: 'chess'},
+  digger: {id: 'shovel', icon: '⚰️', kind: 'rhythm'},
+  collector: {id: 'snatch', icon: '🏺', kind: 'slap'},
+  dealer: {id: 'cards', icon: '🃏', kind: 'memory'},
+  pale: {id: 'gaze', icon: '👁', kind: 'balance'}
 };
-const QTE_EV_CHANCE = 0.14, QTE_BOSS_CHANCE = 0.13, QTE_BOSS_RAGE = 0.24;
+const QTE_EV_CHANCE = 0.18, QTE_BOSS_CHANCE = 0.15, QTE_BOSS_RAGE = 0.26;
 const QTE_KINDS = ['ring', 'mash', 'seq', 'hold'];
 
 /* at most one table event and one demon attack per load; never on the very first load of a run */
@@ -29,7 +29,12 @@ function qteRoll(pid) {
   if (pid === 1) {
     if (S.qteEv === S.loadNo || Math.random() >= QTE_EV_CHANCE) return null;
     const ids = Object.keys(QTE_EV).filter(k => !QTE_EV[k].need || QTE_EV[k].need());
-    return ids.length ? {side: 'ev', id: pick(ids)} : null;
+    if (!ids.length) return null;
+    /* shuffle bag: events you have not met this run come first */
+    const met = S.qteMet || (S.qteMet = []), fresh = ids.filter(k => !met.includes(k)), id = pick(fresh.length ? fresh : ids);
+    if (!fresh.length) met.length = 0;
+    met.push(id);
+    return {side: 'ev', id};
   }
   const b = BOSS_QTE[S.boss.id];
   if (!b || S.qteBoss === S.loadNo || Math.random() >= (S.boss.phase2 ? QTE_BOSS_RAGE : QTE_BOSS_CHANCE)) return null;
@@ -44,7 +49,7 @@ function qteScale() {
 function qte(kind, o) {
   return new Promise(resolve => {
     if (BOT) { const p = typeof window.__QTE === 'number' ? window.__QTE : 0.6, r = Math.random(); return resolve({res: r < p * 0.3 ? 'perfect' : r < p ? 'good' : 'fail', el: null}); }
-    const g0 = gen, k = qteScale(), auto = qteMode === 'auto';
+    const g0 = gen, k = qteScale(), auto = qteMode === 'auto' && !o.practice;
     const old = $('qte'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'qte'; el.className = 'qte ' + (o.boss ? 'atk' : 'ev');
     el.innerHTML = `<div class="qbox"><div class="qhd"><span class="qi">${o.icon}</span><div><b>${esc(o.title)}</b><small>${esc(o.desc)}</small></div></div>
@@ -54,14 +59,15 @@ function qte(kind, o) {
     sfx(o.boss ? 'thud' : 'deal'); buzz(o.boss ? [60, 40, 60] : 30);
     const w = el.querySelector('.qw'), bar = el.querySelector('.qtime i');
     let done = false, raf = 0;
-    const finish = res => { if (done) return; done = true; cancelAnimationFrame(raf); el.classList.add('done'); resolve({res, el}); };
-    const alive = () => { if (gen !== g0 || !S) { if (!done) { done = true; cancelAnimationFrame(raf); el.remove(); resolve({res: 'abort', el: null}); } return false; } return true; };
+    const finish = res => { if (done) return; done = true; cancelAnimationFrame(raf); window.__qkey = null; el.classList.add('done'); resolve({res, el}); };
+    const alive = () => { if (gen !== g0 || (!S && !o.practice)) { if (!done) { done = true; cancelAnimationFrame(raf); el.remove(); resolve({res: 'abort', el: null}); } return false; } return true; };
     const lead = 650; let t0 = performance.now() + lead;
     if (auto) {
       w.innerHTML = `<div class="qauto">…</div>`;
       setTimeout(() => { if (alive()) finish('good'); }, 900);
       return;
     }
+    if (MG[kind]) return mgRun(kind, {w, bar, k, finish, alive, t0, isDone: () => done});
     if (kind === 'ring') {
       const T = 1500, tt = T * 0.62, good = 150 * k, perf = 60 * k;
       w.innerHTML = `<button class="qring" aria-label="tap"><i class="tgt"></i><i class="rg"></i></button>`;
@@ -178,7 +184,6 @@ async function runQte(q, next) {
 function qteRules() {
   const row = (ic, b, d) => `<div class="row2"><span class="ri">${ic}</span><div><b>${b}</b><span class="d">${d}</span></div></div>`;
   return `<h3>${t('qte_lbl')}</h3><p class="stats" style="text-align:left">${t('qte_lead')}</p>
-    <div class="list">${QTE_KINDS.map(k => row({ring: '⭕', mash: '👆', seq: '⬅️', hold: '✋'}[k], t('qk_' + k), t('qi_' + k))).join('')}</div>
-    <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('qk_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
-    <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('qk_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
+    <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('mg_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
+    <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('mg_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
 }
