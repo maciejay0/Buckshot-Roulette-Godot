@@ -177,14 +177,13 @@ function showChallenges() {
   hide('ov-menu');
   const done = CHALLENGES.filter(c => stats.chal[c.id]).length;
   let i = 0;
-  show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})} · ${t('diff_' + menuDiff)}</p>
+  show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})}</p>
     ${CHALLENGES.map(c => `<button class="card ${stats.chal[c.id] ? 'done' : ''}" style="--i:${i++}" data-c="${c.id}"><span class="ci">${c.icon}</span><span><b>${t('ch_' + c.id)}${stats.chal[c.id] ? ' ✅' : ''}</b><span>${t('chd_' + c.id)}</span></span></button>`).join('')}
     <button class="chip" id="c-back" style="--i:${i++}">${t('menu')}</button>`);
   $('ov-mode').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     const c = CHALLENGES.find(x => x.id === b.dataset.c);
-    hide('ov-mode'); store.del(SAVE_KEY);
-    runCfg = {kind: 'chal', chal: c.id, rules: c.rules};
-    showTalents();
+    hide('ov-mode');
+    showSetup('chal', () => { store.del(SAVE_KEY); runCfg = {kind: 'chal', chal: c.id, rules: c.rules}; showTalents(); }, c);
   });
   $('c-back').onclick = () => { hide('ov-mode'); renderMenu(); };
 }
@@ -269,7 +268,7 @@ function showStats(view) {
   }
   show('ov-stats', `<h2 class="h">📊 ${t('m_stats_t')}</h2>${view !== undefined ? '' : tabs('sx', ['ov', 'hist', 'board'], tab)}${body}${closeBtn('ov-stats')}`);
   bindTabs('ov-stats', 'stats', () => showStats());
-  bindClose('ov-stats', () => { if (!S || S.over || $('ov-end').classList.contains('show')) renderMenu(); });
+  bindClose('ov-stats', () => { if ($('ov-hub').classList.contains('show')) return; if (!S || S.over || $('ov-end').classList.contains('show')) renderMenu(); });
   $('ov-stats').querySelectorAll('[data-h]').forEach(b => b.onclick = () => showStats(+b.dataset.h));
   const bk = $('st-back'); if (bk) bk.onclick = () => showStats();
 }

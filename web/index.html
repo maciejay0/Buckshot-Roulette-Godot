@@ -403,6 +403,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .qte.done .qw,.qte.done .qins,.qte.done .qtime{opacity:.35;pointer-events:none}
 .rp.q{color:#ffd27a}
 .qhd .qi{flex:none;width:44px;text-align:center}
+/* ---------- v31 menu ---------- */
+#m-camp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#m-camp .msub{font-size:12px;font-weight:500;color:#e8b4b4;letter-spacing:0}
+.msec{width:min(100%,360px);font-size:12px;color:var(--dim);letter-spacing:.12em;text-align:left;margin-top:4px}
+.mcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,360px);margin-top:4px}
+.mcats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:68px;border-radius:12px;background:#151311;border:1px solid #3a3533;color:#e6dcc6}
+.mcats button span{font-size:22px}.mcats button b{font-size:13px}.mcats button small{font-size:11px;color:var(--gold)}
+.mcats button:active{border-color:var(--gold)}
+.hubg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,380px)}
+.hubg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:110px;border-radius:14px;background:#191715;border:1px solid #3a3533;color:#e6dcc6}
+.hubg button span{font-size:34px}.hubg button b{font-size:15px;color:var(--gold)}.hubg button small{font-size:12px;color:var(--dim)}
+.hubg button:active{border-color:var(--gold)}
+.setl{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.setl .hint{text-align:left;width:100%}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -447,6 +461,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div id="wf"></div>
 
   <div class="ov" id="ov-menu"></div>
+  <div class="ov" id="ov-hub"></div>
   <div class="ov" id="ov-talent"></div>
   <div class="ov" id="ov-fate"></div>
   <div class="ov" id="ov-reward"></div>
@@ -477,7 +492,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v30';
+const VERSION = 'v31';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -2435,6 +2450,34 @@ VOICE.pale = {f: 140, ty: 'sine', v: 0.35, jit: 0.05, pitch: 0.4, rate: 0.7};
   TEXT.en.rb_more.push('<b>QTE</b>: table events sometimes pop up on your turn, and demons sometimes attack on theirs — tap the ring, mash, follow arrows or charge within a few seconds. See the Advanced tab. The main menu can make QTEs relaxed or automatic.');
   TEXT.ja.rb_more.push('<b>QTE</b>：自分のターンにはときどき卓のイベントが、悪魔のターンには悪魔の技が来る。数秒以内に輪をタップ、連打、矢印、溜めで反応しよう。詳しくは「応用」タブへ。メインメニューで「ゆるめ」や「自動」にできる。');
 })();
+/* ---------- v31 strings: grouped main menu, run setup, collection and settings screens ---------- */
+Object.assign(TEXT.zh, {
+  sub: 'BUCKSHOT REBORN · v31', back: '返回',
+  m_more_modes: '更多模式', m_collect: '收藏', m_settings: '设置',
+  setup_diff: '难度', setup_go: '开始', setup_camp_d: '5 关连战，第 5 关是庄家。选好难度后挑天赋、命运和改装。', setup_endless_d: '一轮接一轮，每 5 轮变强一档，看你能撑多久。',
+  hub_stats_d: '{n} 场对决',
+  set_lang: '语言', set_sound: '音效', set_voice: '台词音', set_qte: 'QTE', set_power: '省电模式', set_on: '开', set_off: '关',
+  vo_blip: '咕哝', vo_tts: '朗读', vo_off: '关', qm_normal: '正常', qm_easy: '宽松', qm_auto: '自动',
+  set_qte_d: '宽松：判定窗口更大；自动：不用操作，随机判定。', set_power_d: '锁定约 30 帧，关闭补光、雾效和灯光尘埃，适合低端手机。'
+});
+Object.assign(TEXT.en, {
+  sub: 'BUCKSHOT REBORN · v31', back: 'Back',
+  m_more_modes: 'More modes', m_collect: 'Collection', m_settings: 'Settings',
+  setup_diff: 'Difficulty', setup_go: 'Start', setup_camp_d: '5 duels in a row; stage 5 is the Dealer. Pick a difficulty, then your talent, fate and gun mod.', setup_endless_d: 'Round after round, a new tier every 5 rounds. How long can you last?',
+  hub_stats_d: '{n} duels',
+  set_lang: 'Language', set_sound: 'Sound', set_voice: 'Demon voice', set_qte: 'QTE', set_power: 'Power saving', set_on: 'On', set_off: 'Off',
+  vo_blip: 'Babble', vo_tts: 'Speech', vo_off: 'Off', qm_normal: 'Normal', qm_easy: 'Relaxed', qm_auto: 'Auto',
+  set_qte_d: 'Relaxed: wider timing windows. Auto: no input, random result.', set_power_d: 'Caps at about 30 FPS and turns off fill lights, fog and dust — for low-end phones.'
+});
+Object.assign(TEXT.ja, {
+  sub: 'BUCKSHOT REBORN · v31', back: '戻る',
+  m_more_modes: 'ほかのモード', m_collect: 'コレクション', m_settings: '設定',
+  setup_diff: '難易度', setup_go: '開始', setup_camp_d: '5連戦、ステージ5はディーラー。難易度を選んだら、才能・運命・改造を選ぶ。', setup_endless_d: 'ラウンドが続き、5ラウンドごとに一段強くなる。どこまで耐えられるか。',
+  hub_stats_d: '{n}回の対戦',
+  set_lang: '言語', set_sound: 'サウンド', set_voice: '悪魔の声', set_qte: 'QTE', set_power: '省電力モード', set_on: 'オン', set_off: 'オフ',
+  vo_blip: 'つぶやき', vo_tts: '読み上げ', vo_off: 'オフ', qm_normal: '通常', qm_easy: 'ゆるめ', qm_auto: '自動',
+  set_qte_d: 'ゆるめ：判定が広い。自動：操作なしでランダム判定。', set_power_d: '約30FPSに固定し、補助光・霧・ほこりをオフにする。低スペックのスマホ向け。'
+});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3701,7 +3744,7 @@ function addLog(k, p, priv) { S.log.unshift({k, p: p || {}, priv: priv || 0}); i
 function visibleLog() { const v = viewer(); return S.log.filter(e => !e.priv || e.priv === v); }
 
 /* ---------- overlays ---------- */
-const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand','ov-gun','ov-route','ov-stats','ov-mode'];
+const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand','ov-gun','ov-route','ov-stats','ov-mode','ov-hub'];
 function show(id, html) { if (html !== undefined) $(id).innerHTML = html; $(id).classList.add('show'); $(id).scrollTop = 0; }
 function hide(id) { $(id).classList.remove('show'); }
 function hideAll() { OVS.forEach(hide); }
@@ -3742,7 +3785,7 @@ function bindClose(id, cb) { $(id).querySelectorAll('[data-close]').forEach(b =>
 /* ---------- menu ---------- */
 function renderMenu() {
   const has = !!store.get(SAVE_KEY, null);
-  const diffs = ['easy','normal','hard'];
+  hide('ov-hub');
   show('ov-menu', `
     <canvas id="menucv"></canvas>
     <div class="mtop">
@@ -3753,37 +3796,23 @@ function renderMenu() {
     </div>
     <div class="mpanel">
       ${has ? `<button class="mbtn go" id="m-cont">${t('cont')}</button>` : ''}
-      <button class="mbtn red big" id="m-camp">${t('m_start')}</button>
-      <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
-      <div class="hint">${t('diffd_' + menuDiff)}</div>
-      <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
+      <button class="mbtn red big" id="m-camp">${t('m_start')}<small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''}</small></button>
+      <div class="msec">${t('m_more_modes')}</div>
       <div class="modes"><button id="m-end"><span>♾</span>${t('m_endless')}</button><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
-      <div class="tiles">
-        <button class="tile" id="m-rules"><span>📖</span>${t('m_rules')}</button>
-        <button class="tile" id="m-codex"><span>📚</span>${t('m_codex')}</button>
-        <button class="tile" id="m-ach"><span>🏆</span>${t('m_ach')}</button>
-        <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
-        <button class="tile" id="m-stats"><span>📊</span>${t('m_stats_t')}</button>
+      <div class="mcats">
+        <button id="m-rules"><span>📖</span><b>${t('m_rules')}</b></button>
+        <button id="m-collect"><span>🏆</span><b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
+        <button id="m-set"><span>⚙️</span><b>${t('m_settings')}</b></button>
       </div>
-      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button><button class="chip" id="m-qte">${t('qte_' + qteMode)}</button></div>
     </div>`);
-  $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
-  $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); };
-  $('m-end').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); };
+  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); }); };
+  $('m-end').onclick = () => { audioInit(); showSetup('endless', () => { store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
-  $('m-stats').onclick = () => showStats();
   $('m-rules').onclick = () => showRules();
-  $('m-codex').onclick = () => showCodex();
-  $('m-ach').onclick = showAch;
-  $('m-cos').onclick = showCos;
-  $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
-  $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
-  $('m-qte').onclick = () => { qteMode = {normal: 'easy', easy: 'auto', auto: 'normal'}[qteMode] || 'normal'; store.set('br_qte', qteMode); renderMenu(); };
-  $('m-power').onclick = () => { LOWPOWER = !LOWPOWER; store.set('br_lowpower', LOWPOWER); renderMenu(); };
-  $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
+  $('m-collect').onclick = () => showCollect();
+  $('m-set').onclick = () => showSettings();
 }
 function tabs(group, list, cur) { return `<div class="tabs">${list.map(k => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}">${t(group + '_' + k)}</button>`).join('')}</div>`; }
 function bindTabs(id, key, fn) { $(id).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabSel[key] = b.dataset.tab; fn(); }); }
@@ -4052,7 +4081,7 @@ function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
   const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode: 'pve', diff: cfg.diff || menuDiff, twisted: menuTwisted, talent, fate,
+    mode: 'pve', diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
@@ -5304,6 +5333,69 @@ function qteRules() {
     <h3>${t('qte_ev_lbl')}</h3><div class="list">${Object.keys(QTE_EV).map(id => row(QTE_EV[id].icon, t('qt_' + id) + ' · ' + t('qk_' + QTE_EV[id].kind), t('qd_' + id))).join('')}</div>
     <h3>${t('qte_atk_lbl')}</h3><div class="list">${Object.keys(BOSS_QTE).filter(b => b !== 'pale' || seen.boss.includes('pale')).map(b => { const q = BOSS_QTE[b]; return row(q.icon, t('b_' + b) + ' · ' + t('qt_' + q.id) + ' · ' + t('qk_' + q.kind), t('qd_' + q.id)); }).join('')}</div>`;
 }
+/* ---------- v31: main menu split into play / collection / settings; difficulty picked when you start a run ---------- */
+/* run setup: difficulty + twisted, shown before the talent pick for campaign, endless and rule challenges */
+function showSetup(kind, go, chal) {
+  hide('ov-menu');
+  const diffs = ['easy', 'normal', 'hard'];
+  const head = kind === 'chal' ? `${chal.icon} ${t('ch_' + chal.id)}` : kind === 'endless' ? '♾ ' + t('m_endless') : t('m_start');
+  const sub = kind === 'chal' ? t('chd_' + chal.id) : kind === 'endless' ? t('setup_endless_d') : t('setup_camp_d');
+  show('ov-mode', `<h2 class="h" style="color:var(--gold)">${head}</h2><p>${sub}</p>
+    <div class="msec">${t('setup_diff')}</div>
+    <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
+    <div class="hint">${t('diffd_' + menuDiff)}</div>
+    <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
+    <button class="mbtn red big" id="su-go">${t('setup_go')}</button>
+    <button class="chip" id="su-back">${t('back')}</button>`);
+  $('ov-mode').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); showSetup(kind, go, chal); });
+  $('m-tw').onclick = () => { menuTwisted = !menuTwisted; showSetup(kind, go, chal); };
+  $('su-go').onclick = () => { hide('ov-mode'); go(); };
+  $('su-back').onclick = () => { hide('ov-mode'); if (kind === 'chal') showChallenges(); else renderMenu(); };
+}
+/* collection hub: codex, achievements, cosmetics, stats */
+function showCollect() {
+  const cx = seen.items.length + seen.rel.length + seen.boss.length + seen.ev.length + seen.fate.length;
+  const cxm = ITEMS.length + Object.keys(REL).length + BOSS_IDS.length + EVENTS.length + Object.keys(FATES).length;
+  const cosN = Object.keys(COS).reduce((s, c) => s + COS[c].filter(o => cosOk(c, o.id)).length, 0) + ITEMS.filter(skinOk).length;
+  const cosM = Object.keys(COS).reduce((s, c) => s + COS[c].length, 0) + ITEMS.length;
+  show('ov-hub', `<h2 class="h" style="color:var(--gold)">🏆 ${t('m_collect')}</h2>
+    <div class="hubg">
+      <button id="m-codex"><span>📚</span><b>${t('m_codex')}</b><small>${cx}/${cxm}</small></button>
+      <button id="m-ach"><span>🏆</span><b>${t('m_ach')}</b><small>${ach.length}/${ACH_N}</small></button>
+      <button id="m-cos"><span>🎨</span><b>${t('m_cos')}</b><small>${cosN}/${cosM}</small></button>
+      <button id="m-stats"><span>📊</span><b>${t('m_stats_t')}</b><small>${t('hub_stats_d', {n: stats.duels || 0})}</small></button>
+    </div>
+    <button class="mbtn" id="hub-back">${t('back')}</button>`);
+  $('m-codex').onclick = () => showCodex();
+  $('m-ach').onclick = showAch;
+  $('m-cos').onclick = showCos;
+  $('m-stats').onclick = () => showStats();
+  $('hub-back').onclick = () => renderMenu();
+}
+/* settings: language, sound, voice, power saving, QTE */
+function showSettings() {
+  const seg = (id, opts, cur) => `<div class="seg" role="group" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const voices = [['blip', t('vo_blip')], ['tts', t('vo_tts')], ['off', t('vo_off')]].filter(v => v[0] !== 'tts' || 'speechSynthesis' in window);
+  show('ov-hub', `<h2 class="h">⚙️ ${t('m_settings')}</h2>
+    <div class="setl">
+      <div class="msec">🌐 ${t('set_lang')}</div>${seg('s-lang', [['zh', '中文'], ['en', 'English'], ['ja', '日本語']], lang)}
+      <div class="msec">🔊 ${t('set_sound')}</div>${seg('s-snd', [['1', t('set_on')], ['0', t('set_off')]], sound ? '1' : '0')}
+      <div class="msec">🗣 ${t('set_voice')}</div>${seg('s-voice', voices, voiceMode)}
+      <div class="msec">⚡ ${t('set_qte')}</div>${seg('s-qte', [['normal', t('qm_normal')], ['easy', t('qm_easy')], ['auto', t('qm_auto')]], qteMode)}<div class="hint">${t('set_qte_d')}</div>
+      <div class="msec">🔋 ${t('set_power')}</div>${seg('s-power', [['0', t('set_off')], ['1', t('set_on')]], LOWPOWER ? '1' : '0')}<div class="hint">${t('set_power_d')}</div>
+    </div>
+    <button class="mbtn" id="hub-back">${t('back')}</button>`);
+  const on = (id, fn) => $(id).querySelectorAll('[data-v]').forEach(b => b.onclick = () => { fn(b.dataset.v); showSettings(); });
+  on('s-lang', v => { lang = v; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; render(); });
+  on('s-snd', v => { sound = v === '1'; store.set('br_sound', sound); audioInit(); render(); });
+  on('s-voice', v => {
+    voiceMode = v; store.set('br_voice', voiceMode); audioInit();
+    if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * 6)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); }
+  });
+  on('s-qte', v => { qteMode = v; store.set('br_qte', qteMode); });
+  on('s-power', v => { LOWPOWER = v === '1'; store.set('br_lowpower', LOWPOWER); });
+  $('hub-back').onclick = () => renderMenu();
+}
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, endless, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
@@ -5483,14 +5575,13 @@ function showChallenges() {
   hide('ov-menu');
   const done = CHALLENGES.filter(c => stats.chal[c.id]).length;
   let i = 0;
-  show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})} · ${t('diff_' + menuDiff)}</p>
+  show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})}</p>
     ${CHALLENGES.map(c => `<button class="card ${stats.chal[c.id] ? 'done' : ''}" style="--i:${i++}" data-c="${c.id}"><span class="ci">${c.icon}</span><span><b>${t('ch_' + c.id)}${stats.chal[c.id] ? ' ✅' : ''}</b><span>${t('chd_' + c.id)}</span></span></button>`).join('')}
     <button class="chip" id="c-back" style="--i:${i++}">${t('menu')}</button>`);
   $('ov-mode').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     const c = CHALLENGES.find(x => x.id === b.dataset.c);
-    hide('ov-mode'); store.del(SAVE_KEY);
-    runCfg = {kind: 'chal', chal: c.id, rules: c.rules};
-    showTalents();
+    hide('ov-mode');
+    showSetup('chal', () => { store.del(SAVE_KEY); runCfg = {kind: 'chal', chal: c.id, rules: c.rules}; showTalents(); }, c);
   });
   $('c-back').onclick = () => { hide('ov-mode'); renderMenu(); };
 }
@@ -5575,7 +5666,7 @@ function showStats(view) {
   }
   show('ov-stats', `<h2 class="h">📊 ${t('m_stats_t')}</h2>${view !== undefined ? '' : tabs('sx', ['ov', 'hist', 'board'], tab)}${body}${closeBtn('ov-stats')}`);
   bindTabs('ov-stats', 'stats', () => showStats());
-  bindClose('ov-stats', () => { if (!S || S.over || $('ov-end').classList.contains('show')) renderMenu(); });
+  bindClose('ov-stats', () => { if ($('ov-hub').classList.contains('show')) return; if (!S || S.over || $('ov-end').classList.contains('show')) renderMenu(); });
   $('ov-stats').querySelectorAll('[data-h]').forEach(b => b.onclick = () => showStats(+b.dataset.h));
   const bk = $('st-back'); if (bk) bk.onclick = () => showStats();
 }
