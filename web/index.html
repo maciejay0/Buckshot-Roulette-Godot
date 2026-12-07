@@ -3047,9 +3047,17 @@ function gTorus(R, r, s1, s2) {
   for (let i = 0; i < s1; i++) for (let j = 0; j < s2; j++) { const a = i * s2 + j, b = ((i + 1) % s1) * s2 + j, c = ((i + 1) % s1) * s2 + (j + 1) % s2, e = i * s2 + (j + 1) % s2; t.push([a, b, c], [a, c, e]); }
   return {v, t, ref: 't', R};
 }
+/* flat oval in the XY plane, split into rings so depth sorting stays close to the frame around it (v34: replaces square glass that poked out of round frames) */
+function gDisc(rx, ry, n, rings) {
+  const v = [[0, 0, 0]], t = [];
+  for (let r = 1; r <= rings; r++) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; v.push([Math.cos(a) * rx * r / rings, Math.sin(a) * ry * r / rings, 0]); }
+  for (let i = 0; i < n; i++) t.push([0, 1 + i, 1 + (i + 1) % n]);
+  for (let r = 1; r < rings; r++) { const b0 = 1 + (r - 1) * n, b1 = 1 + r * n; for (let i = 0; i < n; i++) { const j = (i + 1) % n; t.push([b0 + i, b1 + i, b1 + j]); t.push([b0 + i, b1 + j, b0 + j]); } }
+  return {v, t, ref: 'two'};
+}
 function gQuad(w, h) { return {v: [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], t: [[0, 1, 2], [0, 2, 3]], ref: 'two'}; }
 const mesh = () => ({v: [], t: []});
-function add(m, g, xf, col, em) {
+function add(m, g, xf, col, em, bias) {
   const base = m.v.length, two = g.ref === 'two';
   for (const p of g.v) m.v.push(mApply(xf || IDM, p));
   for (const tri of g.t) {
@@ -3062,7 +3070,7 @@ function add(m, g, xf, col, em) {
       if (g.ref === 't') { const l = Math.hypot(cen[0], cen[2]) || 1; ref = [cen[0] / l * g.R, 0, cen[2] / l * g.R]; }
       if (V3.dot(n, V3.sub(cen, ref)) < 0) [b, c] = [c, b];
     }
-    m.t.push([base + a, base + b, base + c, col, em || 0, two ? 1 : 0]);
+    m.t.push([base + a, base + b, base + c, col, em || 0, two ? 1 : 0, bias || 0]);
   }
   return m;
 }
@@ -3114,7 +3122,8 @@ function render3D(ctx, W, H, roots, cam, env) {
         R = col[0] * lr; G = col[1] * lgt; B2 = col[2] * lb;
       }
       if (o.tw) { const T = o.tw; R += (T[0] - R) * T[3]; G += (T[1] - G) * T[3]; B2 += (T[2] - B2) * T[3]; }
-      const depth = -(A[2] + B[2] + C[2]) / 3;
+      /* decals (screens) sit a hair above their surface: nudge them toward the viewer from the front, away from it from behind */
+      const depth = -(A[2] + B[2] + C[2]) / 3 + (t[6] ? (facing > 0 ? t[6] : -t[6]) : 0);
       if (env.fog) { const k = Math.min(1, Math.max(0, (depth - env.fog[0]) / (env.fog[1] - env.fog[0]))); R += (env.fogC[0] - R) * k; G += (env.fogC[1] - G) * k; B2 += (env.fogC[2] - B2) * k; }
       tris.push({l: o.layer, z: depth, p: [cx + foc * A[0] / -A[2], cy - foc * A[1] / -A[2], cx + foc * B[0] / -B[2], cy - foc * B[1] / -B[2], cx + foc * C[0] / -C[2], cy - foc * C[1] / -C[2]],
         c: 'rgb(' + (R > 255 ? 255 : R | 0) + ',' + (G > 255 ? 255 : G | 0) + ',' + (B2 > 255 ? 255 : B2 | 0) + ')'});
@@ -3299,7 +3308,7 @@ function bCollector() {
   add(hm, gSphere(0.172, 12, 6), X(mT(0, 0.33, -0.02), mS(0.94, 0.55, 0.97)), [228, 214, 190]);
   for (const sx of [-1, 1]) {
     add(hm, gTorus(0.045, 0.009, 14, 4), X(mT(sx * 0.065, 0.22, 0.16), mRX(Math.PI / 2)), [210, 170, 70]);
-    add(hm, gQuad(0.08, 0.08), mT(sx * 0.065, 0.22, 0.162), [255, 210, 240], 0.55);
+    add(hm, gDisc(0.041, 0.041, 12, 2), mT(sx * 0.065, 0.22, 0.162), [255, 210, 240], 0.55);
   }
   add(hm, gBox(0.05, 0.008, 0.01), mT(0, 0.225, 0.168), [210, 170, 70]);
   add(hm, gBox(0.1, 0.01, 0.012), mT(0, 0.09, 0.15), [90, 40, 50]);
@@ -3375,16 +3384,16 @@ const PROP_PAL = {
 function propMesh(name) {
   const m = mesh(), alt = (typeof itemAlt === 'function' && itemAlt(name)) ? 1 : 0, P = PROP_PAL[name] ? PROP_PAL[name][alt] : null;
   switch (name) {
-    case 'magnifier': add(m, gTorus(0.07, alt ? 0.016 : 0.012, 16, 5), mRX(Math.PI / 2), P.r); add(m, gQuad(0.13, 0.13), IDM, P.l, P.e); add(m, gCyl(0.014, 0.012, 0.13, 6), mT(0, -0.14, 0), P.h); if (alt) add(m, gSphere(0.016, 6, 4), mT(0, -0.21, 0), P.r); break;
+    case 'magnifier': add(m, gTorus(0.07, alt ? 0.016 : 0.012, 16, 5), mRX(Math.PI / 2), P.r); add(m, gDisc(0.063, 0.063, 16, 3), IDM, P.l, P.e); add(m, gCyl(0.014, 0.012, 0.13, 6), mT(0, -0.14, 0), P.h); if (alt) add(m, gSphere(0.016, 6, 4), mT(0, -0.21, 0), P.r); break;
     case 'beer': add(m, gCyl(0.04, 0.04, 0.13, 12), IDM, P.c); add(m, gCyl(0.041, 0.041, 0.03, 12), mT(0, 0.02, 0), P.b); add(m, gCyl(0.034, 0.04, 0.012, 12), mT(0, 0.07, 0), P.t); break;
     case 'saw': add(m, gBox(0.36, 0.07, 0.004), IDM, P.b); for (let i = 0; i < 12; i++) add(m, gBox(0.014, 0.014, 0.004), X(mT(-0.165 + i * 0.03, -0.04, 0), mRZ(Math.PI / 4)), P.t, P.e); add(m, gBox(0.1, 0.09, 0.03), mT(0.22, 0.01, 0), P.h); break;
     case 'smoke': add(m, gCyl(P.w, P.w, 0.07, 6), mT(0, 0.01, 0), P.p); add(m, gCyl(P.w + 0.0005, P.w + 0.0005, alt ? 0.012 : 0.03, 6), mT(0, alt ? -0.01 : -0.04, 0), P.f); add(m, gCyl(P.w, P.w, 0.008, 6), mT(0, 0.05, 0), P.tip, 1.3); break;
     case 'cuffs': for (const s of [-1, 1]) add(m, gTorus(0.045, 0.009, 14, 4), mT(s * 0.07, 0, 0), P.r, alt ? 0.25 : 0); add(m, gBox(0.05, 0.012, 0.012), IDM, P.c); break;
     case 'inverter': add(m, gCyl(0.05, 0.05, 0.04, 12), mT(0, 0.02, 0), P.a); add(m, gCyl(0.05, 0.05, 0.04, 12), mT(0, -0.02, 0), P.b); add(m, gTorus(0.052, 0.006, 14, 4), IDM, P.r); if (alt) for (const s of [-1, 1]) add(m, gSphere(0.012, 6, 4), mT(s * 0.025, s * 0.02, 0.05), s > 0 ? P.b : P.a); break;
-    case 'phone': add(m, gBox(0.06, 0.1, 0.016), mT(0, -0.05, 0), P.c); add(m, gBox(0.06, 0.1, 0.016), mT(0, 0.05, -0.004), P.c); add(m, gQuad(0.045, 0.06), mT(0, 0.055, 0.0045), P.s, 0.9); for (let i = 0; i < 6; i++) add(m, gBox(0.012, 0.008, 0.004), mT(-0.014 + (i % 3) * 0.014, -0.04 - Math.floor(i / 3) * 0.016, 0.009), P.k); if (alt) add(m, gCyl(0.004, 0.004, 0.06, 4), mT(0.022, 0.13, -0.004), P.k); break;
+    case 'phone': add(m, gBox(0.06, 0.1, 0.016), mT(0, -0.05, 0), P.c); add(m, gBox(0.06, 0.1, 0.016), mT(0, 0.05, -0.004), P.c); add(m, gQuad(0.045, 0.06), mT(0, 0.055, 0.0045), P.s, 0.9, 0.03); for (let i = 0; i < 6; i++) add(m, gBox(0.012, 0.008, 0.004), mT(-0.014 + (i % 3) * 0.014, -0.04 - Math.floor(i / 3) * 0.016, 0.009), P.k); if (alt) add(m, gCyl(0.004, 0.004, 0.06, 4), mT(0.022, 0.13, -0.004), P.k); break;
     case 'pills': add(m, gCyl(0.032, 0.032, 0.08, 10), IDM, P.a); add(m, gCyl(0.035, 0.035, 0.025, 10), mT(0, 0.052, 0), P.c); add(m, gBox(0.05, 0.035, 0.002), mT(0, 0, 0.033), P.l); break;
-    case 'jammer': add(m, gBox(0.09, 0.06, 0.03), IDM, P.c); add(m, gCyl(0.004, 0.004, 0.12, 4), mT(0.03, 0.09, 0), P.a); add(m, gSphere(0.009, 6, 4), mT(0.03, 0.155, 0), P.led, 1.4); add(m, gQuad(0.05, 0.025), mT(-0.01, 0, 0.0155), P.s, 0.8); if (alt) { add(m, gCyl(0.004, 0.004, 0.09, 4), mT(-0.03, 0.075, 0), P.a); add(m, gSphere(0.008, 6, 4), mT(-0.03, 0.125, 0), P.led, 1.4); } break;
-    case 'mirror': add(m, gTorus(0.08, 0.01, 18, 4), X(mRX(Math.PI / 2), mS(1, 1, 1.3)), P.f); add(m, gQuad(0.15, 0.2), IDM, P.g, P.e); add(m, gCyl(0.012, 0.012, 0.12, 6), mT(0, -0.17, 0), P.f); break;
+    case 'jammer': add(m, gBox(0.09, 0.06, 0.03), IDM, P.c); add(m, gCyl(0.004, 0.004, 0.12, 4), mT(0.03, 0.09, 0), P.a); add(m, gSphere(0.009, 6, 4), mT(0.03, 0.155, 0), P.led, 1.4); add(m, gQuad(0.05, 0.025), mT(-0.01, 0, 0.0155), P.s, 0.8, 0.03); if (alt) { add(m, gCyl(0.004, 0.004, 0.09, 4), mT(-0.03, 0.075, 0), P.a); add(m, gSphere(0.008, 6, 4), mT(-0.03, 0.125, 0), P.led, 1.4); } break;
+    case 'mirror': add(m, gTorus(0.08, 0.01, 18, 4), X(mRX(Math.PI / 2), mS(1, 1, 1.3)), P.f); add(m, gDisc(0.073, 0.097, 18, 3), IDM, P.g, P.e); add(m, gCyl(0.012, 0.012, 0.12, 6), mT(0, -0.17, 0), P.f); break;
     case 'pill': add(m, gSphere(0.012, 6, 4), mT(0, 0.01, 0), [220, 40, 40]); add(m, gSphere(0.012, 6, 4), mT(0, -0.01, 0), COL.white); break;
   }
   return O(m);
