@@ -328,3 +328,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #taunt.big{font-size:16px;background:rgba(255,240,214,.98);box-shadow:0 0 0 2px #a8241f,0 8px 26px rgba(0,0,0,.7)}
 .bline{display:block;color:#ffb3a8!important;font-style:italic;font-size:15px;margin-top:6px}
 .lsub .ot{display:block;font-style:normal;color:#ff7a5a;font-weight:700;margin-top:4px;font-size:14px}
+/* v28 peek card */
+#peek{position:absolute;left:50%;top:44%;z-index:80;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;
+  width:min(88%,360px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:rgba(14,12,10,.93);border:1px solid #6b5a2c;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.75);-webkit-user-select:none;user-select:none}
+#peek.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#peek .pk-i{font-size:34px;line-height:1}
+#peek b{display:block;color:var(--gold);font-size:17px;margin-bottom:4px}
+#peek span{display:block;color:#d8cfbb;font-size:13.5px;line-height:1.45;margin-top:3px}
+#peek .pk-f{font-family:ui-monospace,Menlo,monospace;color:#fff;font-size:14px;background:#221d16;border-radius:8px;padding:6px 8px;margin:4px 0 6px;word-break:break-word}
+#peek .tierb{display:inline-block;margin:0 0 2px}
+#b-self,#b-enemy,#evt,#fatep,#boss,#hand .it,#oppitems .oi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
