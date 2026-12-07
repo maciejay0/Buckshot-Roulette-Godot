@@ -48,7 +48,7 @@ function qte(kind, o) {
     const old = $('qte'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'qte'; el.className = 'qte ' + (o.boss ? 'atk' : 'ev');
     el.innerHTML = `<div class="qbox"><div class="qhd"><span class="qi">${o.icon}</span><div><b>${esc(o.title)}</b><small>${esc(o.desc)}</small></div></div>
-      <div class="qins">${auto ? t('qi_auto') : t('qi_' + kind)}</div><div class="qw"></div><div class="qtime"><i></i></div></div>`;
+      <div class="qins">${auto ? t('qi_auto') : t('qi_' + kind)}</div>${auto ? '' : `<div class="qkb">⌨️ ${t('qkb_' + kind)}</div>`}<div class="qw"></div><div class="qtime"><i></i></div></div>`;
     $('app').appendChild(el);
     anim(el.querySelector('.qbox'), [{transform: 'scale(.6)', opacity: 0}, {transform: 'scale(1.04)', opacity: 1, offset: .7}, {transform: 'none', opacity: 1}], 260, {fill: 'none'});
     sfx(o.boss ? 'thud' : 'deal'); buzz(o.boss ? [60, 40, 60] : 30);

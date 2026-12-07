@@ -11,7 +11,7 @@
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v32** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
+Current version: **v33** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
 
 ---
 
@@ -91,6 +91,7 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 ### 6. More
 - **Difficulty:** Easy, Normal and Hard, plus a Twisted mode. Hard aims to be "hard, not hopeless".
 - **Gentle start:** Until you clear the campaign once, stages 1–2 only use simple events and the Tactician stays out of them.
+- **Every screen:** layouts for phones (portrait and landscape), tablets and desktops; keyboard play on desktop (Q / E to shoot, number keys for items, Space and arrows for QTEs); installable to the home screen or desktop and playable offline.
 - **Power saving mode:** Caps at about 30 FPS and turns off some lighting effects for low-end phones.
 - Chinese / English / Japanese UI, autosave, and Continue from the main menu.
 
@@ -129,7 +130,7 @@ See [web/README.md](web/README.md) for details (in Chinese).
 ## 📁 Repository layout
 | Path | Contents |
 | :--- | :--- |
-| `web/` | **Current web edition v32**: playable `index.html`, `src/` source code, build script |
+| `web/` | **Current web edition v33**: playable `index.html`, `src/` source code, build script |
 | `恶魔轮盘/buckshot-roguelike/` | Godot prototype |
 | `恶魔轮盘日志/` | Earlier web versions, design notes, icons and sound files |
 

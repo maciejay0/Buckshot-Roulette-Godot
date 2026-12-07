@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0a0909"><title>恶魔轮盘 · Buckshot Reborn</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="恶魔轮盘"><meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
@@ -417,6 +418,66 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hubg button:active{border-color:var(--gold)}
 .setl{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:6px}
 .setl .hint{text-align:left;width:100%}
+/* ---------- v33 platforms ---------- */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-touch-callout:none;touch-action:manipulation}
+#app{height:100vh;height:calc(var(--vh,1vh)*100);height:100dvh;
+  padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));
+  padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.ov{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+#toast{top:max(12px,env(safe-area-inset-top))}
+.keys{width:100%;text-align:left;font-size:12.5px;color:#cfc5b2;display:flex;flex-direction:column;gap:4px;background:#121010;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.qkb{display:none;font-size:12px;color:var(--dim)}
+.fine .qkb{display:block}
+/* key hints for mouse/keyboard devices */
+.fine #hand{counter-reset:it}
+.fine #hand .it[data-k]{counter-increment:it}
+.fine #hand .it[data-k]:nth-child(-n+9)::before{content:counter(it);position:absolute;left:4px;top:2px;font-size:10px;color:var(--dim);font-family:Oswald,system-ui,sans-serif}
+.fine #b-self::after,.fine #b-enemy::after{position:absolute;top:5px;right:8px;font-size:11px;opacity:.6;font-family:Oswald,system-ui,sans-serif}
+.fine #b-self::after{content:'Q'}.fine #b-enemy::after{content:'E'}
+.fine #b-self,.fine #b-enemy{position:relative}
+.fine .ov{counter-reset:cd}
+.fine .ov button.card:not([disabled]){counter-increment:cd}
+.fine .ov button.card:not([disabled]):nth-of-type(-n+9)::after{content:counter(cd);position:absolute;right:10px;bottom:6px;font-size:11px;color:var(--dim);font-family:Oswald,system-ui,sans-serif}
+.fine button:hover{filter:brightness(1.12)}
+/* wide screens and landscape: table on the left, everything you touch on the right */
+@media (orientation:landscape) and (min-width:640px){
+  #app{max-width:1280px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);grid-template-rows:auto auto 1fr auto;
+    grid-template-areas:"table top" "table boss" "table gap" "table dock";column-gap:14px;row-gap:8px}
+  #app>.top{grid-area:top}#app>#boss{grid-area:boss}#app>#table{grid-area:table;min-height:0}#app>#dock{grid-area:dock}
+  #sheet{bottom:calc(100% + 8px)}
+  .ov{align-items:center}
+  .mtop{min-height:auto;padding-top:8px}
+}
+@media (orientation:landscape) and (min-width:640px) and (min-height:700px){
+  #app{grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr)}
+  .act{height:72px;font-size:19px}
+  .it{height:58px}
+}
+/* phones held sideways: very little height */
+@media (orientation:landscape) and (max-height:500px){
+  #app{row-gap:6px}
+  .boss{padding:6px 9px}.avatar{width:34px;height:34px}
+  .it{height:42px}#hand{min-height:42px;gap:4px}
+  .act{height:50px;font-size:15px}.act small{font-size:10px}
+  .me{padding:2px 4px}
+  .mtop{padding-top:4px}.mtitle{font-size:34px!important}.mtag{display:none}
+  .mpanel{gap:6px;padding-top:6px}.mbtn{min-height:44px}.mbtn.big{min-height:48px}.mcats button{min-height:52px}.modes button{min-height:40px}
+  .ov{gap:8px;padding-top:max(10px,env(safe-area-inset-top))}
+  .qw{min-height:110px}.qring,.qmash{width:110px;height:110px}.qmeter{height:110px}
+}
+/* the menu in landscape: title left, buttons right */
+@media (orientation:landscape) and (min-width:640px){
+  #ov-menu.show{display:grid;grid-template-columns:1fr minmax(320px,420px);align-items:center;column-gap:24px}
+  #ov-menu .mtop{grid-column:1}#ov-menu .mpanel{grid-column:2;margin-top:0}
+}
+#sidelog{display:none}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  #app>#sidelog{grid-area:gap;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:#bdb5a5;text-align:left;
+    -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+  #sidelog .slh{font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:2px}
+  #sidelog .sl{line-height:1.35}#sidelog .sl.new{color:#fff}
+}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -431,6 +492,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
     <div class="bhp"><div class="hpbig h"><span id="hp2n"></span></div><div class="pips" id="hp2"></div></div>
     <div class="bitems" id="oppitems"></div>
   </button>
+  <div id="sidelog"></div>
   <div id="table">
     <canvas id="scene" width="340" height="380"></canvas>
     <button class="fatepill" id="fatep"></button>
@@ -492,7 +554,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v32';
+const VERSION = 'v33';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -2506,6 +2568,35 @@ Object.assign(TEXT.ja, {
   set_qte_d: 'ゆるめ：判定が広い。自動：操作なしで常に「成功」扱い（パーフェクトの報酬はなく、失敗もしない）。',
   qr_crate_p: '箱が開いた：アーマー+1、アイテム+1', qr_crate_g: '箱が開いた：アーマー+1', qr_shovel_p: '弾き返した：相手のアーマー−1'
 });
+/* ---------- v33 strings: install / offline, keyboard help ---------- */
+Object.assign(TEXT.zh, {
+  sub: 'BUCKSHOT REBORN · v33',
+  pwa_lbl: '安装到设备', pwa_install: '📲 安装到主屏幕 / 桌面', pwa_d: '安装后像 App 一样全屏打开，断网也能玩。',
+  pwa_ios: 'iPhone / iPad：在 Safari 里点「分享」→「添加到主屏幕」，之后就能全屏打开、断网也能玩。',
+  pwa_other: '在支持的浏览器（Chrome、Edge、安卓浏览器）里，地址栏或菜单里会有「安装」选项；装好后断网也能玩。', pwa_installed: '已经以 App 方式打开。', pwa_done: '已安装',
+  keys_lbl: '键盘', keys_shoot: 'Q 打自己 · E 打恶魔', keys_items: '1–9 选道具，再按一次（或回车 / 空格）使用 · F 熔炉',
+  keys_misc: 'B 构筑 · M 静音 · Esc 关闭', keys_qte: 'QTE：空格 / 回车点击或按住，方向键 / WASD 输入箭头', keys_menu: '菜单里：数字键选卡片，Esc 返回，回车确认',
+  qkb_ring: '空格 / 回车', qkb_mash: '连按空格', qkb_seq: '方向键或 WASD', qkb_hold: '按住空格，松开'
+});
+Object.assign(TEXT.en, {
+  sub: 'BUCKSHOT REBORN · v33',
+  pwa_lbl: 'Install', pwa_install: '📲 Install to home screen / desktop', pwa_d: 'Opens full screen like an app and works offline.',
+  pwa_ios: 'iPhone / iPad: in Safari tap Share → "Add to Home Screen". It then opens full screen and works offline.',
+  pwa_other: 'In supporting browsers (Chrome, Edge, Android browsers) look for "Install" in the address bar or menu; once installed it works offline.', pwa_installed: 'Running as an installed app.', pwa_done: 'Installed',
+  keys_lbl: 'Keyboard', keys_shoot: 'Q shoot yourself · E shoot the demon', keys_items: '1–9 pick an item, press again (or Enter / Space) to use · F forge',
+  keys_misc: 'B build · M mute · Esc close', keys_qte: 'QTE: Space / Enter to tap or hold, arrow keys / WASD for arrows', keys_menu: 'Menus: number keys pick a card, Esc goes back, Enter confirms',
+  qkb_ring: 'Space / Enter', qkb_mash: 'Mash Space', qkb_seq: 'Arrow keys or WASD', qkb_hold: 'Hold Space, release'
+});
+Object.assign(TEXT.ja, {
+  sub: 'BUCKSHOT REBORN · v33',
+  pwa_lbl: 'インストール', pwa_install: '📲 ホーム画面 / デスクトップに追加', pwa_d: 'アプリのように全画面で開き、オフラインでも遊べる。',
+  pwa_ios: 'iPhone / iPad：Safari の「共有」→「ホーム画面に追加」。全画面で開き、オフラインでも遊べる。',
+  pwa_other: '対応ブラウザ（Chrome、Edge、Android のブラウザ）では、アドレスバーかメニューに「インストール」がある。入れればオフラインでも遊べる。', pwa_installed: 'アプリとして起動中。', pwa_done: 'インストールした',
+  keys_lbl: 'キーボード', keys_shoot: 'Q 自分を撃つ · E 悪魔を撃つ', keys_items: '1〜9 でアイテムを選び、もう一度（または Enter / Space）で使う · F 溶鉱炉',
+  keys_misc: 'B ビルド · M ミュート · Esc 閉じる', keys_qte: 'QTE：Space / Enter でタップや長押し、矢印キー / WASD で方向', keys_menu: 'メニュー：数字キーでカードを選ぶ、Esc で戻る、Enter で決定',
+  qkb_ring: 'Space / Enter', qkb_mash: 'Space を連打', qkb_seq: '矢印キーか WASD', qkb_hold: 'Space を押して離す'
+});
+TEXT.zh.log_title = '最近发生'; TEXT.en.log_title = 'Recent'; TEXT.ja.log_title = '最近の出来事';
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -2835,9 +2926,11 @@ function add(m, g, xf, col, em) {
 }
 function limb(m, p0, p1, r0, r1, col, seg) { add(m, gCyl(r1, r0, V3.len(V3.sub(p1, p0)), seg || 8), mLimb(p0, p1), col); }
 function O(m, parent, layer) {
-  const o = {mesh: m || null, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1], vis: true, kids: [], tint: null, layer: layer || 1};
+  const o = {mesh: m || null, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1], vis: true, kids: [], tint: null, layer: layer === undefined ? 1 : layer};
   if (parent) parent.kids.push(o); return o;
 }
+/* draw order: table 0 → shadows 0.5 → seated demon 0.7 → gun, props, shells 1 (big table triangles must never paint over the gun) */
+function setLayer(o, l) { o.layer = l; for (const k of o.kids) setLayer(k, l); }
 function walk(o, pm, out, tint) {
   if (!o.vis) return;
   const m = mMul(pm, X(mT(o.pos[0], o.pos[1], o.pos[2]), mRY(o.rot[1]), mRZ(o.rot[2]), mRX(o.rot[0]), mS(o.scl[0], o.scl[1], o.scl[2])));
@@ -3227,8 +3320,9 @@ function setHands(pid) {
 }
 function setBoss(id) {
   SC.dying = false;
-  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
+  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
+  setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
   { const m = mesh(); for (const x of [-0.25, 0.25]) add(m, gCyl(1, 1, 0.002, 12), X(mT(x, 0.752, -0.82), mS(0.11, 1, 0.08)), SHADOW); SC.handShadow = O(m, null, 0.5); }
   setRage(!!(S && S.boss && S.boss.phase2));
@@ -3621,6 +3715,7 @@ function bossCineLoop(cv, tok, mode) {
 async function bossDeathAnim() {
   const B = SC.boss; if (!B || !FXON()) return;
   SC.dying = true; SC.rage = false; sfx('hurt'); buzz([60, 40, 120]);
+  setLayer(B.root, 0); // falling back behind the table: sort it against the table again
   const e0 = B.eye.slice(), dir = Math.random() < 0.5 ? -1 : 1;
   await tween(320, k => { B.root.rot = [0.1 * Math.sin(k * Math.PI), 0, dir * 0.08 * k]; B.root.pos = [0, -0.03 * k, -1.45]; });
   await wait(260);
@@ -5145,6 +5240,7 @@ function render() {
   if (S.boss.id === 'dealer' && S.boss.rule) st.push(['r', S.boss.phase3 ? t('st_rule', {r: '$dr_' + S.boss.rule}) : t('st_rule_next', {r: '$dr_' + S.boss.rule})]);
   $('status').innerHTML = st.map(([c, x]) => `<span class="st ${c}">${esc(x)}</span>`).join('');
   const vl = visibleLog();
+  renderSideLog(vl);
   $('info').innerHTML = vl[0] ? `${esc(t(vl[0].k, vl[0].p))}${vl[1] ? `<small>${esc(t(vl[1].k, vl[1].p))}</small>` : ''}` : '';
   const inv = S.items[v] || emptyInv(), owned = ITEMS.filter(x => inv[x] > 0).sort((a, c) => ITEM_TIER[c] - ITEM_TIER[a]);
   const handKey = owned.map(x => x + inv[x]).join(',') + '|' + sel + '|' + v + '|' + forgeSel.join('') + '|' + forgeLeft() + '|' + S.turn;
@@ -5227,7 +5323,7 @@ function qte(kind, o) {
     const old = $('qte'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'qte'; el.className = 'qte ' + (o.boss ? 'atk' : 'ev');
     el.innerHTML = `<div class="qbox"><div class="qhd"><span class="qi">${o.icon}</span><div><b>${esc(o.title)}</b><small>${esc(o.desc)}</small></div></div>
-      <div class="qins">${auto ? t('qi_auto') : t('qi_' + kind)}</div><div class="qw"></div><div class="qtime"><i></i></div></div>`;
+      <div class="qins">${auto ? t('qi_auto') : t('qi_' + kind)}</div>${auto ? '' : `<div class="qkb">⌨️ ${t('qkb_' + kind)}</div>`}<div class="qw"></div><div class="qtime"><i></i></div></div>`;
     $('app').appendChild(el);
     anim(el.querySelector('.qbox'), [{transform: 'scale(.6)', opacity: 0}, {transform: 'scale(1.04)', opacity: 1, offset: .7}, {transform: 'none', opacity: 1}], 260, {fill: 'none'});
     sfx(o.boss ? 'thud' : 'deal'); buzz(o.boss ? [60, 40, 60] : 30);
@@ -5411,6 +5507,7 @@ function showSettings() {
       <div class="msec">🗣 ${t('set_voice')}</div>${seg('s-voice', voices, voiceMode)}
       <div class="msec">⚡ ${t('set_qte')}</div>${seg('s-qte', [['normal', t('qm_normal')], ['easy', t('qm_easy')], ['auto', t('qm_auto')]], qteMode)}<div class="hint">${t('set_qte_d')}</div>
       <div class="msec">🔋 ${t('set_power')}</div>${seg('s-power', [['0', t('set_off')], ['1', t('set_on')]], LOWPOWER ? '1' : '0')}<div class="hint">${t('set_power_d')}</div>
+      ${installBlock()}${keysBlock()}
     </div>
     <button class="mbtn" id="hub-back">${t('back')}</button>`);
   const on = (id, fn) => $(id).querySelectorAll('[data-v]').forEach(b => b.onclick = () => { fn(b.dataset.v); showSettings(); });
@@ -5422,7 +5519,132 @@ function showSettings() {
   });
   on('s-qte', v => { qteMode = v; store.set('br_qte', qteMode); });
   on('s-power', v => { LOWPOWER = v === '1'; store.set('br_lowpower', LOWPOWER); });
+  bindInstall();
   $('hub-back').onclick = () => renderMenu();
+}
+/* ---------- v33: platforms — keyboard, iOS/Android quirks, back button, PWA install/offline ---------- */
+const FINE = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+document.documentElement.classList.toggle('fine', FINE);
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+
+/* viewport height for browsers without dvh (older iOS Safari): --vh follows the visible height */
+function setVh() { document.documentElement.style.setProperty('--vh', (window.innerHeight / 100) + 'px'); }
+setVh(); window.addEventListener('resize', setVh); window.addEventListener('orientationchange', () => setTimeout(setVh, 300));
+
+/* audio: iOS/Android only start sound inside a user gesture; unlock on the first one, pause when hidden */
+const unlockAudio = () => { audioInit(); try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} };
+['pointerdown', 'touchend', 'keydown'].forEach(n => document.addEventListener(n, unlockAudio, {passive: true}));
+document.addEventListener('visibilitychange', () => {
+  try {
+    if (document.hidden) { if (actx) actx.suspend(); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (S && !S.over && S.phase === 'play') save(); }
+    else if (actx && sound) actx.resume();
+  } catch (e) {}
+});
+/* no pinch / double-tap zoom on iOS (it ignores user-scalable=no) */
+document.addEventListener('gesturestart', e => e.preventDefault());
+/* double-tap zoom is turned off by touch-action: manipulation in the CSS, so fast repeated taps still register */
+
+/* ---------- keyboard ---------- */
+const KEY_DIR = {ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, KeyA: 0, KeyW: 1, KeyD: 2, KeyS: 3};
+const press = el => { if (el) el.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 1, pointerType: 'mouse'})); };
+const release = el => { if (el) el.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 1, pointerType: 'mouse'})); };
+function topOverlay() {
+  const list = [...document.querySelectorAll('.ov.show')];
+  if ($('cine').classList.contains('show')) return $('cine');
+  return list.length ? list[list.length - 1] : null;
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.code, q = $('qte');
+  /* QTE first: space / enter / arrows */
+  if (q && !q.classList.contains('done')) {
+    const sp = k === 'Space' || k === 'Enter' || k === 'NumpadEnter';
+    if (sp && !e.repeat) { press(q.querySelector('.qring') || q.querySelector('.qmash') || q.querySelector('.qhold')); e.preventDefault(); }
+    if (k in KEY_DIR && !e.repeat) { press(q.querySelector(`.qpad [data-d="${KEY_DIR[k]}"]`)); e.preventDefault(); }
+    return;
+  }
+  const ov = topOverlay();
+  if (ov) {
+    if (ov.id === 'cine') { if (sp(k)) { skipCine(); e.preventDefault(); } return; }
+    if (k === 'Escape' || k === 'Backspace') {
+      const b = ov.querySelector('[data-close],#su-back,#hub-back,#d-back,#c-back,#t-back,#st-back,#e-menu');
+      if (b) { b.click(); e.preventDefault(); }
+      return;
+    }
+    const n = digit(k);
+    if (n) { const cards = [...ov.querySelectorAll('button.card:not([disabled]),.hubg button,.mcats button')]; if (cards[n - 1]) { cards[n - 1].click(); e.preventDefault(); } return; }
+    if (k === 'Enter' || k === 'NumpadEnter') { const b = ov.querySelector('#m-cont,#m-camp,#su-go,#d-go,#enc-go,#e-again,#h-go'); if (b) { b.click(); e.preventDefault(); } }
+    return;
+  }
+  if (!S) return;
+  /* in a duel */
+  if (k === 'KeyM') { $('b-snd').click(); return; }
+  if (k === 'KeyB') { showBuild(); return; }
+  if (k === 'Escape') { if (sel) { sel = null; forgeSel = []; render(); } return; }
+  if (!canAct()) return;
+  if ((k === 'KeyQ' || k === 'KeyZ') && !e.repeat) { fire('self'); e.preventDefault(); return; }
+  if ((k === 'KeyE' || k === 'KeyX') && !e.repeat) { fire('enemy'); e.preventDefault(); return; }
+  if (k === 'KeyF') { openSheet('forge'); return; }
+  if ((k === 'Enter' || k === 'NumpadEnter' || k === 'Space') && sel) { const u = $('sh-use') || $('sh-forge'); if (u && !u.disabled) u.click(); e.preventDefault(); return; }
+  const n = digit(k);
+  if (n) {
+    const items = [...$('hand').querySelectorAll('.it[data-k]')], it = items[n - 1];
+    if (!it) return;
+    if (sel === it.dataset.k && sel !== 'forge') { const u = $('sh-use'); if (u && !u.disabled) u.click(); }
+    else tapItem(it.dataset.k);
+    e.preventDefault();
+  }
+});
+document.addEventListener('keyup', e => {
+  const q = $('qte');
+  if (q && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) release(q.querySelector('.qhold'));
+});
+function digit(code) { const m = /^(Digit|Numpad)([1-9])$/.exec(code); return m ? +m[2] : 0; }
+function sp(code) { return code === 'Space' || code === 'Enter' || code === 'Escape' || code === 'NumpadEnter'; }
+
+/* ---------- Android back button / browser back: close the top layer instead of leaving ---------- */
+try { history.replaceState({br: 'root'}, ''); history.pushState({br: 'game'}, ''); } catch (e) {}
+window.addEventListener('popstate', () => {
+  const q = $('qte');
+  if (q) { try { history.pushState({br: 'game'}, ''); } catch (e) {} return; }
+  const ov = topOverlay();
+  let handled = false;
+  if (ov && ov.id !== 'ov-menu' && ov.id !== 'cine') {
+    const b = ov.querySelector('[data-close],#su-back,#hub-back,#d-back,#c-back,#t-back,#st-back,#e-menu');
+    if (b) { b.click(); handled = true; }
+  } else if (S && sel) { sel = null; forgeSel = []; render(); handled = true; }
+  else if (S && !$('ov-menu').classList.contains('show') && !(ov && ov.id === 'cine')) { exitGame(); handled = true; }
+  if (handled) { try { history.pushState({br: 'game'}, ''); } catch (e) {} }
+});
+
+/* ---------- PWA: offline cache + install button ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if ($('ov-hub').classList.contains('show') && $('s-lang')) showSettings(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('📲 ' + t('pwa_done')); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+/* settings block: install / add-to-home-screen hint */
+function installBlock() {
+  if (STANDALONE) return `<div class="msec">📲 ${t('pwa_lbl')}</div><div class="hint">${t('pwa_installed')}</div>`;
+  if (installEvt) return `<div class="msec">📲 ${t('pwa_lbl')}</div><button class="mbtn go" id="s-install">${t('pwa_install')}</button><div class="hint">${t('pwa_d')}</div>`;
+  if (IS_IOS) return `<div class="msec">📲 ${t('pwa_lbl')}</div><div class="hint">${t('pwa_ios')}</div>`;
+  return `<div class="msec">📲 ${t('pwa_lbl')}</div><div class="hint">${t('pwa_other')}</div>`;
+}
+function bindInstall() {
+  const b = $('s-install'); if (!b) return;
+  b.onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; showSettings(); };
+}
+/* keyboard help shown in settings on devices with a mouse */
+function keysBlock() {
+  if (!FINE) return '';
+  return `<div class="msec">⌨️ ${t('keys_lbl')}</div><div class="keys">${['keys_shoot', 'keys_items', 'keys_misc', 'keys_qte', 'keys_menu'].map(k => `<div>${t(k)}</div>`).join('')}</div>`;
+}
+/* wide layouts: the free space in the right column shows the recent log */
+function renderSideLog(vl) {
+  const el = $('sidelog'); if (!el || !el.offsetParent) return;
+  el.innerHTML = `<div class="slh">${t('log_title')}</div>` + vl.slice(0, 10).map((e, i) => `<div class="sl ${i ? '' : 'new'}">${esc(t(e.k, e.p))}</div>`).join('');
 }
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, endless, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
@@ -5714,7 +5936,7 @@ function advRules() {
     <h3>${t('m_endless')}</h3><ol class="rules">${TEXT[lang].rb_endless.map(x => `<li>${x}</li>`).join('')}</ol>`;
 }
 
-window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
+window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), portrait: (cv, id) => renderPortrait(cv, id), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
 if (!TEXT[lang]) lang = 'zh';
 document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();

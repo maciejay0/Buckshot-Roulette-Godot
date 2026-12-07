@@ -1507,6 +1507,7 @@ function render() {
   if (S.boss.id === 'dealer' && S.boss.rule) st.push(['r', S.boss.phase3 ? t('st_rule', {r: '$dr_' + S.boss.rule}) : t('st_rule_next', {r: '$dr_' + S.boss.rule})]);
   $('status').innerHTML = st.map(([c, x]) => `<span class="st ${c}">${esc(x)}</span>`).join('');
   const vl = visibleLog();
+  renderSideLog(vl);
   $('info').innerHTML = vl[0] ? `${esc(t(vl[0].k, vl[0].p))}${vl[1] ? `<small>${esc(t(vl[1].k, vl[1].p))}</small>` : ''}` : '';
   const inv = S.items[v] || emptyInv(), owned = ITEMS.filter(x => inv[x] > 0).sort((a, c) => ITEM_TIER[c] - ITEM_TIER[a]);
   const handKey = owned.map(x => x + inv[x]).join(',') + '|' + sel + '|' + v + '|' + forgeSel.join('') + '|' + forgeLeft() + '|' + S.turn;

@@ -73,9 +73,11 @@ function add(m, g, xf, col, em) {
 }
 function limb(m, p0, p1, r0, r1, col, seg) { add(m, gCyl(r1, r0, V3.len(V3.sub(p1, p0)), seg || 8), mLimb(p0, p1), col); }
 function O(m, parent, layer) {
-  const o = {mesh: m || null, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1], vis: true, kids: [], tint: null, layer: layer || 1};
+  const o = {mesh: m || null, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1], vis: true, kids: [], tint: null, layer: layer === undefined ? 1 : layer};
   if (parent) parent.kids.push(o); return o;
 }
+/* draw order: table 0 → shadows 0.5 → seated demon 0.7 → gun, props, shells 1 (big table triangles must never paint over the gun) */
+function setLayer(o, l) { o.layer = l; for (const k of o.kids) setLayer(k, l); }
 function walk(o, pm, out, tint) {
   if (!o.vis) return;
   const m = mMul(pm, X(mT(o.pos[0], o.pos[1], o.pos[2]), mRY(o.rot[1]), mRZ(o.rot[2]), mRX(o.rot[0]), mS(o.scl[0], o.scl[1], o.scl[2])));
