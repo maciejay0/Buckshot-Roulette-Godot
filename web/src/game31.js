@@ -48,6 +48,7 @@ function showSettings() {
       <div class="msec">🗣 ${t('set_voice')}</div>${seg('s-voice', voices, voiceMode)}
       <div class="msec">⚡ ${t('set_qte')}</div>${seg('s-qte', [['normal', t('qm_normal')], ['easy', t('qm_easy')], ['auto', t('qm_auto')]], qteMode)}<div class="hint">${t('set_qte_d')}</div>
       <div class="msec">🔋 ${t('set_power')}</div>${seg('s-power', [['0', t('set_off')], ['1', t('set_on')]], LOWPOWER ? '1' : '0')}<div class="hint">${t('set_power_d')}</div>
+      ${installBlock()}${keysBlock()}
     </div>
     <button class="mbtn" id="hub-back">${t('back')}</button>`);
   const on = (id, fn) => $(id).querySelectorAll('[data-v]').forEach(b => b.onclick = () => { fn(b.dataset.v); showSettings(); });
@@ -59,5 +60,6 @@ function showSettings() {
   });
   on('s-qte', v => { qteMode = v; store.set('br_qte', qteMode); });
   on('s-power', v => { LOWPOWER = v === '1'; store.set('br_lowpower', LOWPOWER); });
+  bindInstall();
   $('hub-back').onclick = () => renderMenu();
 }
