@@ -237,6 +237,7 @@ function replayLines(e) {
     if (x[0] === 'S') out.push(`<div class="rp ${x[3] ? 'l' : 'b'}">${x[1] === 1 ? '🙂' : '😈'} ${t(x[2] ? 'rp_self' : 'rp_enemy', {w: who(x[1], e.b)})} → ${x[3] ? '● ' + t('live') + (x[4] ? ' −' + x[4] : '') : '○ ' + t('blank')}${x[5] ? ' ' + AMMO[x[5]] : ''}</div>`);
     if (x[0] === 'I') out.push(`<div class="rp i">${x[1] === 1 ? '🙂' : '😈'} ${t('rp_item', {w: who(x[1], e.b), i: ICON[x[2]] + t('i_' + x[2])})}</div>`);
     if (x[0] === 'P') out.push(`<div class="rp l">☠️ ${t('log_poison_tick', {who: who(x[1], e.b)})}</div>`);
+    if (x[0] === 'Q') out.push(`<div class="rp q">⚡ ${x[1] === 1 ? '' : t('b_' + e.b) + ' · '}${t('qt_' + x[2])} → ${t('qres_' + x[3])}</div>`);
     if (x[0] === 'E') out.push(`<div class="rp e">⚠️ ${x[1] === 'phase3' ? t('ph3_title') : t('enrage_title')}</div>`);
   }
   return out.join('');
@@ -255,6 +256,7 @@ function showStats(view) {
         <div><b>${stats.duels}</b><small>${t('sx_duels')}</small></div><div><b>${pct}%</b><small>${t('sx_wr')}</small></div>
         <div><b>${stats.bestStreak}</b><small>${t('sx_streak')}</small></div><div><b>${stats.clears || 0}</b><small>${t('sx_clears')}</small></div>
         <div><b>${stats.endBest || 0}</b><small>${t('sx_endless')}</small></div><div><b>${stats.elites || 0}</b><small>${t('sx_elites')}</small></div>
+        <div><b>${stats.qteN || 0}</b><small>${t('sx_qte')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteP || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtep')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteF || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtef')}</small></div>
       </div>
       <h3>${t('sx_school')}</h3><div class="kvs">${top(stats.school, k => (TALENTS.find(x => x.id === k) || {icon: '?'}).icon + t('t_' + k))}</div>
       <h3>${t('sx_dboss')}</h3><div class="kvs">${top(stats.dboss, k => BOSSES[k].icon + t('b_' + k))}</div>
@@ -283,10 +285,11 @@ function advRules() {
     <h3>${t('gun_lbl')}</h3><div class="list">${Object.keys(GUN_MODS).filter(g => g !== 'none').map(g => row(GUN_MODS[g], t('gm_' + g), t('gmd_' + g))).join('')}</div>
     <h3>${t('mem_lbl')}</h3><p class="stats" style="text-align:left">${t('mem_lead')}</p><div class="list">${Object.keys(MEMORY).map(m => row(MEMORY[m], t('mem_' + m) + ' ≥' + MEM_TH[m], t('memd_' + m))).join('')}</div>
     <h3>${t('dr_lbl')}</h3><p class="stats" style="text-align:left">${t('dr_lead')}</p><div class="list">${DEALER_RULES.map(r => row('🃏', t('dr_' + r), t('drd_' + r))).join('')}</div>
+    ${qteRules()}
     <h3>${t('m_endless')}</h3><ol class="rules">${TEXT[lang].rb_endless.map(x => `<li>${x}</li>`).join('')}</ol>`;
 }
 
-window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad()};
+window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
 if (!TEXT[lang]) lang = 'zh';
 document.documentElement.lang = HTML_LANG[lang];
 applyCos(); render(); renderMenu();
