@@ -49,7 +49,7 @@ function nextBossId() {
 }
 const stageLabel = () => !S ? '' : S.kind === 'endless' ? t('round_fmt', {n: S.stage}) : S.stage >= 6 ? t('stage_hidden') : t('stage_fmt', {n: S.stage});
 /* demon memory: what you leaned on in this duel → the next demon adapts (70%) */
-const MEM_TH = {self: 3, mag: 2, saw: 2, heal: 2, deal: 1};
+const MEM_TH = {self: 3, mag: 2, saw: 2, heal: 3, deal: 1};
 function learnFrom(m) {
   if (!m) return null;
   let best = null, sc = 0;
@@ -123,7 +123,7 @@ function showRoute() {
 function chooseRoute(n) {
   if (!S || S.phase !== 'route') return;
   S.path.push(n); S.routeOpts = null; hide('ov-route'); sfx('item');
-  if (n !== 'battle') heal(1, stageHeal());
+  if (n !== 'battle' && n !== 'clinic') heal(1, stageHeal());
   if (n === 'battle') { S.battleBonus = true; return toNextDuel(); }
   if (n === 'elite') { S.elite = pick(ELITE_PASSIVES); return toNextDuel(); }
   let e = n === 'shop' ? 'merchant' : n === 'clinic' ? 'clinic' : pick(MYSTERY_ENC);

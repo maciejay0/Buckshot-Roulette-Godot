@@ -103,10 +103,10 @@ function dealCount(pid) {
   if (S.mode === 'pvp') return 3;
   const ars = S.fate === 'arsenal' ? 2 : 0;
   const hex = S.hexOn ? 1 : 0;
-  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(0, n + (S.rel.bag || 0) + ars - hex); }
+  if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(1, n + (S.rel.bag || 0) + ars - hex); }
   let n = DIFF[S.diff].bItems[si()]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
   if (endTier() >= 4) n++; if (S.rules && S.rules.bossItem) n += S.rules.bossItem; if (S.boss.elite === 'stocked') n++; if (S.boss.id === 'pale') n += 2;
-  return Math.max(0, n + ars - hex);
+  return Math.max(1, n + ars - hex);
 }
 const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && (BR('sharp') || (S.boss && S.boss.elite === 'sharp')))) ? 3 : 2;
 const fateHp = f => f === 'bloodmoon' ? 2 : f === 'glass' ? -2 : 0;
@@ -210,7 +210,7 @@ function bindTabs(id, key, fn) { $(id).querySelectorAll('[data-tab]').forEach(b 
 /* rules: generated from the game's own data so they never drift */
 function showRules() {
   const tab = tabSel.rules, L = TEXT[lang];
-  const pct = x => Math.round(x * 100) + '%';
+  const pct = x => Math.round(x * 100) + '%', pct1 = x => (Math.round(x * 1000) / 10).toFixed(1) + '%';
   let body = '';
   if (tab === 'basic') body = `<ol class="rules">${L.rb_basic.map(x => `<li>${x}</li>`).join('')}</ol>`;
   if (tab === 'dmg') {
@@ -219,9 +219,9 @@ function showRules() {
       ${Object.keys(DIFF).map(d => { const x = DIFF[d]; return `<tr><td>${t('diff_' + d)}</td><td>${x.php}</td><td>${x.boss.join('/')}</td><td>${x.heal >= 99 ? t('reward_full') : '+' + x.heal}</td><td>${x.pItems} / ${x.bItems[0]}${x.bItems[4] !== x.bItems[0] ? '→' + x.bItems[4] : ''}</td><td>${pct(x.mist[0])}→${pct(x.mist[4])}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
-  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct(ITEM_CHANCE[k])}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
+  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: TIER_W[ITEM_TIER[k]]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
   if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => b === 'pale' && !seen.boss.includes('pale') ? `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b><span class="d">${t('pale_hint')}</span></div></div>` : `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : b === 'pale' ? t('lb_hidden') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
-  if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct(w / tot)}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('rb_ev_note')}</p>`; }
+  if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct1(w / tot)} · ${t('weight_n', {n: w})}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('weight_note')} ${t('rb_ev_note')}</p>`; }
   if (tab === 'build') body = `<p class="stats">${t('rb_build_lead')}</p>
     <h3>${t('talent_lbl')}</h3><div class="list">${TALENTS.map(x => `<div class="row2"><span class="ri">${x.icon}</span><div><b>${t('t_' + x.id)}</b> ${tagChip(TALENT_TAG[x.id], ' +1')}<span class="d">${t('td_' + x.id)}</span></div></div>`).join('')}</div>
     <h3>${t('fate_lbl')}</h3><div class="list">${Object.keys(FATES).map(f => `<div class="row2"><span class="ri">${FATES[f]}</span><div><b>${t('f_' + f)}</b><span class="d">${t('fd_' + f)}</span></div></div>`).join('')}</div>
@@ -1234,7 +1234,7 @@ function resolveEnc(o) {
     if (Math.random() < 0.5) { const r = rollRelics(1, {rare: true})[0] || rollRelics(1)[0]; if (r) { applyRelic(r); return encResult(t('res_win', {r: t('rl_' + r)})); } }
     S.hp[1] = Math.max(1, S.hp[1] - 2); sfx('hurt'); return encResult(t('res_lose'));
   }
-  if (e === 'clinic') { if (o === 'heal') { S.hp[1] = S.maxHp[1]; return encResult(t('res_heal')); } S.maxHp[1]++; heal(1, 1); return encResult(t('res_maxhp')); }
+  if (e === 'clinic') { if (o === 'heal') { S.hp[1] = S.maxHp[1]; return encResult(t('res_heal')); } heal(1, stageHeal()); S.maxHp[1]++; heal(1, 1); return encResult(t('res_maxhp_heal')); }
   if (e === 'pact') { S.pact = (S.pact || 0) + 1; return relPick('legend'); }
   if (e === 'armory') { if (o === 'haul') { S.box += 4; return encResult(t('res_box')); } const r = rollRelics(1, {common: true})[0]; if (r) { applyRelic(r); return encResult(t('res_got', {r: t('rl_' + r)})); } S.box += 4; return encResult(t('res_box')); }
   if (e === 'shrine') {

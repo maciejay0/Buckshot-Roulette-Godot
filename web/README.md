@@ -1,4 +1,4 @@
-# 恶魔轮盘 Buckshot Reborn · 网页版 v31
+# 恶魔轮盘 Buckshot Reborn · 网页版 v32
 
 单文件 HTML 游戏，手机竖屏优先。直接用浏览器打开 `index.html` 就能玩，不依赖任何引擎或外部资源。
 
@@ -48,6 +48,7 @@ web/
     text_v29.js   # v29 新增文本、收藏家和苍白者的台词（三种语言）
     text_v30.js   # v30 QTE 文本（三种语言）
     text_v31.js   # v31 主菜单、设置、收藏页文本（三种语言）
+    text_v32.js   # v32 评审整改文本（权重说明、诊所、QTE 自动）
     b_core.js     # 工具函数、音效、粒子
     engine.js     # Canvas 3D 引擎与所有模型
     runtime.js    # 场景、镜头、开枪 / 道具 / 倒下动画

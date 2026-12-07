@@ -59,7 +59,7 @@ function qte(kind, o) {
     const lead = 650; let t0 = performance.now() + lead;
     if (auto) {
       w.innerHTML = `<div class="qauto">…</div>`;
-      setTimeout(() => { if (!alive()) return; const r = Math.random(); finish(r < 0.25 ? 'perfect' : r < 0.7 ? 'good' : 'fail'); }, 900);
+      setTimeout(() => { if (alive()) finish('good'); }, 900);
       return;
     }
     if (kind === 'ring') {
