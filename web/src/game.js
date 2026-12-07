@@ -134,7 +134,7 @@ function addLog(k, p, priv) { S.log.unshift({k, p: p || {}, priv: priv || 0}); i
 function visibleLog() { const v = viewer(); return S.log.filter(e => !e.priv || e.priv === v); }
 
 /* ---------- overlays ---------- */
-const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand','ov-gun','ov-route','ov-stats','ov-mode'];
+const OVS = ['ov-menu','ov-talent','ov-fate','ov-reward','ov-enc','ov-build','ov-end','ov-rules','ov-codex','ov-cos','ov-ach','ov-hand','ov-gun','ov-route','ov-stats','ov-mode','ov-hub'];
 function show(id, html) { if (html !== undefined) $(id).innerHTML = html; $(id).classList.add('show'); $(id).scrollTop = 0; }
 function hide(id) { $(id).classList.remove('show'); }
 function hideAll() { OVS.forEach(hide); }
@@ -175,7 +175,7 @@ function bindClose(id, cb) { $(id).querySelectorAll('[data-close]').forEach(b =>
 /* ---------- menu ---------- */
 function renderMenu() {
   const has = !!store.get(SAVE_KEY, null);
-  const diffs = ['easy','normal','hard'];
+  hide('ov-hub');
   show('ov-menu', `
     <canvas id="menucv"></canvas>
     <div class="mtop">
@@ -186,37 +186,23 @@ function renderMenu() {
     </div>
     <div class="mpanel">
       ${has ? `<button class="mbtn go" id="m-cont">${t('cont')}</button>` : ''}
-      <button class="mbtn red big" id="m-camp">${t('m_start')}</button>
-      <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
-      <div class="hint">${t('diffd_' + menuDiff)}</div>
-      <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
+      <button class="mbtn red big" id="m-camp">${t('m_start')}<small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''}</small></button>
+      <div class="msec">${t('m_more_modes')}</div>
       <div class="modes"><button id="m-end"><span>♾</span>${t('m_endless')}</button><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
-      <div class="tiles">
-        <button class="tile" id="m-rules"><span>📖</span>${t('m_rules')}</button>
-        <button class="tile" id="m-codex"><span>📚</span>${t('m_codex')}</button>
-        <button class="tile" id="m-ach"><span>🏆</span>${t('m_ach')}</button>
-        <button class="tile" id="m-cos"><span>🎨</span>${t('m_cos')}</button>
-        <button class="tile" id="m-stats"><span>📊</span>${t('m_stats_t')}</button>
+      <div class="mcats">
+        <button id="m-rules"><span>📖</span><b>${t('m_rules')}</b></button>
+        <button id="m-collect"><span>🏆</span><b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
+        <button id="m-set"><span>⚙️</span><b>${t('m_settings')}</b></button>
       </div>
-      <div class="row"><button class="chip" id="m-lang">${t('langbtn')}</button><button class="chip" id="m-snd">${sound ? t('snd_on') : t('snd_off')}</button><button class="chip" id="m-voice">${t('voice_' + voiceMode)}</button><button class="chip" id="m-power">${LOWPOWER ? t('power_on') : t('power_off')}</button><button class="chip" id="m-qte">${t('qte_' + qteMode)}</button></div>
     </div>`);
-  $('ov-menu').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); renderMenu(); });
-  $('m-tw').onclick = () => { menuTwisted = !menuTwisted; renderMenu(); };
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); };
-  $('m-end').onclick = () => { audioInit(); store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); };
+  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); }); };
+  $('m-end').onclick = () => { audioInit(); showSetup('endless', () => { store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
-  $('m-stats').onclick = () => showStats();
   $('m-rules').onclick = () => showRules();
-  $('m-codex').onclick = () => showCodex();
-  $('m-ach').onclick = showAch;
-  $('m-cos').onclick = showCos;
-  $('m-lang').onclick = () => { lang = {zh: 'en', en: 'ja', ja: 'zh'}[lang] || 'zh'; store.set('br_lang', lang); document.documentElement.lang = HTML_LANG[lang]; renderMenu(); render(); };
-  $('m-snd').onclick = () => { sound = !sound; store.set('br_sound', sound); audioInit(); renderMenu(); render(); };
-  $('m-qte').onclick = () => { qteMode = {normal: 'easy', easy: 'auto', auto: 'normal'}[qteMode] || 'normal'; store.set('br_qte', qteMode); renderMenu(); };
-  $('m-power').onclick = () => { LOWPOWER = !LOWPOWER; store.set('br_lowpower', LOWPOWER); renderMenu(); };
-  $('m-voice').onclick = () => { const order = ['blip', 'tts', 'off'].filter(m => m !== 'tts' || 'speechSynthesis' in window); voiceMode = order[(order.indexOf(voiceMode) + 1) % order.length]; store.set('br_voice', voiceMode); audioInit(); renderMenu(); if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); } };
+  $('m-collect').onclick = () => showCollect();
+  $('m-set').onclick = () => showSettings();
 }
 function tabs(group, list, cur) { return `<div class="tabs">${list.map(k => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}">${t(group + '_' + k)}</button>`).join('')}</div>`; }
 function bindTabs(id, key, fn) { $(id).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tabSel[key] = b.dataset.tab; fn(); }); }
@@ -485,7 +471,7 @@ function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
   const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode: 'pve', diff: cfg.diff || menuDiff, twisted: menuTwisted, talent, fate,
+    mode: 'pve', diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
