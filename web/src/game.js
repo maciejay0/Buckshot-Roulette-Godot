@@ -42,7 +42,7 @@ function applyCos() {
 const emptyInv = () => Object.fromEntries(ITEMS.map(k => [k, 0]));
 const pve = () => S.mode === 'pve';
 const R = id => !!(S && S.rel && S.rel[id]);
-const BR = id => !!(S && S.mode === 'pve' && S.boss && S.boss.id === 'dealer' && S.dcopy === id);
+const BR = id => !!(S && S.mode === 'pve' && S.boss && ((S.boss.id === 'dealer' && S.dcopy === id) || (S.boss.id === 'mimic' && (S.mcopy || []).includes(id))));
 const capOf = pid => (S.fate === 'arsenal' ? 10 : 8) - (pid === 1 && S.gunmod === 'scope' ? 1 : 0);
 const count = pid => ITEMS.reduce((s, k) => s + S.items[pid][k], 0);
 const isAI = pid => S.mode === 'pve' && pid === 2;
@@ -478,10 +478,10 @@ function newRun(mode, talent, fate, gunmod) {
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
-    stage: 1, order: shuffle(BOSS_POOL.slice()).slice(0, 4).concat('dealer'),
+    stage: 1, order: shuffle(BOSS_POOL.slice()).slice(0, 4).concat(Math.random() < 0.5 ? 'mimic' : 'dealer'),
     boss: null, hp: {1: 0, 2: 0}, maxHp: {1: 0, 2: 0}, armor: {1: 0, 2: 0}, items: {1: emptyInv(), 2: emptyInv()},
     mag: [], gold: [], know: {1: [], 2: []}, tray: [], loadNo: 0, event: 'normal', event2: null, doubleEv: false, turn: 1,
-    saw: 0, sawKeep: false, cuffed: 0, cuffLock: {1: false, 2: false}, jam: {1: false, 2: false}, trap: false, deal: false, sharedDeal: false, heat: 0,
+    saw: 0, sawKeep: false, cuffed: 0, cuffLock: {1: false, 2: false}, jam: {1: 0, 2: 0}, trap: false, deal: false, sharedDeal: false, heat: 0,
     rel: {}, box: 0, pact: 0, chips: 0, smithArmor: 0, seerNext: false, lastGain: null,
     coinUsed: false, adrenUsed: false, undyingUsed: false, phoenixUsed: false, guts: {1: 0, 2: 0}, mini: {1: false, 2: false}, forgeUsed: {1: 0, 2: 0},
     magUses: {1: 0, 2: 0}, streak: {1: 0, 2: 0}, loadHit: 0, loadHitB: 0, leechUsed: false, goldUsed: false, oracleUsed: false, reactive: false,
@@ -511,10 +511,10 @@ function startDuel() {
   S.armor = {1: (set2('tank') ? 1 : 0) + (S.smithArmor || 0), 2: elite === 'armored' ? 1 : 0};
   S.mem = {self: 0, mag: 0, saw: 0, heal: 0, deal: 0}; S.ctimeUsed = false; S.trigUsed = false; S.luckyUsed = false; S.luckyB = false;
   S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.mods = []; S.hl = [];
-  S.loadNo = 0; S.coinUsed = false; S.adrenUsed = false; S.adrenB = false; S.undyingUsed = false; S.magUses = {1: 0, 2: 0}; S.streak = {1: 0, 2: 0};
-  S.jam = {1: false, 2: false}; S.cuffed = 0; S.cuffLock = {1: false, 2: false}; S.saw = 0; S.sawKeep = false; S.deal = false;
+  S.loadNo = 0; S.luckSave = false; S.coinUsed = false; S.adrenUsed = false; S.adrenB = false; S.undyingUsed = false; S.magUses = {1: 0, 2: 0}; S.streak = {1: 0, 2: 0};
+  S.jam = {1: 0, 2: 0}; S.cuffed = 0; S.cuffLock = {1: false, 2: false}; S.saw = 0; S.sawKeep = false; S.deal = false;
   S.alert = 0; S.noItems = 0; S.sharedDeal = false; S.hint = null; S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.doubleEv = !!S.rules.double; S.event2 = null;
-  S.reactive = false; S.tookDmg = false; S.dcopy = null; S.dig = 0; S.dieLine = ''; S.winLine = '';
+  S.reactive = false; S.tookDmg = false; S.dcopy = null; S.mcopy = S.boss.id === 'mimic' ? mimicCopy() : null; S.dig = 0; S.dieLine = ''; S.winLine = '';
   S.turn = 1; S.viewer = 1; S.log = []; S.phase = 'play'; S.over = false; S.mag = []; S.gold = []; S.tray = []; S.know = {1: [], 2: []}; S.resume = 0; S.event = 'normal';
   S.busy = true; prevHp = null; prevHand = null; setBoss(S.boss.id); clearTable(); render();
   (mangaOk() ? mangaIntro : introCine)(startLoad);
@@ -529,7 +529,7 @@ function eventStart(e, m) {
 }
 function startLoad() {
   if (S.over) return;
-  S.loadNo++; S.busy = true; S.heat = 0; S.saw = 0; S.sawKeep = false; S.resume = 0; sel = null; forgeSel = []; clearTable();
+  S.loadNo++; S.luckSave = false; S.busy = true; S.heat = 0; S.saw = 0; S.sawKeep = false; S.resume = 0; sel = null; forgeSel = []; clearTable();
   S.hint = null; S.sharedDeal = false; S.blindSelf = 0; S.tray = []; S.forgeUsed = {1: 0, 2: 0}; S.event2 = null; S.jamFirst = false;
   S.loadHit = 0; S.loadHitB = 0; S.trigUsed = false; S.leechUsed = false; S.leechB = false; S.coinB = false; S.goldUsed = false; S.oracleUsed = false;
   S.totLoads = (S.totLoads || 0) + 1; S.hexOn = !!S.hexNext; S.hexNext = false;
@@ -568,6 +568,7 @@ function startLoad() {
     let extra = 0;
     if (S.fate === 'blind') extra += 1;
     if (R('thirdeye')) extra += 1;
+    if (S.soul && S.soul.insight) extra += 1;
     if (set4('intel')) extra += 2;
     if (S.gunmod === 'scope') extra += 1;
     if (S.seerNext) { S.seerNext = false; extra += total; }
@@ -579,14 +580,14 @@ function startLoad() {
     S.dcopy = pick(pool); addLog('log_dcopy', {r: '$rl_' + S.dcopy});
   }
   S.trap = S.boss.id === 'tactician';
-  deal(1, dealCount(1)); deal(2, dealCount(2));
+  if (S.boss.id === 'mimic') mimicDeal(); else { deal(1, dealCount(1)); deal(2, dealCount(2)); }
   if (S.boss.id === 'butcher') give(2, 'saw');
   bossLoadPerks();
   if (ev('supply')) { deal(1, 2); deal(2, 2); }
   if (pve()) {
     if (S.box && S.loadNo === 1) { deal(1, S.box); S.box = 0; }
     if (R('slaughter')) give(1, 'saw');
-    if (R('stock') && S.loadNo === 1) deal(1, 2);
+    if (R('stock') && S.loadNo === 1) deal(1, 3);
     if (R('thief') && dealerResist() && count(2) <= 2) addLog('log_thief_block');
     else if (R('thief')) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length && count(1) < capOf(1)) { const k = pick(own); S.items[2][k]--; S.items[1][k]++; addLog('log_thief', {it: '#' + k}); } }
     if (R('puppet') && S.cuffed === 0) { S.cuffed = 2; addLog('log_puppet'); }
@@ -618,7 +619,7 @@ function beginTurn(pid) {
     S.cuffed = 0; S.turn = pid; S.busy = true; S.resume = op;
     addLog('log_skip', {who: '@' + pid});
     if (pve() && pid === 2) { S.alert = (S.alert || 0) + 1; addLog('log_alert_gain'); unlock(26); }
-    if (pid === 2 && pve() && R('keys')) { deal(1, 1); addLog('log_keys'); }
+    if (pid === 2 && pve() && R('keys')) { deal(1, 2); addLog('log_keys'); }
     render(); sfx('clank');
     return later(() => { S.busy = false; beginTurn(op); }, 1200);
   }
@@ -722,8 +723,9 @@ async function fire(target) {
       if (meHit && R('reactive') && S.reactive) S.reactive = false;
       if (calc.gold) addLog('log_golden_live');
       if (calc.extra) addLog('log_capped', {n: calc.extra});
-      if (target === 'self' && pid === 1 && pve() && R('coin') && !S.coinUsed) { S.coinUsed = true; dmg = 0; addLog('log_coin'); }
+      if (target === 'self' && pid === 1 && pve() && R('coin') && (S.coinUsed | 0) < 2) { S.coinUsed = (S.coinUsed | 0) + 1; dmg = 0; addLog('log_coin'); }
       if (target === 'self' && isAI(pid) && BR('coin') && !S.coinB) { S.coinB = true; dmg = 0; addLog('log_coin_b'); }
+      if (target === 'self' && pid === 1 && pve() && S.talent === 'luck' && !S.luckSave && dmg > 0) { S.luckSave = true; dmg = Math.max(0, dmg - 1); addLog('log_luck_save'); }
       if (dmg && target === 'self' && S.gunmod === 'lucky') {
         if (pid === 1 && !S.luckyUsed) { S.luckyUsed = true; dmg = 0; addLog('log_lucky'); }
         else if (isAI(pid) && !S.luckyB) { S.luckyB = true; dmg = 0; addLog('log_lucky_b'); }
@@ -762,7 +764,7 @@ async function fire(target) {
         S.streak[pid]++; if (human(pid) && S.streak[pid] >= 2) unlock(3);
         if (pid === 1 && pve() && !knewIt) S.blindSelf = (S.blindSelf || 0) + 1;
         if (dealOn) {
-          if (pid === 1 && pve() && R('jackpot')) { deal(1, 3); heal(1, 1); } else deal(pid, 2);
+          if (pid === 1 && pve() && R('jackpot')) { deal(1, 3); heal(1, 2); } else deal(pid, 2);
           addLog('log_deal_win'); if (human(pid)) unlock(14);
         } else if (S.mini[pid]) {
           S.mini[pid] = false; S.guts[pid] = 0; deal(pid, 1); addLog('log_mini_win', {who: '@' + pid});
@@ -774,7 +776,7 @@ async function fire(target) {
           if (S.talent === 'luck') deal(1, 1);
           if (R('streak')) deal(1, 1);
           if (R('gshield') && S.armor[1] < 3) { S.armor[1]++; addLog('log_gshield'); if (S.armor[1] >= 3) unlock(20); }
-          if (set4('luck')) { hurt(2, 1); addLog('log_gambler_god', {who: '@2'}); }
+          if (set4('luck')) { hurt(2, 2); addLog('log_gambler_god', {who: '@2'}); }
         }
         if (ev('blood')) addLog('log_blank_blood');
         else if (dRule('noselfkeep')) addLog('log_rule_noselfkeep');
@@ -833,7 +835,7 @@ function enrage(cb) {
   }
   if (id === 'doctor') heal(2, 2);
   if (id === 'digger') { S.armor[2] = Math.min(3, (S.armor[2] || 0) + 2); S.dig = 0; addLog('log_dig'); }
-  if (id === 'tactician') { give(2, 'cuffs'); S.jam[1] = true; }
+  if (id === 'tactician') { give(2, 'cuffs'); S.jam[1] = 1; }
   if (id === 'dealer') {
     S.doubleEv = true; const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1];
     eventStart(S.event, S.mag); eventStart(S.event2, S.mag); deal(2, 2); addLog('log_double');
@@ -841,6 +843,7 @@ function enrage(cb) {
   }
   if (id === 'collector') { for (let n = 0; n < 2; n++) { const own = ITEMS.filter(k => S.items[1][k] > 0); if (!own.length) break; const k = pick(own); S.items[1][k]--; give(2, k); addLog('log_stolen', {it: '#' + k}); } }
   if (id === 'pale') { heal(2, 2); addLog('log_pale_rage'); }
+  if (id === 'mimic') mimicRage();
   hl(['E', 'enrage']);
   enrageCine(id, () => { setRage(true); render(); cb(); }, null, id === 'dealer' ? t('en_dealer') + ' ' + t('rule_next', {r: t('dr_' + S.boss.rule)}) : null);
 }
@@ -859,6 +862,7 @@ function useItem(name, pid) {
   if (name === 'saw' && S.saw === pid) { if (hum) addLog('log_cant_saw', {}, pid); render(); return {st: 'invalid'}; }
   if (name === 'saw' && pid === 1 && S.gunmod === 'trigger') { addLog('log_cant_trigger', {}, 1); render(); return {st: 'invalid'}; }
   if (name === 'mirror' && count(op) === 0) { if (hum) addLog('log_no_target', {}, pid); render(); return {st: 'invalid'}; }
+  if (name === 'jammer' && S.jam[op]) { if (hum) addLog('log_jam_on', {p: Math.round(S.jam[op] * 100)}, pid); render(); return {st: 'invalid'}; }
   const free = pid === 1 && pve() && set4('ctrl') && Math.random() < 0.25;
   if (!free) inv[name]--; else addLog('log_free', {it: '#' + name});
   sfx('item'); if (hum) countUse(name);
@@ -868,10 +872,16 @@ function useItem(name, pid) {
   if (pid === 1 && pve() && S.trap) { S.trap = false; addLog('log_trap', {it: '#' + name}); render(); fx.fail = true; return {st: 'used', fx}; }
   if (S.jam[pid] && pid === 2 && dealerResist() && !S.dShield) { S.dShield = true; addLog('log_dshield', {it: '#' + name}); }
   else if (S.jam[pid]) {
-    S.jam[pid] = false; addLog('log_jammed', {who: '@' + pid, it: '#' + name});
-    if (human(op)) unlock(9);
-    if (pid === 2 && pve() && R('jamsteal') && give(1, name)) addLog('log_jamsteal', {it: '#' + name});
-    render(); fx.fail = true; return {st: 'used', fx};
+    /* v39: a jam stays on the opponent until it lands — roll on each item they use, +10% after every miss */
+    const ch = S.jam[pid];
+    if (Math.random() < ch) {
+      S.jam[pid] = 0; addLog('log_jammed', {who: '@' + pid, it: '#' + name});
+      if (human(op)) unlock(9);
+      if (pid === 2 && pve() && R('jamsteal') && give(1, name)) addLog('log_jamsteal', {it: '#' + name});
+      render(); fx.fail = true; return {st: 'used', fx};
+    }
+    S.jam[pid] = Math.min(1, Math.round((ch + 0.1) * 10) / 10);
+    addLog('log_jam_miss', {who: '@' + pid, it: '#' + name, p: Math.round(S.jam[pid] * 100)});
   }
   const i = S.mag.length - 1, cur = S.mag[i], RR = cur ? '$live' : '$blank', who = '@' + pid;
   switch (name) {
@@ -927,13 +937,7 @@ function useItem(name, pid) {
         adrenCheck();
       }
       break;
-    case 'jammer': {
-      /* v35: works with a chance — 50% at first, +10% after each miss, back to 50% once it works */
-      const ch = jamChance(pid);
-      if (Math.random() < ch) { S.jam[op] = true; S.jamCh[pid] = 0.5; addLog('log_jammer', {who, tg: '@' + op}); }
-      else { S.jamCh[pid] = Math.min(1, Math.round((ch + 0.1) * 10) / 10); addLog('log_jam_miss', {who, p: Math.round(S.jamCh[pid] * 100)}); fx.fail = true; }
-      break;
-    }
+    case 'jammer': { const j0 = pid === 1 && pve() && R('jamsteal') ? 0.7 : 0.5; S.jam[op] = j0; addLog('log_jammer', {who, tg: '@' + op, p: Math.round(j0 * 100)}); break; }
     case 'mirror': {
       const own = ITEMS.filter(k => S.items[op][k] > 0), k = pick(own);
       S.items[op][k]--; S.items[pid][k]++; fx.stolen = k; addLog('log_mirror', {who, tg: '@' + op, it: '#' + k}); break;
@@ -1119,6 +1123,7 @@ function endDuel() {
   if (S.boss.id === 'butcher') unlock(8);
   if (S.boss.id === 'dealer') unlock(13);
   if (S.boss.id === 'collector') unlock(40);
+  if (S.boss.id === 'mimic') unlock(45);
   if (S.boss.elite) { S.legendNext = true; if (!BOT) { stats.elites++; saveStats(); } if (stats.elites >= 3) unlock(39); if (stats.elites >= 10) unlock(16); }
   if (['butcher', 'gambler', 'doctor', 'tactician', 'digger', 'collector', 'dealer'].every(b => (stats.bk[b] || 0) > 0)) unlock(32);
   if (S.boss.id === 'pale') {
@@ -1141,12 +1146,12 @@ function endDuel() {
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
   /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
   const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
-  const gain = 1 + left + full + dmg + hard;
+  const gain = 1 + left + full + dmg + hard + (S.soul && S.soul.greed ? 1 : 0);
   S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
-  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
+  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: 0, 2: 0}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
-  S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
+  S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.mcopy = null; S.reactive = false;
   S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = [];
   prevHp = null; render();
   S.over = false;
@@ -1170,12 +1175,13 @@ function showReward() {
       ${S.after === 'stage' ? `<button class="chip" id="rw-skip">${t('skip_heal')}</button><button class="chip" id="rw-reroll" ${S.chips >= 3 && !S.rerolled ? '' : 'disabled'}>${S.rerolled ? t('reroll_used') : t('refresh', {n: 3})}</button>` : ''}
       ${S.after === 'merchant' ? `<button class="chip" id="rw-refresh" ${S.chips >= 1 ? '' : 'disabled'}>${t('refresh', {n: 1})}</button>` : ''}
       <button class="chip" id="rw-build">🧬 ${t('build')}</button>
-    </div>`);
+    </div>${S.after === 'stage' ? soulRow(i++) : ''}`);
   $('ov-reward').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chooseReward(b.dataset.r));
   const sk = $('rw-skip'); if (sk) sk.onclick = () => { heal(1, 2); S.picks = 1; chooseReward(null); };
   const rr = $('rw-reroll'); if (rr) rr.onclick = () => { if (S.chips < 3 || S.rerolled) return; S.chips -= 3; S.rerolled = true; sfx('coin'); S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3); store.set(SAVE_KEY, S); showReward(); };
   const rf = $('rw-refresh'); if (rf) rf.onclick = () => { if (S.chips < 1) return; S.chips--; sfx('coin'); S.rewards = rollRelics(3, {rare: true}); store.set(SAVE_KEY, S); showReward(); };
   $('rw-build').onclick = () => showBuild(true);
+  soulBind();
   if (BOT) later(() => {
     const bs = window.__BOTSTYLE, tag = {fire: 'fire', ctrl: 'ctrl', luck: 'luck'}[bs];
     let id = S.rewards.length ? S.rewards[0] : null;
@@ -1439,7 +1445,6 @@ function renderSheet(v) {
   } else {
     if (!(S.items[v] && S.items[v][sel] > 0)) { sel = null; sh.className = ''; sh.innerHTML = ''; return; }
     icon = ICON[sel]; title = t('i_' + sel); desc = t('d_' + sel); tc = tierCol(ITEM_TIER[sel]);
-    if (sel === 'jammer') desc += ' ' + t('jam_now', {p: Math.round(jamChance(v) * 100)});
     if (MULTI_USE.includes(sel) && S.items[v][sel] > 1) desc += ' ' + (selN > 1 ? t('multi_n', {n: selN}) : t('multi_hint'));
     if (selN > 1) title += ' ×' + selN;
     const ok = canAct() && S.noItems !== S.turn;
@@ -1511,7 +1516,7 @@ function render() {
   const st = [];
   if (S.saw) st.push(['r', t('st_saw', {n: sawMult(S.saw)}) + (pvp ? '' : S.saw === 2 ? ' · ' + t('b_' + b) : '')]);
   if (S.cuffed) st.push(['g', t('st_cuffed', {who: '@' + S.cuffed})]);
-  [1, 2].forEach(pid => { if (S.jam[pid]) st.push(['p', t('st_jam', {who: '@' + pid})]); });
+  [1, 2].forEach(pid => { if (S.jam[pid]) st.push(['p', t('st_jam2', {who: '@' + pid, p: Math.round(S.jam[pid] * 100)})]); });
   if (S.trap && !pvp && S.turn === 1) st.push(['p', t('st_trap')]);
   if (overtime()) st.push(['r', t('st_ot', {n: overtime()})]);
   if (S.heat > 0 && ev('overheat')) st.push(['r', t('st_heat', {n: S.heat})]);
@@ -1522,6 +1527,7 @@ function render() {
   if (S.hint && pve()) st.push(['g', t('st_hint', {n: S.hint.n, l: S.hint.l})]);
   if (pve() && S.boss && S.boss.id === 'digger') st.push(['g', t('st_dig', {n: S.dig || 0, m: S.boss.phase2 ? 1 : 2})]);
   if (S.dcopy && pve()) st.push(['p', t('st_dcopy', {r: '$rl_' + S.dcopy})]);
+  if (S.mcopy && S.mcopy.length && pve() && S.boss && S.boss.id === 'mimic') st.push(['p', t('st_mcopy', {r: S.mcopy.map(r => t('rl_' + r)).join('、')})]);
   if (S.reactive && pve()) st.push(['r', t('st_reactive')]);
   [1, 2].forEach(pid => { if (S.poison && S.poison[pid]) st.push(['r', t('st_poison', {who: '@' + pid, n: S.poison[pid]})]); });
   if (S.freeze) st.push(['g', t('st_freeze', {who: '@' + S.freeze})]);

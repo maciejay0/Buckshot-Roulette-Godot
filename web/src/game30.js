@@ -143,11 +143,12 @@ function applyQte(q, res) {
     case 'knife': if (F) qteHurt(1); if (P) give(1, 'saw'); break;
     case 'dice': if (F) it = stealItem(1, 2); if (P) it = stealItem(2, 1); break;
     case 'needle': if (F) S.poison[1] = 2; if (P) deal(1, 1); break;
-    case 'check': if (F && S.cuffed === 0) S.cuffed = 1; if (P) S.jam[2] = true; break;
+    case 'check': if (F && S.cuffed === 0) S.cuffed = 1; if (P) S.jam[2] = 1; break;
     case 'shovel': if (F) qteHurt(1); if (P && S.armor[2] > 0) S.armor[2]--; break;
     case 'snatch': if (F) it = stealItem(1, 2); if (P) it = stealItem(2, 1); break;
     case 'cards': if (F) { qteHurt(1); deal(2, 1); } if (G) knowCur(1); if (P) knowCur(2); break;
     case 'gaze': if (F) { S.freeze = 1; qteHurt(1); } if (P) heal(1, 1); break;
+    case 'reflect': if (F) { qteHurt(1); const own = ITEMS.filter(k => S.items[1][k] > 0); if (own.length) { it = pick(own); give(2, it); } } if (P) { const own = ITEMS.filter(k => S.items[2][k] > 0); if (own.length) { it = pick(own); give(1, it); } } break;
   }
   const r = P ? 'p' : G ? 'g' : 'f';
   return t('qr_' + id + '_' + r, {it: it ? '#' + it : ''});
