@@ -125,16 +125,37 @@ Object.assign(TEXT.zh, {setd_luck: '赌神：你对自己开出空弹时，恶�
 Object.assign(TEXT.zh, {gun_sub: '随机给出两种改装，选一种；也可以保持原厂。本局不能再换。'});
 Object.assign(TEXT.en, {gun_sub: 'Two random mods are offered — pick one, or keep it factory. It stays for the whole run.'});
 Object.assign(TEXT.ja, {gun_sub: 'ランダムな改造2つから1つ選ぶか、純正のままにする。このラン中は変更できない。'});
-/* simple mode */
-Object.assign(TEXT.zh, {basic: '🌱 精简模式（推荐第一次玩）', basicd: '不抽命运、不改装霰弹枪、不会遇到诅咒祭坛；其余照常。隐藏的第 6 关需要诅咒，所以这个模式里打不到', basic_tag: '🌱 精简'});
-Object.assign(TEXT.en, {basic: '🌱 Simple mode (recommended for your first run)', basicd: 'No fate, no gun mod, no curse altar; everything else as usual. The hidden 6th table needs curses, so it can\'t be reached here', basic_tag: '🌱 Simple'});
-Object.assign(TEXT.ja, {basic: '🌱 シンプルモード（初めての人におすすめ）', basicd: '運命なし・銃の改造なし・呪いの祭壇なし。他は通常どおり。隠しの第6卓には呪いが必要なので、このモードでは行けない', basic_tag: '🌱 シンプル'});
+/* systems picker */
+Object.assign(TEXT.zh, {sys_t: '本局开启的系统', sys_sub: '第一次玩可以只开一部分，熟悉了再全开。下面每一项都可以单独开关，会记住你的选择。', sys_new: '新手推荐', sys_all: '全部开启', sys_tag: '🧩 自选系统',
+  sy_fate: '命运', syd_fate: '开局三选一，决定整局的大规则，比如血月（双方实弹伤害 +1，你最大 HP +2）、不夜赌城（契约出现率翻倍，奖励多一个选项）。关掉就没有命运。',
+  sy_gun: '枪械改装', syd_gun: '开局给 2 种改装 + 原厂三选一，比如加长枪管（伤害 +1 但道具变少）。关掉就用原厂枪。',
+  sy_curse: '诅咒', syd_curse: '路线里的诅咒祭坛：接受一个诅咒换 3 枚灵魂筹码，诅咒会一直让这局更难。带着诅咒通关才能去隐藏的第 6 关。',
+  sy_deal: '恶魔契约', syd_deal: '你的回合偶尔出现：这回合打自己时，空弹拿 2 件道具，实弹伤害翻倍。赌圣天赋、赌运遗物会提高出现率。',
+  sy_qte: 'QTE 小游戏', syd_qte: '桌边偶尔出事件、恶魔偶尔对你出招，都是几秒钟的小游戏，成败有奖惩。关掉就完全不出现。',
+  sy_soul: '灵魂强化', syd_soul: '每关胜利后，用灵魂筹码买坚韧 / 洞察 / 贪婪，每局每种一次。',
+  sys_nopale: '诅咒关闭时去不了隐藏的第 6 关。',
+  setup_camp_d: '5 关连战，第 5 关是庄家或镜魔。选好难度和要开的系统后挑天赋。'});
+Object.assign(TEXT.en, {sys_t: 'Systems in this run', sys_sub: 'On your first run you can turn some off and add them later. Each one toggles on its own, and your choice is remembered.', sys_new: 'Beginner set', sys_all: 'Everything on', sys_tag: '🧩 Custom systems',
+  sy_fate: 'Fates', syd_fate: 'Pick 1 of 3 at the start; it sets a big rule for the whole run, e.g. Blood Moon (all live shots +1, your max HP +2) or Casino Night (deals twice as often, one more reward option). Off: no fate.',
+  sy_gun: 'Gun mods', syd_gun: 'Pick 1 of 2 random mods or factory at the start, e.g. Long barrel (+1 damage, fewer items). Off: factory gun.',
+  sy_curse: 'Curses', syd_curse: 'The curse altar on the route: take a curse for 3 soul chips; it makes the rest of the run harder. Clearing while cursed leads to the hidden 6th table.',
+  sy_deal: 'Devil\'s deals', syd_deal: 'Sometimes on your turn: that turn, a blank into yourself gives 2 items and a live one deals double. The luck talent and luck relics make it more common.',
+  sy_qte: 'QTE mini-games', syd_qte: 'Table events on your turn and demon attacks on theirs, each a few-second mini-game with rewards and penalties. Off: none at all.',
+  sy_soul: 'Soul upgrades', syd_soul: 'After each stage win, spend soul chips on Tough / Insight / Greed, each once per run.',
+  sys_nopale: 'With curses off, the hidden 6th table can\'t be reached.',
+  setup_camp_d: 'Five duels in a row; stage 5 is the Dealer or the Mirror. Pick a difficulty and the systems you want, then a talent.'});
+Object.assign(TEXT.ja, {sys_t: 'このランで使うシステム', sys_sub: '初めてなら一部だけ使い、慣れたら全部オンに。各項目は個別に切り替えられ、選択は記憶される。', sys_new: '初心者向け', sys_all: 'すべてオン', sys_tag: '🧩 カスタム',
+  sy_fate: '運命', syd_fate: '開始時に3つから1つ。ラン全体の大きなルールを決める（例：血の月＝双方の実弾 +1・最大 HP +2、眠らない賭場＝契約が2倍・報酬の選択肢 +1）。オフなら運命なし。',
+  sy_gun: '銃の改造', syd_gun: '開始時にランダムな改造2つか純正から選ぶ（例：ロングバレル＝ダメージ +1、アイテム減少）。オフなら純正。',
+  sy_curse: '呪い', syd_curse: 'ルート上の呪いの祭壇：呪いを受けて魂チップ 3 枚。以後のランが難しくなる。呪われたままクリアすると隠しの第6卓へ。',
+  sy_deal: '悪魔の契約', syd_deal: '自分のターンにときどき出る。そのターンに自分を撃つと、空砲ならアイテム 2 個、実弾ならダメージ 2 倍。賭聖や運の遺物で出やすくなる。',
+  sy_qte: 'QTE ミニゲーム', syd_qte: '自分のターンの卓イベントと悪魔の攻撃。数秒のミニゲームで、成否に報酬とペナルティ。オフなら一切出ない。',
+  sy_soul: '魂の強化', syd_soul: '各ステージ勝利後、魂チップで頑健 / 洞察 / 強欲を買える（各ラン 1 回）。',
+  sys_nopale: '呪いがオフだと隠しの第6卓には行けない。',
+  setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度と使うシステムを選んだら才能を選ぶ。'});
 (() => {
-  const L = {zh: '<b>🌱 精简模式</b>（v39）：开始战役前可以勾选。不抽命运、不改装霰弹枪、路线里不会出现诅咒祭坛，先知也不能换命运；其余规则不变。第一次玩默认勾上。隐藏的第 6 关需要带着诅咒通关，所以精简模式里打不到。',
-    en: '<b>🌱 Simple mode</b> (v39): tick it before starting a campaign. No fate, no gun mod, no curse altar on the route, and the seer can\'t change your fate; every other rule is the same. On by default for your first run. The hidden 6th table needs a cursed clear, so it can\'t be reached in simple mode.',
-    ja: '<b>🌱 シンプルモード</b>（v39）：キャンペーン開始前にチェックできる。運命なし・銃の改造なし・ルートに呪いの祭壇が出ない・占い師で運命を変えられない。他のルールは同じ。初回はデフォルトでオン。隠しの第6卓には呪われたままのクリアが必要なので、このモードでは行けない。'};
+  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、恶魔契约、QTE 小游戏、灵魂强化，每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
+    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, devil\'s deals, QTE mini-games and soul upgrades on or off one by one, each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
+    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・悪魔の契約・QTE ミニゲーム・魂の強化を個別にオン/オフできる（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
   for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
 })();
-Object.assign(TEXT.zh, {setup_camp_d: '5 关连战，第 5 关是庄家或镜魔。选好难度后挑天赋；不开精简模式时还要选命运和改装。'});
-Object.assign(TEXT.en, {setup_camp_d: 'Five duels in a row; stage 5 is the Dealer or the Mirror. Pick a difficulty, then a talent — and, outside simple mode, a fate and a gun mod.'});
-Object.assign(TEXT.ja, {setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度を選んだら才能を選ぶ。シンプルモードでなければ運命と改造も選ぶ。'});

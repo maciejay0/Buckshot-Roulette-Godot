@@ -135,5 +135,23 @@ function soulBind() {
   });
 }
 
-/* ---------- v39: simple mode — a campaign without fates, gun mods and curses (on by default until you have played a duel) ---------- */
-function basicOn() { const v = store.get('br_basic', null); return v === null ? !(stats.duels > 0) : !!v; }
+/* ---------- v39: pick which systems a campaign uses (setup screen), each with a short explanation ---------- */
+const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['deal', '😈'], ['qte', '🎮'], ['soul', '💠']];
+const SYS_NEW = {fate: false, gun: false, curse: false, deal: false, qte: true, soul: true};
+const SYS_ALL = {fate: true, gun: true, curse: true, deal: true, qte: true, soul: true};
+/* saved choice; a player who has never finished a duel starts from the beginner set */
+function sysCfg() { const v = store.get('br_sys', null); return Object.assign({}, stats.duels > 0 ? SYS_ALL : SYS_NEW, v || {}); }
+/* in a run: S.sys is null for daily / challenge / old saves = everything on */
+const sysOn = k => !S || !S.sys || S.sys[k] !== false;
+function sysBlock() {
+  const c = sysCfg(), all = SYS.every(([k]) => c[k]), nw = SYS.every(([k]) => c[k] === SYS_NEW[k]);
+  return `<div class="msec">${t('sys_t')}</div><p class="hint">${t('sys_sub')}</p>
+    <div class="row sysp"><button class="chip ${nw ? 'on' : ''}" data-sysp="new">🌱 ${t('sys_new')}</button><button class="chip ${all ? 'on' : ''}" data-sysp="all">🧩 ${t('sys_all')}</button></div>
+    ${SYS.map(([k, ic]) => `<button class="tog sys ${c[k] ? 'on' : ''}" data-sys="${k}"><span class="bx">${c[k] ? '✔' : ''}</span><span><b>${ic} ${t('sy_' + k)}</b><small>${t('syd_' + k)}</small></span></button>`).join('')}
+    ${c.curse ? '' : `<p class="hint">${t('sys_nopale')}</p>`}`;
+}
+function sysBind(re) {
+  const ov = $('ov-mode'); if (!ov) return;
+  ov.querySelectorAll('[data-sys]').forEach(b => b.onclick = () => { const c = sysCfg(); c[b.dataset.sys] = !c[b.dataset.sys]; store.set('br_sys', c); re(); });
+  ov.querySelectorAll('[data-sysp]').forEach(b => b.onclick = () => { store.set('br_sys', Object.assign({}, b.dataset.sysp === 'new' ? SYS_NEW : SYS_ALL)); re(); });
+}

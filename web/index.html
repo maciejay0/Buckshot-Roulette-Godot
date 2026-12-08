@@ -548,6 +548,8 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 .ovf .okeep{padding:11px;border-radius:12px;background:#2a2119;border:1px solid #5a4a38;color:#e6dcc6;font-weight:700}
 .it .fs.mn{background:var(--live);color:#fff}
 .soulup{margin-top:8px;text-align:center}.soulup .row{justify-content:center;flex-wrap:wrap;gap:6px}.soulup small{display:block;font-size:11px;opacity:.65;margin-top:4px;line-height:1.5}.soulup .chip.on{border-color:#8fd3ff;color:#8fd3ff}
+.tog.sys small{line-height:1.45}.sysp{justify-content:center;gap:8px;margin:4px 0 6px}.sysp .chip.on{border-color:#8fd3ff;color:#8fd3ff}
+#ov-mode>*{flex-shrink:0}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -3002,19 +3004,40 @@ Object.assign(TEXT.zh, {setd_luck: '赌神：你对自己开出空弹时，恶�
 Object.assign(TEXT.zh, {gun_sub: '随机给出两种改装，选一种；也可以保持原厂。本局不能再换。'});
 Object.assign(TEXT.en, {gun_sub: 'Two random mods are offered — pick one, or keep it factory. It stays for the whole run.'});
 Object.assign(TEXT.ja, {gun_sub: 'ランダムな改造2つから1つ選ぶか、純正のままにする。このラン中は変更できない。'});
-/* simple mode */
-Object.assign(TEXT.zh, {basic: '🌱 精简模式（推荐第一次玩）', basicd: '不抽命运、不改装霰弹枪、不会遇到诅咒祭坛；其余照常。隐藏的第 6 关需要诅咒，所以这个模式里打不到', basic_tag: '🌱 精简'});
-Object.assign(TEXT.en, {basic: '🌱 Simple mode (recommended for your first run)', basicd: 'No fate, no gun mod, no curse altar; everything else as usual. The hidden 6th table needs curses, so it can\'t be reached here', basic_tag: '🌱 Simple'});
-Object.assign(TEXT.ja, {basic: '🌱 シンプルモード（初めての人におすすめ）', basicd: '運命なし・銃の改造なし・呪いの祭壇なし。他は通常どおり。隠しの第6卓には呪いが必要なので、このモードでは行けない', basic_tag: '🌱 シンプル'});
+/* systems picker */
+Object.assign(TEXT.zh, {sys_t: '本局开启的系统', sys_sub: '第一次玩可以只开一部分，熟悉了再全开。下面每一项都可以单独开关，会记住你的选择。', sys_new: '新手推荐', sys_all: '全部开启', sys_tag: '🧩 自选系统',
+  sy_fate: '命运', syd_fate: '开局三选一，决定整局的大规则，比如血月（双方实弹伤害 +1，你最大 HP +2）、不夜赌城（契约出现率翻倍，奖励多一个选项）。关掉就没有命运。',
+  sy_gun: '枪械改装', syd_gun: '开局给 2 种改装 + 原厂三选一，比如加长枪管（伤害 +1 但道具变少）。关掉就用原厂枪。',
+  sy_curse: '诅咒', syd_curse: '路线里的诅咒祭坛：接受一个诅咒换 3 枚灵魂筹码，诅咒会一直让这局更难。带着诅咒通关才能去隐藏的第 6 关。',
+  sy_deal: '恶魔契约', syd_deal: '你的回合偶尔出现：这回合打自己时，空弹拿 2 件道具，实弹伤害翻倍。赌圣天赋、赌运遗物会提高出现率。',
+  sy_qte: 'QTE 小游戏', syd_qte: '桌边偶尔出事件、恶魔偶尔对你出招，都是几秒钟的小游戏，成败有奖惩。关掉就完全不出现。',
+  sy_soul: '灵魂强化', syd_soul: '每关胜利后，用灵魂筹码买坚韧 / 洞察 / 贪婪，每局每种一次。',
+  sys_nopale: '诅咒关闭时去不了隐藏的第 6 关。',
+  setup_camp_d: '5 关连战，第 5 关是庄家或镜魔。选好难度和要开的系统后挑天赋。'});
+Object.assign(TEXT.en, {sys_t: 'Systems in this run', sys_sub: 'On your first run you can turn some off and add them later. Each one toggles on its own, and your choice is remembered.', sys_new: 'Beginner set', sys_all: 'Everything on', sys_tag: '🧩 Custom systems',
+  sy_fate: 'Fates', syd_fate: 'Pick 1 of 3 at the start; it sets a big rule for the whole run, e.g. Blood Moon (all live shots +1, your max HP +2) or Casino Night (deals twice as often, one more reward option). Off: no fate.',
+  sy_gun: 'Gun mods', syd_gun: 'Pick 1 of 2 random mods or factory at the start, e.g. Long barrel (+1 damage, fewer items). Off: factory gun.',
+  sy_curse: 'Curses', syd_curse: 'The curse altar on the route: take a curse for 3 soul chips; it makes the rest of the run harder. Clearing while cursed leads to the hidden 6th table.',
+  sy_deal: 'Devil\'s deals', syd_deal: 'Sometimes on your turn: that turn, a blank into yourself gives 2 items and a live one deals double. The luck talent and luck relics make it more common.',
+  sy_qte: 'QTE mini-games', syd_qte: 'Table events on your turn and demon attacks on theirs, each a few-second mini-game with rewards and penalties. Off: none at all.',
+  sy_soul: 'Soul upgrades', syd_soul: 'After each stage win, spend soul chips on Tough / Insight / Greed, each once per run.',
+  sys_nopale: 'With curses off, the hidden 6th table can\'t be reached.',
+  setup_camp_d: 'Five duels in a row; stage 5 is the Dealer or the Mirror. Pick a difficulty and the systems you want, then a talent.'});
+Object.assign(TEXT.ja, {sys_t: 'このランで使うシステム', sys_sub: '初めてなら一部だけ使い、慣れたら全部オンに。各項目は個別に切り替えられ、選択は記憶される。', sys_new: '初心者向け', sys_all: 'すべてオン', sys_tag: '🧩 カスタム',
+  sy_fate: '運命', syd_fate: '開始時に3つから1つ。ラン全体の大きなルールを決める（例：血の月＝双方の実弾 +1・最大 HP +2、眠らない賭場＝契約が2倍・報酬の選択肢 +1）。オフなら運命なし。',
+  sy_gun: '銃の改造', syd_gun: '開始時にランダムな改造2つか純正から選ぶ（例：ロングバレル＝ダメージ +1、アイテム減少）。オフなら純正。',
+  sy_curse: '呪い', syd_curse: 'ルート上の呪いの祭壇：呪いを受けて魂チップ 3 枚。以後のランが難しくなる。呪われたままクリアすると隠しの第6卓へ。',
+  sy_deal: '悪魔の契約', syd_deal: '自分のターンにときどき出る。そのターンに自分を撃つと、空砲ならアイテム 2 個、実弾ならダメージ 2 倍。賭聖や運の遺物で出やすくなる。',
+  sy_qte: 'QTE ミニゲーム', syd_qte: '自分のターンの卓イベントと悪魔の攻撃。数秒のミニゲームで、成否に報酬とペナルティ。オフなら一切出ない。',
+  sy_soul: '魂の強化', syd_soul: '各ステージ勝利後、魂チップで頑健 / 洞察 / 強欲を買える（各ラン 1 回）。',
+  sys_nopale: '呪いがオフだと隠しの第6卓には行けない。',
+  setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度と使うシステムを選んだら才能を選ぶ。'});
 (() => {
-  const L = {zh: '<b>🌱 精简模式</b>（v39）：开始战役前可以勾选。不抽命运、不改装霰弹枪、路线里不会出现诅咒祭坛，先知也不能换命运；其余规则不变。第一次玩默认勾上。隐藏的第 6 关需要带着诅咒通关，所以精简模式里打不到。',
-    en: '<b>🌱 Simple mode</b> (v39): tick it before starting a campaign. No fate, no gun mod, no curse altar on the route, and the seer can\'t change your fate; every other rule is the same. On by default for your first run. The hidden 6th table needs a cursed clear, so it can\'t be reached in simple mode.',
-    ja: '<b>🌱 シンプルモード</b>（v39）：キャンペーン開始前にチェックできる。運命なし・銃の改造なし・ルートに呪いの祭壇が出ない・占い師で運命を変えられない。他のルールは同じ。初回はデフォルトでオン。隠しの第6卓には呪われたままのクリアが必要なので、このモードでは行けない。'};
+  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、恶魔契约、QTE 小游戏、灵魂强化，每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
+    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, devil\'s deals, QTE mini-games and soul upgrades on or off one by one, each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
+    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・悪魔の契約・QTE ミニゲーム・魂の強化を個別にオン/オフできる（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
   for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
 })();
-Object.assign(TEXT.zh, {setup_camp_d: '5 关连战，第 5 关是庄家或镜魔。选好难度后挑天赋；不开精简模式时还要选命运和改装。'});
-Object.assign(TEXT.en, {setup_camp_d: 'Five duels in a row; stage 5 is the Dealer or the Mirror. Pick a difficulty, then a talent — and, outside simple mode, a fate and a gun mod.'});
-Object.assign(TEXT.ja, {setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度を選んだら才能を選ぶ。シンプルモードでなければ運命と改造も選ぶ。'});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -4379,7 +4402,7 @@ function renderMenu() {
       </div>
     </div>`);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', basic: basicOn()}; showTalents(); }); };
+  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', sys: sysCfg()}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
   $('m-rules').onclick = () => showRules();
@@ -4462,7 +4485,7 @@ function showTalents() {
   show('ov-talent', `<h2 class="h">${t('talent_title')}</h2><p>${t('talent_sub')}</p>
     ${TALENTS.map(x => `<button class="card" data-t="${x.id}"><span class="ci">${x.icon}</span><span><b>${t('t_' + x.id)}</b><span>${t('td_' + x.id)}</span><br>${tagChip(TALENT_TAG[x.id], ' +1')}</span></button>`).join('')}
     <button class="chip" id="t-back">${t('menu')}</button>`);
-  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); if (runCfg && runCfg.basic) newRun('pve', b.dataset.t, null, 'none'); else showFates(b.dataset.t); });
+  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); const sy = runCfg && runCfg.sys; if (sy && !sy.fate) { if (sy.gun) showGunMods(g => newRun('pve', b.dataset.t, null, g)); else newRun('pve', b.dataset.t, null, 'none'); } else showFates(b.dataset.t); });
   $('t-back').onclick = () => { hide('ov-talent'); renderMenu(); };
 }
 function showFates(talent, cb) {
@@ -4472,7 +4495,7 @@ function showFates(talent, cb) {
   let i = 0;
   show('ov-fate', `<h2 class="h" style="color:#d6b4ff;--i:${i++}">${t('fate_title')}</h2><p style="--i:${i++}">${t('fate_sub')}</p>
     ${opts.map(f => `<button class="card fate" style="--i:${i++}" data-f="${f}"><span class="ci">${FATES[f]}</span><span><b>${t('f_' + f)}</b><span>${t('fd_' + f)}</span></span></button>`).join('')}`);
-  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); const f = b.dataset.f; if (cb) cb(f); else showGunMods(g => newRun('pve', pendingTalent, f, g)); });
+  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); const f = b.dataset.f; if (cb) cb(f); else if (runCfg && runCfg.sys && !runCfg.sys.gun) newRun('pve', pendingTalent, f, 'none'); else showGunMods(g => newRun('pve', pendingTalent, f, g)); });
   if (BOT && cb) later(() => { hide('ov-fate'); cb(opts[0]); }, 5);
 }
 
@@ -4653,7 +4676,7 @@ function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
   const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode: 'pve', basic: !!cfg.basic, diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
+    mode: 'pve', sys: cfg.sys ? Object.assign({}, cfg.sys) : null, diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
@@ -4809,7 +4832,7 @@ function beginTurn(pid) {
   if (human(pid)) {
     let ch = DEAL_BASE;
     if (pve()) { if (S.talent === 'luck') ch *= 2; if (R('dice')) ch *= 2; if (S.fate === 'casino') ch *= 2; if (set2('luck')) ch *= 1.5; if (R('horn')) ch = 1; }
-    S.deal = Math.random() < Math.min(1, ch);
+    S.deal = sysOn('deal') && Math.random() < Math.min(1, ch);
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
@@ -5354,7 +5377,7 @@ function showReward() {
       ${S.after === 'stage' ? `<button class="chip" id="rw-skip">${t('skip_heal')}</button><button class="chip" id="rw-reroll" ${S.chips >= 3 && !S.rerolled ? '' : 'disabled'}>${S.rerolled ? t('reroll_used') : t('refresh', {n: 3})}</button>` : ''}
       ${S.after === 'merchant' ? `<button class="chip" id="rw-refresh" ${S.chips >= 1 ? '' : 'disabled'}>${t('refresh', {n: 1})}</button>` : ''}
       <button class="chip" id="rw-build">🧬 ${t('build')}</button>
-    </div>${S.after === 'stage' ? soulRow(i++) : ''}`);
+    </div>${S.after === 'stage' && sysOn('soul') ? soulRow(i++) : ''}`);
   $('ov-reward').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chooseReward(b.dataset.r));
   const sk = $('rw-skip'); if (sk) sk.onclick = () => { heal(1, 2); S.picks = 1; chooseReward(null); };
   const rr = $('rw-reroll'); if (rr) rr.onclick = () => { if (S.chips < 3 || S.rerolled) return; S.chips -= 3; S.rerolled = true; sfx('coin'); S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3); store.set(SAVE_KEY, S); showReward(); };
@@ -5403,7 +5426,7 @@ function showEncounter() {
   show('ov-enc', `<div class="ver h" style="--i:${i++}">${t('enc_kick')} · ${t('stage_fmt', {n: S.stage})}</div><div class="encicon" style="--i:${i++}">${ENC[e]}</div>
     <h2 class="h" style="color:var(--gold);--i:${i++}">${t('en_' + e)}</h2><p style="--i:${i++}">${t('end_' + e)}</p>
     <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${S.pact ? ' · ' + t('curse_n', {n: S.pact}) : ''}</p>
-    ${encOpts(e).filter(o => !(S.basic && o.k === 'refate')).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
+    ${encOpts(e).filter(o => !(!sysOn('fate') && o.k === 'refate')).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
       const ok = (!o.cost || S.chips >= o.cost) && (o.need !== 'rel' || nrel > 0) && (o.need !== 'chips' || S.chips > 0);
       if (c) return `<button class="card curse" style="--i:${i++}" data-o="${o.k}"><span class="ci">${CURSES[c]}</span><span><b>${t('cu_' + c)}</b><span>${t('cud_' + c)}</span><br><span class="dim">${t('altar_gift')}</span></span></button>`;
       return `<button class="card" style="--i:${i++}" data-o="${o.k}" ${ok ? '' : 'disabled'}><span><b>${t('eo_' + e + '_' + o.k)}</b>${ok ? '' : `<span>${t('need_more')}</span>`}</span></button>`; }).join('')}`);
@@ -5654,8 +5677,8 @@ function render() {
   $('evt').textContent = evs.map(e => EV_ICON[e] + ' ' + t('ev_' + e)).join(' + ');
   $('evt').style.visibility = S.loadNo ? 'visible' : 'hidden';
   $('fatep').textContent = S.fate ? FATES[S.fate] + ' ' + t('f_' + S.fate) + (S.curses || []).map(c => ' ' + CURSES[c]).join('') + (S.gunmod && S.gunmod !== 'none' ? ' ' + GUN_MODS[S.gunmod] : '') : '';
-  if (!S.fate && S.basic) $('fatep').textContent = t('basic_tag');
-  $('fatep').style.display = S.fate || S.basic ? '' : 'none';
+  if (!S.fate && S.sys) $('fatep').textContent = t('sys_tag');
+  $('fatep').style.display = S.fate || S.sys ? '' : 'none';
   const seatPip = {[topId]: ['hp2', 'e'], [botId]: ['hp1', 'p']};
   for (const pid of [1, 2]) {
     const [el, c] = seatPip[pid], old = prevHp ? prevHp[pid] : S.hp[pid], cur = S.hp[pid];
@@ -5777,7 +5800,7 @@ const QTE_KINDS = ['ring', 'mash', 'seq', 'hold'];
 
 /* at most one table event and one demon attack per load; never on the very first load of a run */
 function qteRoll(pid) {
-  if (!S || S.over || !S.mag.length || (S.stage === 1 && S.loadNo === 1)) return null;
+  if (!S || S.over || !S.mag.length || (S.stage === 1 && S.loadNo === 1) || !sysOn('qte')) return null;
   if (pid === 1) {
     if (S.qteEv === S.loadNo || Math.random() >= QTE_EV_CHANCE) return null;
     const ids = Object.keys(QTE_EV).filter(k => !QTE_EV[k].need || QTE_EV[k].need());
@@ -5956,13 +5979,13 @@ function showSetup(kind, go, chal) {
     <div class="msec">${t('setup_diff')}</div>
     <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
     <div class="hint">${t('diffd_' + menuDiff)}</div>
-    ${kind === 'camp' ? `<button class="tog ${basicOn() ? 'on' : ''}" id="m-basic"><span class="bx">${basicOn() ? '✔' : ''}</span><span><b>${t('basic')}</b><small>${t('basicd')}</small></span></button>` : ''}
+    ${kind === 'camp' ? sysBlock() : ''}
     <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
     <button class="mbtn red big" id="su-go">${t('setup_go')}</button>
     <button class="chip" id="su-back">${t('back')}</button>`);
   $('ov-mode').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); showSetup(kind, go, chal); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; showSetup(kind, go, chal); };
-  if ($('m-basic')) $('m-basic').onclick = () => { store.set('br_basic', !basicOn()); showSetup(kind, go, chal); };
+  sysBind(() => showSetup(kind, go, chal));
   $('su-go').onclick = () => { hide('ov-mode'); go(); };
   $('su-back').onclick = () => { hide('ov-mode'); if (kind === 'chal') showChallenges(); else renderMenu(); };
 }
@@ -7700,8 +7723,26 @@ function soulBind() {
   });
 }
 
-/* ---------- v39: simple mode — a campaign without fates, gun mods and curses (on by default until you have played a duel) ---------- */
-function basicOn() { const v = store.get('br_basic', null); return v === null ? !(stats.duels > 0) : !!v; }
+/* ---------- v39: pick which systems a campaign uses (setup screen), each with a short explanation ---------- */
+const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['deal', '😈'], ['qte', '🎮'], ['soul', '💠']];
+const SYS_NEW = {fate: false, gun: false, curse: false, deal: false, qte: true, soul: true};
+const SYS_ALL = {fate: true, gun: true, curse: true, deal: true, qte: true, soul: true};
+/* saved choice; a player who has never finished a duel starts from the beginner set */
+function sysCfg() { const v = store.get('br_sys', null); return Object.assign({}, stats.duels > 0 ? SYS_ALL : SYS_NEW, v || {}); }
+/* in a run: S.sys is null for daily / challenge / old saves = everything on */
+const sysOn = k => !S || !S.sys || S.sys[k] !== false;
+function sysBlock() {
+  const c = sysCfg(), all = SYS.every(([k]) => c[k]), nw = SYS.every(([k]) => c[k] === SYS_NEW[k]);
+  return `<div class="msec">${t('sys_t')}</div><p class="hint">${t('sys_sub')}</p>
+    <div class="row sysp"><button class="chip ${nw ? 'on' : ''}" data-sysp="new">🌱 ${t('sys_new')}</button><button class="chip ${all ? 'on' : ''}" data-sysp="all">🧩 ${t('sys_all')}</button></div>
+    ${SYS.map(([k, ic]) => `<button class="tog sys ${c[k] ? 'on' : ''}" data-sys="${k}"><span class="bx">${c[k] ? '✔' : ''}</span><span><b>${ic} ${t('sy_' + k)}</b><small>${t('syd_' + k)}</small></span></button>`).join('')}
+    ${c.curse ? '' : `<p class="hint">${t('sys_nopale')}</p>`}`;
+}
+function sysBind(re) {
+  const ov = $('ov-mode'); if (!ov) return;
+  ov.querySelectorAll('[data-sys]').forEach(b => b.onclick = () => { const c = sysCfg(); c[b.dataset.sys] = !c[b.dataset.sys]; store.set('br_sys', c); re(); });
+  ov.querySelectorAll('[data-sysp]').forEach(b => b.onclick = () => { store.set('br_sys', Object.assign({}, b.dataset.sysp === 'new' ? SYS_NEW : SYS_ALL)); re(); });
+}
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
@@ -7829,7 +7870,7 @@ function chooseRoute(n) {
   if (n === 'battle') { S.battleBonus = true; return toNextDuel(); }
   if (n === 'elite') { S.elite = pick(ELITE_PASSIVES); return toNextDuel(); }
   let e = n === 'shop' ? 'merchant' : n === 'clinic' ? 'clinic' : pick(MYSTERY_ENC);
-  if (e === 'altar' && (S.basic || S.curses.length >= Object.keys(CURSES).length)) e = 'table';
+  if (e === 'altar' && (!sysOn('curse') || S.curses.length >= Object.keys(CURSES).length)) e = 'table';
   S.enc = e; S.altar = null; S.phase = 'enc'; store.set(SAVE_KEY, S);
   showEncounter();
 }

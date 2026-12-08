@@ -125,7 +125,7 @@ function chooseRoute(n) {
   if (n === 'battle') { S.battleBonus = true; return toNextDuel(); }
   if (n === 'elite') { S.elite = pick(ELITE_PASSIVES); return toNextDuel(); }
   let e = n === 'shop' ? 'merchant' : n === 'clinic' ? 'clinic' : pick(MYSTERY_ENC);
-  if (e === 'altar' && (S.basic || S.curses.length >= Object.keys(CURSES).length)) e = 'table';
+  if (e === 'altar' && (!sysOn('curse') || S.curses.length >= Object.keys(CURSES).length)) e = 'table';
   S.enc = e; S.altar = null; S.phase = 'enc'; store.set(SAVE_KEY, S);
   showEncounter();
 }

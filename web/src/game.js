@@ -200,7 +200,7 @@ function renderMenu() {
       </div>
     </div>`);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', basic: basicOn()}; showTalents(); }); };
+  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', sys: sysCfg()}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
   $('m-rules').onclick = () => showRules();
@@ -283,7 +283,7 @@ function showTalents() {
   show('ov-talent', `<h2 class="h">${t('talent_title')}</h2><p>${t('talent_sub')}</p>
     ${TALENTS.map(x => `<button class="card" data-t="${x.id}"><span class="ci">${x.icon}</span><span><b>${t('t_' + x.id)}</b><span>${t('td_' + x.id)}</span><br>${tagChip(TALENT_TAG[x.id], ' +1')}</span></button>`).join('')}
     <button class="chip" id="t-back">${t('menu')}</button>`);
-  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); if (runCfg && runCfg.basic) newRun('pve', b.dataset.t, null, 'none'); else showFates(b.dataset.t); });
+  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); const sy = runCfg && runCfg.sys; if (sy && !sy.fate) { if (sy.gun) showGunMods(g => newRun('pve', b.dataset.t, null, g)); else newRun('pve', b.dataset.t, null, 'none'); } else showFates(b.dataset.t); });
   $('t-back').onclick = () => { hide('ov-talent'); renderMenu(); };
 }
 function showFates(talent, cb) {
@@ -293,7 +293,7 @@ function showFates(talent, cb) {
   let i = 0;
   show('ov-fate', `<h2 class="h" style="color:#d6b4ff;--i:${i++}">${t('fate_title')}</h2><p style="--i:${i++}">${t('fate_sub')}</p>
     ${opts.map(f => `<button class="card fate" style="--i:${i++}" data-f="${f}"><span class="ci">${FATES[f]}</span><span><b>${t('f_' + f)}</b><span>${t('fd_' + f)}</span></span></button>`).join('')}`);
-  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); const f = b.dataset.f; if (cb) cb(f); else showGunMods(g => newRun('pve', pendingTalent, f, g)); });
+  $('ov-fate').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hide('ov-fate'); sfx('relic'); const f = b.dataset.f; if (cb) cb(f); else if (runCfg && runCfg.sys && !runCfg.sys.gun) newRun('pve', pendingTalent, f, 'none'); else showGunMods(g => newRun('pve', pendingTalent, f, g)); });
   if (BOT && cb) later(() => { hide('ov-fate'); cb(opts[0]); }, 5);
 }
 
@@ -474,7 +474,7 @@ function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
   const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode: 'pve', basic: !!cfg.basic, diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
+    mode: 'pve', sys: cfg.sys ? Object.assign({}, cfg.sys) : null, diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
@@ -630,7 +630,7 @@ function beginTurn(pid) {
   if (human(pid)) {
     let ch = DEAL_BASE;
     if (pve()) { if (S.talent === 'luck') ch *= 2; if (R('dice')) ch *= 2; if (S.fate === 'casino') ch *= 2; if (set2('luck')) ch *= 1.5; if (R('horn')) ch = 1; }
-    S.deal = Math.random() < Math.min(1, ch);
+    S.deal = sysOn('deal') && Math.random() < Math.min(1, ch);
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
@@ -1175,7 +1175,7 @@ function showReward() {
       ${S.after === 'stage' ? `<button class="chip" id="rw-skip">${t('skip_heal')}</button><button class="chip" id="rw-reroll" ${S.chips >= 3 && !S.rerolled ? '' : 'disabled'}>${S.rerolled ? t('reroll_used') : t('refresh', {n: 3})}</button>` : ''}
       ${S.after === 'merchant' ? `<button class="chip" id="rw-refresh" ${S.chips >= 1 ? '' : 'disabled'}>${t('refresh', {n: 1})}</button>` : ''}
       <button class="chip" id="rw-build">🧬 ${t('build')}</button>
-    </div>${S.after === 'stage' ? soulRow(i++) : ''}`);
+    </div>${S.after === 'stage' && sysOn('soul') ? soulRow(i++) : ''}`);
   $('ov-reward').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chooseReward(b.dataset.r));
   const sk = $('rw-skip'); if (sk) sk.onclick = () => { heal(1, 2); S.picks = 1; chooseReward(null); };
   const rr = $('rw-reroll'); if (rr) rr.onclick = () => { if (S.chips < 3 || S.rerolled) return; S.chips -= 3; S.rerolled = true; sfx('coin'); S.rewards = rollRelics(S.fate === 'casino' ? 4 : 3); store.set(SAVE_KEY, S); showReward(); };
@@ -1224,7 +1224,7 @@ function showEncounter() {
   show('ov-enc', `<div class="ver h" style="--i:${i++}">${t('enc_kick')} · ${t('stage_fmt', {n: S.stage})}</div><div class="encicon" style="--i:${i++}">${ENC[e]}</div>
     <h2 class="h" style="color:var(--gold);--i:${i++}">${t('en_' + e)}</h2><p style="--i:${i++}">${t('end_' + e)}</p>
     <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${S.pact ? ' · ' + t('curse_n', {n: S.pact}) : ''}</p>
-    ${encOpts(e).filter(o => !(S.basic && o.k === 'refate')).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
+    ${encOpts(e).filter(o => !(!sysOn('fate') && o.k === 'refate')).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
       const ok = (!o.cost || S.chips >= o.cost) && (o.need !== 'rel' || nrel > 0) && (o.need !== 'chips' || S.chips > 0);
       if (c) return `<button class="card curse" style="--i:${i++}" data-o="${o.k}"><span class="ci">${CURSES[c]}</span><span><b>${t('cu_' + c)}</b><span>${t('cud_' + c)}</span><br><span class="dim">${t('altar_gift')}</span></span></button>`;
       return `<button class="card" style="--i:${i++}" data-o="${o.k}" ${ok ? '' : 'disabled'}><span><b>${t('eo_' + e + '_' + o.k)}</b>${ok ? '' : `<span>${t('need_more')}</span>`}</span></button>`; }).join('')}`);
@@ -1475,8 +1475,8 @@ function render() {
   $('evt').textContent = evs.map(e => EV_ICON[e] + ' ' + t('ev_' + e)).join(' + ');
   $('evt').style.visibility = S.loadNo ? 'visible' : 'hidden';
   $('fatep').textContent = S.fate ? FATES[S.fate] + ' ' + t('f_' + S.fate) + (S.curses || []).map(c => ' ' + CURSES[c]).join('') + (S.gunmod && S.gunmod !== 'none' ? ' ' + GUN_MODS[S.gunmod] : '') : '';
-  if (!S.fate && S.basic) $('fatep').textContent = t('basic_tag');
-  $('fatep').style.display = S.fate || S.basic ? '' : 'none';
+  if (!S.fate && S.sys) $('fatep').textContent = t('sys_tag');
+  $('fatep').style.display = S.fate || S.sys ? '' : 'none';
   const seatPip = {[topId]: ['hp2', 'e'], [botId]: ['hp1', 'p']};
   for (const pid of [1, 2]) {
     const [el, c] = seatPip[pid], old = prevHp ? prevHp[pid] : S.hp[pid], cur = S.hp[pid];

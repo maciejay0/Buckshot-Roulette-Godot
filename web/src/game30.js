@@ -25,7 +25,7 @@ const QTE_KINDS = ['ring', 'mash', 'seq', 'hold'];
 
 /* at most one table event and one demon attack per load; never on the very first load of a run */
 function qteRoll(pid) {
-  if (!S || S.over || !S.mag.length || (S.stage === 1 && S.loadNo === 1)) return null;
+  if (!S || S.over || !S.mag.length || (S.stage === 1 && S.loadNo === 1) || !sysOn('qte')) return null;
   if (pid === 1) {
     if (S.qteEv === S.loadNo || Math.random() >= QTE_EV_CHANCE) return null;
     const ids = Object.keys(QTE_EV).filter(k => !QTE_EV[k].need || QTE_EV[k].need());
