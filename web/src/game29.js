@@ -3,6 +3,8 @@ let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
 const endTier = () => S && S.kind === 'endless' ? Math.floor((S.stage - 1) / 5) : 0;
 /* endless: from round 11 a single hit on the demon can take at most 1/3 of its max HP, from round 21 at most 1/4 */
+/* v36c: a single hit can't take a demon from full HP straight to 0 — it is left on 1 HP, so every fight needs at least two hits; endless keeps its own caps */
+const hitCap = () => { const e = endLimit(), full = S && S.mode === 'pve' && S.maxHp[2] > 1 && S.hp[2] >= S.maxHp[2] ? S.maxHp[2] - 1 : 0; return e && full ? Math.min(e, full) : e || full; };
 const endLimit = () => endTier() >= 4 ? Math.ceil(S.maxHp[2] / 4) : endTier() >= 2 ? Math.ceil(S.maxHp[2] / 3) : 0;
 const curse = id => !!(S && S.curses && S.curses.includes(id));
 const dRule = r => !!(S && S.boss && S.boss.id === 'dealer' && S.boss.phase3 && S.boss.rule === r);

@@ -623,7 +623,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v36';
+const VERSION = 'v37';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -2808,7 +2808,7 @@ Object.assign(TEXT.ja, {
 })();
 /* ---------- v36 strings: full hand choice, batch use, forge duplicates, harder catch / whack ---------- */
 Object.assign(TEXT.zh, {
-  sub: 'BUCKSHOT REBORN · v36',
+  sub: 'BUCKSHOT REBORN · v37',
   ovf_title: '背包满了', ovf_sub: '最多 {n} 件道具，选一件换掉，或者不要新道具',
   ovf_pick: '换掉哪一件？', ovf_more: '后面还有 {n} 件', ovf_armor: '不要新道具 → 🛡 护甲 +1', ovf_drop: '不要新道具（护甲已满）',
   log_ovf_swap: '🎒 你扔掉了{a}，换成{b}', log_ovf_drop: '🎒 背包满了，你放弃了{it}',
@@ -2820,7 +2820,7 @@ Object.assign(TEXT.zh, {
   qd_rat: '9 只老鼠从 6 个洞里轮流探头，有时两三只一起，洞里还会冒出炸弹。全部敲中、没碰炸弹、最多敲空 1 次是完美（还能从鼠窝翻出 1 个道具）；漏得太多或碰了 2 个炸弹会丢 1 个道具。'
 });
 Object.assign(TEXT.en, {
-  sub: 'BUCKSHOT REBORN · v36',
+  sub: 'BUCKSHOT REBORN · v37',
   ovf_title: 'Your hand is full', ovf_sub: 'You can hold {n} items. Swap one out, or pass on the new item',
   ovf_pick: 'Which one goes?', ovf_more: '{n} more waiting', ovf_armor: 'Pass on it → 🛡 +1 armor', ovf_drop: 'Pass on it (armor is full)',
   log_ovf_swap: '🎒 You threw away {a} for {b}', log_ovf_drop: '🎒 Hand full: you passed on {it}',
@@ -2832,7 +2832,7 @@ Object.assign(TEXT.en, {
   qd_rat: 'Nine rats pop out of six holes, sometimes two or three at once, and bombs come up too. All of them, no bomb and at most 1 whiff is perfect (and 1 item from the nest); miss too many or hit 2 bombs and you lose 1 item.'
 });
 Object.assign(TEXT.ja, {
-  sub: 'BUCKSHOT REBORN · v36',
+  sub: 'BUCKSHOT REBORN · v37',
   ovf_title: '手持ちがいっぱい', ovf_sub: 'アイテムは {n} 個まで。どれかと入れ替えるか、新しいアイテムをあきらめる',
   ovf_pick: 'どれを手放す？', ovf_more: 'あと {n} 個', ovf_armor: 'あきらめる → 🛡 アーマー+1', ovf_drop: 'あきらめる（アーマーは満タン）',
   log_ovf_swap: '🎒 {a}を捨てて{b}を取った', log_ovf_drop: '🎒 手持ちがいっぱいで{it}をあきらめた',
@@ -2844,18 +2844,27 @@ Object.assign(TEXT.ja, {
   qd_rat: '6つの穴から9匹のネズミが顔を出し、ときに2〜3匹同時、爆弾も出てくる。全部たたいて爆弾に触れず空振り1回までならパーフェクト（巣からアイテムも1つ）。取り逃しが多いか爆弾を2つたたくとアイテムを1つ失う。'
 });
 TEXT.zh.chips_gain = '💠 +{n}（胜利 1 + 伤害 {d}〔共 {dd} 点〕 + 剩余道具 {i} + 满血 {f}'; TEXT.en.chips_gain = '💠 +{n} (win 1 + damage {d} [{dd} dealt] + items {i} + full HP {f}'; TEXT.ja.chips_gain = '💠 +{n}（勝利1 + ダメージ{d}〔計{dd}〕 + アイテム{i} + HP満タン{f}';
-TEXT.zh.chips_hard = ' + 困难 2）'; TEXT.en.chips_hard = ' + hard 2)'; TEXT.ja.chips_hard = ' + ハード2）';
+TEXT.zh.chips_hard = ' + 困难 3）'; TEXT.en.chips_hard = ' + hard 3)'; TEXT.ja.chips_hard = ' + ハード3）';
 TEXT.zh.chips_close = '）'; TEXT.en.chips_close = ')'; TEXT.ja.chips_close = '）';
 TEXT.zh.chips_rule = '每打赢一场得 1 枚灵魂筹码；剩余道具每 3 件 +1（最多 +2）；满血 +1。'; TEXT.en.chips_rule = 'Each win gives 1 soul chip; +1 per 3 leftover items (max +2); +1 at full HP.'; TEXT.ja.chips_rule = '勝利ごとにソウルチップ1枚。残りアイテム3個ごとに+1（最大+2）、HP満タンで+1。';
 /* rules tab: soul chips and full-hand entries follow the v36 rules */
 (() => {
   const R = {
-    zh: ['<b>灵魂筹码</b>', '<b>灵魂筹码</b> 💠：每赢一关得 1 枚；这场对恶魔造成的伤害每 3 点 +1（最多 +4）；剩余道具每 3 件 +1（最多 +2）；满血过关 +1；困难难度每关再 +2。可在奇遇中消费（商人、赌桌、铁匠、先知、神龛、幽灵）。', '<b>背包溢出</b>', '<b>背包溢出</b>：道具上限 8（军火命运 10）。满了还要拿道具时，会弹出选择：换掉手里的一件，或者不要新道具（不要时护甲未满则 +1 层护甲）。'],
-    en: ['<b>Soul chips</b>', '<b>Soul chips</b> 💠: each stage you win gives 1; +1 per 3 damage the demon took that fight (max +4); +1 per 3 leftover items (max +2); +1 at full HP; +2 more on Hard. Spend them at encounters (merchant, table, smith, seer, shrine, ghost).', '<b>Overflow</b>', '<b>Overflow</b>: you can hold 8 items (10 with Arsenal). When a new one arrives on a full hand you choose: swap out one you hold, or pass on the new one (passing gives +1 armor if armor isn\'t full).'],
-    ja: ['<b>ソウルチップ</b>', '<b>ソウルチップ</b> 💠：ステージに勝つごとに1枚。その戦いで悪魔に与えたダメージ3ごとに+1（最大+4）、残りアイテム3個ごとに+1（最大+2）、HP満タンで+1、ハードではさらに+2。イベント（商人、賭博場、鍛冶屋、占い師、祠、幽霊）で使える。', '<b>あふれ</b>', '<b>あふれ</b>：アイテム上限は8（軍拡競争なら10）。いっぱいの時に新しいアイテムが来たら、手持ちの1つと入れ替えるか、新しい方をあきらめるかを選ぶ（あきらめるとアーマーが満タンでなければ+1）。']
+    zh: ['<b>灵魂筹码</b>', '<b>灵魂筹码</b> 💠：每赢一关得 1 枚；这场对恶魔造成的伤害每 3 点 +1（最多 +4）；剩余道具每 3 件 +1（最多 +2）；满血过关 +1；困难难度每关再 +3。可在奇遇中消费（商人、赌桌、铁匠、先知、神龛、幽灵）。', '<b>背包溢出</b>', '<b>背包溢出</b>：道具上限 8（军火命运 10）。满了还要拿道具时，会弹出选择：换掉手里的一件，或者不要新道具（不要时护甲未满则 +1 层护甲）。'],
+    en: ['<b>Soul chips</b>', '<b>Soul chips</b> 💠: each stage you win gives 1; +1 per 3 damage the demon took that fight (max +4); +1 per 3 leftover items (max +2); +1 at full HP; +3 more on Hard. Spend them at encounters (merchant, table, smith, seer, shrine, ghost).', '<b>Overflow</b>', '<b>Overflow</b>: you can hold 8 items (10 with Arsenal). When a new one arrives on a full hand you choose: swap out one you hold, or pass on the new one (passing gives +1 armor if armor isn\'t full).'],
+    ja: ['<b>ソウルチップ</b>', '<b>ソウルチップ</b> 💠：ステージに勝つごとに1枚。その戦いで悪魔に与えたダメージ3ごとに+1（最大+4）、残りアイテム3個ごとに+1（最大+2）、HP満タンで+1、ハードではさらに+3。イベント（商人、賭博場、鍛冶屋、占い師、祠、幽霊）で使える。', '<b>あふれ</b>', '<b>あふれ</b>：アイテム上限は8（軍拡競争なら10）。いっぱいの時に新しいアイテムが来たら、手持ちの1つと入れ替えるか、新しい方をあきらめるかを選ぶ（あきらめるとアーマーが満タンでなければ+1）。']
   };
   for (const L in R) { const a = TEXT[L] && TEXT[L].rb_more; if (!Array.isArray(a)) continue; const [k1, v1, k2, v2] = R[L]; a.forEach((x, i) => { if (x.startsWith(k1)) a[i] = v1; else if (x.startsWith(k2)) a[i] = v2; }); }
 })();
+TEXT.zh.log_stagger = '💫 {tg}被一发打得只剩 1 HP，踉跄着跳过下一回合'; TEXT.en.log_stagger = '💫 {tg} is knocked down to 1 HP in one hit and staggers — it loses its next turn'; TEXT.ja.log_stagger = '💫 {tg}は一撃でHP1まで削られ、よろめいて次のターンを失う';
+TEXT.zh.fx_limit = '单发上限'; 
+(() => {
+  const R = {zh: '<b>一击不死</b>：恶魔满血时，一发子弹最多把它打到 1 HP（伤害算式里显示「单发上限」）；被这样打到 1 HP 的恶魔会踉跄，跳过它的下一回合。无尽模式另有自己的单发上限。',
+    en: '<b>No one-shot kills</b>: a demon at full HP can be brought down to 1 HP by a single shot at most (shown as "hit limit" in the damage formula); a demon knocked to 1 HP this way staggers and loses its next turn. Endless has its own hit limits.',
+    ja: '<b>一撃では倒れない</b>：HP満タンの悪魔は一発でHP1までしか減らない（ダメージ式に「一撃上限」と表示）。こうしてHP1になった悪魔はよろめき、次のターンを失う。エンドレスには別の一撃上限がある。'};
+  for (const L in R) if (TEXT[L] && Array.isArray(TEXT[L].rb_dmg)) TEXT[L].rb_dmg.push(R[L]);
+})();
+TEXT.zh.log_stagger_skip = '💫 {who}还没站稳，跳过这一回合'; TEXT.en.log_stagger_skip = '💫 {who} is still reeling and loses this turn'; TEXT.ja.log_stagger_skip = '💫 {who}はまだよろめいていて、このターンを失う';
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -4628,6 +4637,11 @@ function beginTurn(pid) {
     if (S.hp[pid] <= 0) { render(); return endDuel(); }
   }
   let blockItems = false;
+  if (S.stagger && pid === 2 && pve()) {
+    S.stagger = false; S.turn = pid; S.busy = true; S.resume = op;
+    addLog('log_stagger_skip', {who: '@' + pid}); render(); sfx('thud'); if (typeof bossAct === 'function') bossAct('hurt', true);
+    return later(() => { S.busy = false; beginTurn(op); }, 1200);
+  }
   if (S.cuffed === pid && pve() && pid === 2 && S.alert > 0) { S.cuffed = 0; S.alert--; blockItems = true; addLog('log_alert_use'); sfx('clank'); }
   if (S.cuffed === pid) {
     S.cuffed = 0; S.turn = pid; S.busy = true; S.resume = op;
@@ -4698,7 +4712,7 @@ function dmgCalc(pid, target, real) {
   if (ev('stakes')) mults.push(['stakes', 2]);
   if (target === 'self') { if (dealOn && !(pid === 1 && pve() && set2('luck'))) mults.push(['deal', 2]); if (ev('blood')) mults.push(['blood', 2]); }
   const victim = target === 'self' ? pid : 3 - pid;
-  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), limit: victim === 2 ? endLimit() : 0, armor: mod === 'pierce' ? 0 : S.armor[victim] || 0});
+  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), limit: victim === 2 ? hitCap() : 0, armor: mod === 'pierce' ? 0 : S.armor[victim] || 0});
   return {dmg: r.raw, extra: r.extra, gold, net: r.net, absorbed: r.absorbed, steps: r.steps, mod};
 }
 function dmgFormula(c) {
@@ -4744,7 +4758,10 @@ async function fire(target) {
         if (pid === 1 && !S.luckyUsed) { S.luckyUsed = true; dmg = 0; addLog('log_lucky'); }
         else if (isAI(pid) && !S.luckyB) { S.luckyB = true; dmg = 0; addLog('log_lucky_b'); }
       }
+      const wasFull = victim === 2 && S.hp[2] >= S.maxHp[2];
       dealt = hurt(victim, dmg, mod === 'pierce');
+      /* v36c: a hit that would have killed a demon from full HP leaves it on 1 and staggers it — it loses its next turn */
+      if (wasFull && S.hp[2] === 1 && calc.steps.some(s => s[0] === '-limit') && S.kind !== 'endless') { S.stagger = true; addLog('log_stagger', {tg: '@2'}); }
       if (mod) ammoHit(mod, victim);
       if (victim === 1 && dealt && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
       if (meHit) { if (curse('ctime')) S.ctimeUsed = true; if (S.gunmod === 'trigger') S.trigUsed = true; }
@@ -5153,12 +5170,12 @@ function endDuel() {
   if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
-  /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 2 more per win */
-  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 2 : 0;
+  /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
+  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
   const gain = 1 + left + full + dmg + hard;
   S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
-  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
+  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
   S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = [];
@@ -7393,6 +7410,8 @@ let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
 const endTier = () => S && S.kind === 'endless' ? Math.floor((S.stage - 1) / 5) : 0;
 /* endless: from round 11 a single hit on the demon can take at most 1/3 of its max HP, from round 21 at most 1/4 */
+/* v36c: a single hit can't take a demon from full HP straight to 0 — it is left on 1 HP, so every fight needs at least two hits; endless keeps its own caps */
+const hitCap = () => { const e = endLimit(), full = S && S.mode === 'pve' && S.maxHp[2] > 1 && S.hp[2] >= S.maxHp[2] ? S.maxHp[2] - 1 : 0; return e && full ? Math.min(e, full) : e || full; };
 const endLimit = () => endTier() >= 4 ? Math.ceil(S.maxHp[2] / 4) : endTier() >= 2 ? Math.ceil(S.maxHp[2] / 3) : 0;
 const curse = id => !!(S && S.curses && S.curses.includes(id));
 const dRule = r => !!(S && S.boss && S.boss.id === 'dealer' && S.boss.phase3 && S.boss.rule === r);
