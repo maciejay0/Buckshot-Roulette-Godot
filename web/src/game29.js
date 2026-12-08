@@ -1,11 +1,8 @@
-/* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, endless, daily, challenges, history ---------- */
+/* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
-const endTier = () => S && S.kind === 'endless' ? Math.floor((S.stage - 1) / 5) : 0;
-/* endless: from round 11 a single hit on the demon can take at most 1/3 of its max HP, from round 21 at most 1/4 */
-/* v36c: a single hit can't take a demon from full HP straight to 0 — it is left on 1 HP, so every fight needs at least two hits; endless keeps its own caps */
-const hitCap = () => { const e = endLimit(), full = S && S.mode === 'pve' && S.maxHp[2] > 1 && S.hp[2] >= S.maxHp[2] ? S.maxHp[2] - 1 : 0; return e && full ? Math.min(e, full) : e || full; };
-const endLimit = () => endTier() >= 4 ? Math.ceil(S.maxHp[2] / 4) : endTier() >= 2 ? Math.ceil(S.maxHp[2] / 3) : 0;
+/* v37: a single hit can't take a demon from full HP straight to 0 — it is left on 1 HP, so every fight needs at least two hits */
+const hitCap = () => S && S.mode === 'pve' && S.maxHp[2] > 1 && S.hp[2] >= S.maxHp[2] ? S.maxHp[2] - 1 : 0;
 const curse = id => !!(S && S.curses && S.curses.includes(id));
 const dRule = r => !!(S && S.boss && S.boss.id === 'dealer' && S.boss.phase3 && S.boss.rule === r);
 const modCount = () => S && S.mods ? S.mods.filter((x, i) => x && S.mag[i]).length : 0;
@@ -45,11 +42,9 @@ function bossLoadPerks() {
   }
 }
 function nextBossId() {
-  if (S.kind !== 'endless') return S.order[S.stage - 1];
-  if (S.stage % 5 === 0) return 'dealer';
-  return pick(BOSS_POOL.filter(b => b !== S.prevBoss));
+  return S.order[S.stage - 1];
 }
-const stageLabel = () => !S ? '' : S.kind === 'endless' ? t('round_fmt', {n: S.stage}) : S.stage >= 6 ? t('stage_hidden') : t('stage_fmt', {n: S.stage});
+const stageLabel = () => !S ? '' : S.stage >= 6 ? t('stage_hidden') : t('stage_fmt', {n: S.stage});
 /* demon memory: what you leaned on in this duel → the next demon adapts (70%) */
 const MEM_TH = {self: 3, mag: 2, saw: 2, heal: 3, deal: 1};
 function learnFrom(m) {
@@ -109,7 +104,7 @@ function routeOpts() {
 function showRoute() {
   if (!S.routeOpts) S.routeOpts = routeOpts();
   S.phase = 'route'; store.set(SAVE_KEY, S);
-  const h = stageHeal(), healTxt = h >= 99 ? t('reward_full') : '+' + h, nextId = S.kind === 'endless' ? (S.stage % 5 === 0 ? 'dealer' : null) : S.order[S.stage - 1];
+  const h = stageHeal(), healTxt = h >= 99 ? t('reward_full') : '+' + h, nextId = S.order[S.stage - 1];
   let i = 0;
   const track = S.path.map(n => `<i>${ROUTE_NODES[n]}</i>`).join('<b>›</b>');
   show('ov-route', `<div class="ver h" style="--i:${i++}">${t('route_kick')} · ${stageLabel()}</div>
@@ -222,13 +217,6 @@ function recordDuel(win) {
   h.length = Math.min(h.length, 30);
   store.set(HIST_KEY, h);
 }
-function recordEndless() {
-  if (BOT) return;
-  const r = S.stage - 1;
-  stats.endBest = Math.max(stats.endBest || 0, r);
-  stats.board.push({r, d: S.diff, s: S.talent, mx: S.maxHit || 0, ld: S.totLoads || 0, t: dayKey()});
-  stats.board.sort((a, b) => b.r - a.r || b.mx - a.mx); stats.board.length = Math.min(stats.board.length, 10);
-}
 function replayLines(e) {
   const who = (pid, b) => pid === 1 ? t('you') : t('b_' + b);
   const out = [];
@@ -256,7 +244,7 @@ function showStats(view) {
     body = `<div class="sgrid">
         <div><b>${stats.duels}</b><small>${t('sx_duels')}</small></div><div><b>${pct}%</b><small>${t('sx_wr')}</small></div>
         <div><b>${stats.bestStreak}</b><small>${t('sx_streak')}</small></div><div><b>${stats.clears || 0}</b><small>${t('sx_clears')}</small></div>
-        <div><b>${stats.endBest || 0}</b><small>${t('sx_endless')}</small></div><div><b>${stats.elites || 0}</b><small>${t('sx_elites')}</small></div>
+        <div><b>${stats.elites || 0}</b><small>${t('sx_elites')}</small></div><div><b>${Object.keys(stats.bk || {}).length}</b><small>${t('sx_kinds')}</small></div>
         <div><b>${stats.qteN || 0}</b><small>${t('sx_qte')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteP || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtep')}</small></div><div><b>${stats.qteN ? Math.round(100 * (stats.qteF || 0) / stats.qteN) : 0}%</b><small>${t('sx_qtef')}</small></div>
       </div>
       <h3>${t('sx_school')}</h3><div class="kvs">${top(stats.school, k => (TALENTS.find(x => x.id === k) || {icon: '?'}).icon + t('t_' + k))}</div>
@@ -264,11 +252,8 @@ function showStats(view) {
       <h3>${t('sx_dev')}</h3><div class="kvs">${top(stats.dev, k => EV_ICON[k] + t('ev_' + k))}</div>`;
   } else if (tab === 'hist') {
     body = h.length ? `<div class="list">${h.map((e, i) => `<button class="row2 hrow ${e.w ? 'w' : 'l'}" data-h="${i}"><span class="ri">${BOSSES[e.b].icon}</span><div><b>${t('b_' + e.b)}${e.el ? ' 💀' : ''} · ${e.w ? t('win') : t('lose')}</b><span class="d">${e.k === 'endless' ? t('round_fmt', {n: e.st}) : t('stage_fmt', {n: e.st})} · HP ${e.hp}/${e.m} · ${new Date(e.t).toLocaleString()}</span></div></button>`).join('')}</div>` : `<p class="stats">${t('hist_empty')}</p>`;
-  } else {
-    body = stats.board.length ? `<div class="tblw"><table class="rt"><thead><tr><th>#</th><th>${t('lb_rounds')}</th><th>${t('th_diff')}</th><th>${t('talent_lbl')}</th><th>${t('lb_maxhit')}</th><th>${t('lb_loads')}</th></tr></thead><tbody>
-      ${stats.board.map((b, i) => `<tr><td>${i + 1}</td><td>${b.r}</td><td>${t('diff_' + b.d)}</td><td>${(TALENTS.find(x => x.id === b.s) || {icon: ''}).icon}</td><td>${b.mx}</td><td>${b.ld}</td></tr>`).join('')}</tbody></table></div>` : `<p class="stats">${t('board_empty')}</p>`;
   }
-  show('ov-stats', `<h2 class="h">📊 ${t('m_stats_t')}</h2>${view !== undefined ? '' : tabs('sx', ['ov', 'hist', 'board'], tab)}${body}${closeBtn('ov-stats')}`);
+  show('ov-stats', `<h2 class="h">📊 ${t('m_stats_t')}</h2>${view !== undefined ? '' : tabs('sx', ['ov', 'hist'], tab)}${body}${closeBtn('ov-stats')}`);
   bindTabs('ov-stats', 'stats', () => showStats());
   bindClose('ov-stats', () => { if ($('ov-hub').classList.contains('show')) return; if (!S || S.over || $('ov-end').classList.contains('show')) renderMenu(); });
   $('ov-stats').querySelectorAll('[data-h]').forEach(b => b.onclick = () => showStats(+b.dataset.h));
@@ -286,8 +271,7 @@ function advRules() {
     <h3>${t('gun_lbl')}</h3><div class="list">${Object.keys(GUN_MODS).filter(g => g !== 'none').map(g => row(GUN_MODS[g], t('gm_' + g), t('gmd_' + g))).join('')}</div>
     <h3>${t('mem_lbl')}</h3><p class="stats" style="text-align:left">${t('mem_lead')}</p><div class="list">${Object.keys(MEMORY).map(m => row(MEMORY[m], t('mem_' + m) + ' ≥' + MEM_TH[m], t('memd_' + m))).join('')}</div>
     <h3>${t('dr_lbl')}</h3><p class="stats" style="text-align:left">${t('dr_lead')}</p><div class="list">${DEALER_RULES.map(r => row('🃏', t('dr_' + r), t('drd_' + r))).join('')}</div>
-    ${qteRules()}
-    <h3>${t('m_endless')}</h3><ol class="rules">${TEXT[lang].rb_endless.map(x => `<li>${x}</li>`).join('')}</ol>`;
+    ${qteRules()}`;
 }
 
 window.__game = {get S() { return S; }, forceBoss: id => { S.order[S.stage - 1] = id; S.over = false; gen++; abortCine(); startDuel(); }, render: () => render(), newRun, cont, aiStep, applyRelic: id => { applyRelic(id); render(); }, dmgCalc: (p, tg) => dmgCalc(p, tg), addCurse: c => { addCurse(c); render(); }, setCfg: c => { runCfg = c; }, dailyCfg, chooseRoute, learnFrom, showRoute: () => { S.routeOpts = null; showRoute(); }, showEnc: e => { hide('ov-route'); S.enc = e; S.altar = null; S.phase = 'enc'; showEncounter(); }, endDuel: () => endDuel(), startLoad: () => startLoad(), portrait: (cv, id) => renderPortrait(cv, id), _ev: s => eval(s), arcade: id => playArcade(id), bossAct: id => bossAct(id, true), get SC() { return SC; }, showArcade: () => showArcade(), qte: (side, id) => runQte(side === 'ev' ? {side, id} : {side: 'boss', id: BOSS_QTE[S.boss.id].id, boss: S.boss.id}, () => awaitAction())};
