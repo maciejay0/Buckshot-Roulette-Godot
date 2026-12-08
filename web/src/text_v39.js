@@ -19,7 +19,7 @@ Object.assign(TEXT.zh, {
   st_mcopy: '🪞 复制了：{r}', ach_45: '照妖镜', ad_45: '击败镜魔',
   qt_reflect: '倒影', qd_reflect: '镜魔把你拉进镜子里。在右边跟住它的倒影，撑满就成功；几乎没跟丢是完美（你也复制它 1 件道具）；跟丢了 −1 HP，它再复制你 1 件道具。',
   qr_reflect_p: '你反照回去：复制了它的{it}', qr_reflect_g: '你从镜子里挣脱了', qr_reflect_f: '你跟丢了：−1 HP，它复制了你的{it}',
-  mg_mirror: '照镜子', qi_mirror: '左边的光点在动，在镜子右边跟住它的倒影（虚线圈）', qkb_mirror: '拖动，或方向键 / WASD', mg_follow: '跟住倒影',
+  mg_mirror: '照镜子', qi_mirror: '左边的光点在动，在镜子右边跟住它的倒影（开头会用虚线圈提示一下）', qkb_mirror: '拖动，或方向键 / WASD', mg_follow: '跟住倒影',
   rb_final: '第 5 关的恶魔是<b>庄家</b>或<b>镜魔</b>，各 50%，路线页会提前显示是谁。'
 });
 Object.assign(TEXT.en, {
@@ -29,7 +29,7 @@ Object.assign(TEXT.en, {
   st_mcopy: '🪞 Copied: {r}', ach_45: 'Through the Looking Glass', ad_45: 'Beat the Mirror',
   qt_reflect: 'Reflection', qd_reflect: 'The Mirror pulls you into the glass. Keep up with its reflection on the right until the bar fills; barely losing it is perfect (you copy 1 of its items); lose it and −1 HP, and it copies 1 of yours.',
   qr_reflect_p: 'You reflect it back: copied its {it}', qr_reflect_g: 'You break free of the glass', qr_reflect_f: 'You lost it: −1 HP, it copied your {it}',
-  mg_mirror: 'Mirror Mirror', qi_mirror: 'The light moves on the left — follow its reflection (dashed ring) on the right side', qkb_mirror: 'Drag, or arrow keys / WASD', mg_follow: 'Follow the reflection',
+  mg_mirror: 'Mirror Mirror', qi_mirror: 'The light moves on the left — follow its reflection on the right (a dashed ring shows it for the first moment)', qkb_mirror: 'Drag, or arrow keys / WASD', mg_follow: 'Follow the reflection',
   rb_final: 'The stage 5 demon is the <b>Dealer</b> or <b>the Mirror</b>, 50% each; the route screen shows which one is coming.'
 });
 Object.assign(TEXT.ja, {
@@ -39,7 +39,7 @@ Object.assign(TEXT.ja, {
   st_mcopy: '🪞 コピー：{r}', ach_45: '照魔鏡', ad_45: '鏡魔を倒す',
   qt_reflect: '映し身', qd_reflect: '鏡魔があなたを鏡の中へ引き込む。右側で映った光を追い続けてバーを満たせば成功。ほとんど見失わなければパーフェクト（相手のアイテムを 1 個コピー）。見失うと HP−1、相手があなたのアイテムを 1 個コピー。',
   qr_reflect_p: '映し返した：{it}をコピー', qr_reflect_g: '鏡から抜け出した', qr_reflect_f: '見失った：HP−1、{it}をコピーされた',
-  mg_mirror: '鏡あわせ', qi_mirror: '左の光が動く。鏡の右側でその映り（点線の円）を追い続けろ', qkb_mirror: 'ドラッグ、または矢印キー / WASD', mg_follow: '映りを追え',
+  mg_mirror: '鏡あわせ', qi_mirror: '左の光が動く。鏡の右側でその映りを追い続けろ（最初だけ点線の円で示される）', qkb_mirror: 'ドラッグ、または矢印キー / WASD', mg_follow: '映りを追え',
   rb_final: 'ステージ 5 の悪魔は<b>ディーラー</b>か<b>鏡魔</b>（各 50%）。ルート画面で次が誰かわかる。'
 });
 TAUNT.zh.mimic = {

@@ -2896,7 +2896,7 @@ Object.assign(TEXT.zh, {
   st_mcopy: '🪞 复制了：{r}', ach_45: '照妖镜', ad_45: '击败镜魔',
   qt_reflect: '倒影', qd_reflect: '镜魔把你拉进镜子里。在右边跟住它的倒影，撑满就成功；几乎没跟丢是完美（你也复制它 1 件道具）；跟丢了 −1 HP，它再复制你 1 件道具。',
   qr_reflect_p: '你反照回去：复制了它的{it}', qr_reflect_g: '你从镜子里挣脱了', qr_reflect_f: '你跟丢了：−1 HP，它复制了你的{it}',
-  mg_mirror: '照镜子', qi_mirror: '左边的光点在动，在镜子右边跟住它的倒影（虚线圈）', qkb_mirror: '拖动，或方向键 / WASD', mg_follow: '跟住倒影',
+  mg_mirror: '照镜子', qi_mirror: '左边的光点在动，在镜子右边跟住它的倒影（开头会用虚线圈提示一下）', qkb_mirror: '拖动，或方向键 / WASD', mg_follow: '跟住倒影',
   rb_final: '第 5 关的恶魔是<b>庄家</b>或<b>镜魔</b>，各 50%，路线页会提前显示是谁。'
 });
 Object.assign(TEXT.en, {
@@ -2906,7 +2906,7 @@ Object.assign(TEXT.en, {
   st_mcopy: '🪞 Copied: {r}', ach_45: 'Through the Looking Glass', ad_45: 'Beat the Mirror',
   qt_reflect: 'Reflection', qd_reflect: 'The Mirror pulls you into the glass. Keep up with its reflection on the right until the bar fills; barely losing it is perfect (you copy 1 of its items); lose it and −1 HP, and it copies 1 of yours.',
   qr_reflect_p: 'You reflect it back: copied its {it}', qr_reflect_g: 'You break free of the glass', qr_reflect_f: 'You lost it: −1 HP, it copied your {it}',
-  mg_mirror: 'Mirror Mirror', qi_mirror: 'The light moves on the left — follow its reflection (dashed ring) on the right side', qkb_mirror: 'Drag, or arrow keys / WASD', mg_follow: 'Follow the reflection',
+  mg_mirror: 'Mirror Mirror', qi_mirror: 'The light moves on the left — follow its reflection on the right (a dashed ring shows it for the first moment)', qkb_mirror: 'Drag, or arrow keys / WASD', mg_follow: 'Follow the reflection',
   rb_final: 'The stage 5 demon is the <b>Dealer</b> or <b>the Mirror</b>, 50% each; the route screen shows which one is coming.'
 });
 Object.assign(TEXT.ja, {
@@ -2916,7 +2916,7 @@ Object.assign(TEXT.ja, {
   st_mcopy: '🪞 コピー：{r}', ach_45: '照魔鏡', ad_45: '鏡魔を倒す',
   qt_reflect: '映し身', qd_reflect: '鏡魔があなたを鏡の中へ引き込む。右側で映った光を追い続けてバーを満たせば成功。ほとんど見失わなければパーフェクト（相手のアイテムを 1 個コピー）。見失うと HP−1、相手があなたのアイテムを 1 個コピー。',
   qr_reflect_p: '映し返した：{it}をコピー', qr_reflect_g: '鏡から抜け出した', qr_reflect_f: '見失った：HP−1、{it}をコピーされた',
-  mg_mirror: '鏡あわせ', qi_mirror: '左の光が動く。鏡の右側でその映り（点線の円）を追い続けろ', qkb_mirror: 'ドラッグ、または矢印キー / WASD', mg_follow: '映りを追え',
+  mg_mirror: '鏡あわせ', qi_mirror: '左の光が動く。鏡の右側でその映りを追い続けろ（最初だけ点線の円で示される）', qkb_mirror: 'ドラッグ、または矢印キー / WASD', mg_follow: '映りを追え',
   rb_final: 'ステージ 5 の悪魔は<b>ディーラー</b>か<b>鏡魔</b>（各 50%）。ルート画面で次が誰かわかる。'
 });
 TAUNT.zh.mimic = {
@@ -7629,11 +7629,11 @@ MG_IDS.push('mirror');
 MG.mirror = {
   init(g) {
     const sk = Math.sqrt(g.k);
-    g.tx = 75; g.ty = 100; g.wx = 75; g.wy = 100; g.nt = -1; g.leg = 1300 * sk;
-    g.px = 225; g.py = 100; g.r = clampN(22 * g.k, 17, 36); g.p = 0.35; g.out = 0; g.in = false; g.T = 8000 * sk;
+    g.tx = 75; g.ty = 100; g.wx = 75; g.wy = 100; g.nt = -1; g.leg = 1100 * sk;
+    g.px = 225; g.py = 100; g.r = clampN(19 * g.k, 14, 32); g.p = 0.3; g.out = 0; g.in = false; g.T = 8000 * sk;
   },
   step(g, dt) {
-    if (g.e > g.nt) { g.sx = g.tx; g.sy = g.ty; g.wx = 40 + R01() * 75; g.wy = 45 + R01() * 110; g.t0 = g.e; g.nt = g.e + g.leg * (0.7 + R01() * 0.6); }
+    if (g.e > g.nt) { g.sx = g.tx; g.sy = g.ty; g.wx = 30 + R01() * 95; g.wy = 35 + R01() * 130; g.t0 = g.e; g.nt = g.e + g.leg * (0.7 + R01() * 0.6); }
     const f = sm((g.e - g.t0) / (g.nt - g.t0));
     g.tx = lerpN(g.sx, g.wx, f); g.ty = lerpN(g.sy, g.wy, f);
     const sp = 0.17 * dt;
@@ -7641,12 +7641,12 @@ MG.mirror = {
     if (g.held.has('ArrowUp') || g.held.has('KeyW')) g.py -= sp; if (g.held.has('ArrowDown') || g.held.has('KeyS')) g.py += sp;
     g.px = clampN(g.px, 152, 296); g.py = clampN(g.py, 4, 196);
     const mx = 300 - g.tx, inside = Math.hypot(g.px - mx, g.py - g.ty) <= g.r; g.in = inside;
-    if (inside) g.p += dt / 2800; else if (g.e > 1000) { g.p -= dt / 6000; g.out += dt; }
-    if (g.p >= 1) { mgTone(1500, 0.15); g.end(g.out < 800 ? 'perfect' : 'good'); } else if (g.p <= 0) { mgBad(); g.end('fail'); }
+    if (inside) g.p += dt / 3000; else if (g.e > 800) { g.p -= dt / 4600; g.out += dt; }
+    if (g.p >= 1) { mgTone(1500, 0.15); g.end(g.out < 700 ? 'perfect' : 'good'); } else if (g.p <= 0) { mgBad(); g.end('fail'); }
   },
   move(g, x, y) { g.px = clampN(x, 152, 296); g.py = clampN(y, 4, 196); },
   down(g, x, y) { g.px = clampN(x, 152, 296); g.py = clampN(y, 4, 196); },
-  timeout: g => g.p >= 0.5 ? 'good' : 'fail',
+  timeout: g => g.p >= 0.55 ? 'good' : 'fail',
   draw(g, c) {
     mgBg(c, '#17141f', '#08070c');
     const gl = c.createLinearGradient(150, 0, 300, 0); gl.addColorStop(0, 'rgba(170,185,220,.16)'); gl.addColorStop(1, 'rgba(120,135,170,.06)');
@@ -7656,7 +7656,8 @@ MG.mirror = {
     const glow = c.createRadialGradient(g.tx, g.ty, 2, g.tx, g.ty, 18); glow.addColorStop(0, '#f0dcff'); glow.addColorStop(1, 'rgba(160,90,255,0)');
     c.fillStyle = glow; c.beginPath(); c.arc(g.tx, g.ty, 18, 0, 7); c.fill();
     c.fillStyle = '#c690ff'; c.beginPath(); c.arc(g.tx, g.ty, 6, 0, 7); c.fill();
-    { c.strokeStyle = g.easy ? 'rgba(200,160,255,.55)' : 'rgba(200,160,255,.3)'; c.setLineDash([3, 3]); c.beginPath(); c.arc(300 - g.tx, g.ty, g.r, 0, 7); c.stroke(); c.setLineDash([]); }
+    const ga = g.easy ? 0.55 : 0.4 * clampN(1 - (g.e - 1500) / 800, 0, 1); /* hint ring only at the start (always on the easy QTE setting) */
+    if (ga > 0) { c.strokeStyle = `rgba(200,160,255,${ga})`; c.setLineDash([3, 3]); c.beginPath(); c.arc(300 - g.tx, g.ty, g.r, 0, 7); c.stroke(); c.setLineDash([]); }
     c.strokeStyle = g.in ? '#5ad17a' : '#ff6b6b'; c.lineWidth = 2.5; c.beginPath(); c.arc(g.px, g.py, g.r, 0, 7); c.stroke();
     c.fillStyle = g.in ? '#5ad17a' : '#ff6b6b'; c.beginPath(); c.arc(g.px, g.py, 4, 0, 7); c.fill();
     c.fillStyle = '#26262c'; c.fillRect(4, 10, 8, 180); c.fillStyle = '#5ad17a'; c.fillRect(4, 190 - 180 * g.p, 8, 180 * g.p);
