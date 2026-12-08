@@ -91,7 +91,7 @@ function ruleNames(r) {
 function showGunMods(cb) {
   let i = 0;
   show('ov-gun', `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('gun_title')}</h2><p style="--i:${i++}">${t('gun_sub')}</p>
-    ${Object.keys(GUN_MODS).map(g => `<button class="card" style="--i:${i++}" data-g="${g}"><span class="ci">${GUN_MODS[g]}</span><span><b>${t('gm_' + g)}</b><span>${t('gmd_' + g)}</span></span></button>`).join('')}`);
+    ${shuffle(Object.keys(GUN_MODS).filter(g => g !== 'none')).slice(0, 2).concat('none').map(g => `<button class="card" style="--i:${i++}" data-g="${g}"><span class="ci">${GUN_MODS[g]}</span><span><b>${t('gm_' + g)}</b><span>${t('gmd_' + g)}</span></span></button>`).join('')}`);
   $('ov-gun').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { hide('ov-gun'); sfx('cock'); cb(b.dataset.g); });
 }
 

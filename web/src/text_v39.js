@@ -121,3 +121,7 @@ Object.assign(TEXT.zh, {td_luck: '对自己开出空弹时 +1 道具；恶魔契
 Object.assign(TEXT.en, {td_luck: 'Blank into yourself gives +1 item; devil\'s deals twice as often; your first live shot into yourself each load deals 1 less', setd_luck_4: 'A blank into yourself deals 2 to the demon', log_gambler_god: '🎲 Dice God: {who} −2', log_luck_save: '🎲 Saint of Dice: that shot did 1 less'});
 Object.assign(TEXT.ja, {td_luck: '自分を撃って空砲ならアイテム+1。悪魔の契約が2倍出やすい。各装填で最初に自分に当たった実弾のダメージ −1', setd_luck_4: '自分を撃って空砲なら悪魔に2ダメージ', log_gambler_god: '🎲 賽の神：{who} −2', log_luck_save: '🎲 賭聖：この一発はダメージ −1'});
 Object.assign(TEXT.zh, {setd_luck: '赌神：你对自己开出空弹时，恶魔 −2 HP'}); Object.assign(TEXT.en, {setd_luck: 'Dice God: a blank into yourself deals 2 to the demon'}); Object.assign(TEXT.ja, {setd_luck: '賽の神：自分を撃って空砲なら悪魔に2ダメージ'});
+/* gun mods: pick 1 of 3 — two random mods, factory always offered */
+Object.assign(TEXT.zh, {gun_sub: '随机给出两种改装，选一种；也可以保持原厂。本局不能再换。'});
+Object.assign(TEXT.en, {gun_sub: 'Two random mods are offered — pick one, or keep it factory. It stays for the whole run.'});
+Object.assign(TEXT.ja, {gun_sub: 'ランダムな改造2つから1つ選ぶか、純正のままにする。このラン中は変更できない。'});
