@@ -66,25 +66,33 @@ function mgRun(id, h) {
   requestAnimationFrame(loop);
 }
 
-/* 1. catch the shells: move the tray */
+/* 1. catch the shells: move the tray (v36: five shells, two at once, and burning fuses you must NOT catch) */
 MG.catch = {
   init(g) {
-    const sk = Math.sqrt(g.k); g.x = 150; g.tw = clampN(60 * g.k, 46, 100); g.fall = 1450 * sk; g.gap = 780 * sk; g.n = 0;
-    g.sh = [0, 1, 2].map(i => ({x: 40 + R01() * 220, vx: (R01() - 0.5) * 0.1 / sk, t0: 120 + i * g.gap, y: -14, st: 0, r: R01() * 6, live: R01() < 0.5}));
-    g.T = 120 + 2 * g.gap + g.fall + 500;
+    const sk = Math.sqrt(g.k); g.x = 150; g.tw = clampN(46 * g.k, 36, 84); g.fall = 1150 * sk; g.gap = 560 * sk; g.n = 0; g.bad = 0;
+    const plan = [[0, 0], [1, 0], [1.6, 1], [2.2, 0], [3, 0], [3.1, 1], [3.9, 0]];
+    let lastX = 150;
+    g.sh = plan.map(([at, hz], i) => {
+      let x = 30 + R01() * 240; if (!hz && Math.abs(x - lastX) < 70) x = clampN(lastX + (R01() < 0.5 ? -1 : 1) * (90 + R01() * 60), 24, 276); if (!hz) lastX = x;
+      return {x, vx: (R01() - 0.5) * 0.16 / sk, t0: 150 + at * g.gap, y: -14, st: 0, r: R01() * 6, live: R01() < 0.5, hz: !!hz};
+    });
+    g.need = g.sh.filter(s => !s.hz).length;
+    g.T = 150 + 3.9 * g.gap + g.fall + 500;
   },
   step(g, dt) {
-    const v = 0.36 * dt; if (g.hL()) g.x -= v; if (g.hR()) g.x += v; g.x = clampN(g.x, g.tw / 2, MGW - g.tw / 2);
+    const v = 0.42 * dt; if (g.hL()) g.x -= v; if (g.hR()) g.x += v; g.x = clampN(g.x, g.tw / 2, MGW - g.tw / 2);
     for (const s of g.sh) {
       if (s.st || g.e < s.t0) continue;
-      const p = (g.e - s.t0) / g.fall; s.y = -14 + 200 * (0.35 * p + 0.65 * p * p); s.x += s.vx * dt; s.r += dt * 0.008;
+      const p = (g.e - s.t0) / g.fall; s.y = -14 + 200 * (0.3 * p + 0.7 * p * p); s.x += s.vx * dt; s.r += dt * (s.hz ? 0.02 : 0.008);
       if (s.x < 10 || s.x > 290) { s.vx = -s.vx; s.x = clampN(s.x, 10, 290); }
-      if (s.y >= 166 && s.y <= 186 && Math.abs(s.x - g.x) <= g.tw / 2 + 6) { s.st = 1; g.n++; mgOk(g.n); mgPop(g, '+1', s.x, 150); }
-      else if (s.y > 206) { s.st = 2; mgBad(); }
+      if (s.y >= 166 && s.y <= 186 && Math.abs(s.x - g.x) <= g.tw / 2 + 5) {
+        s.st = 1;
+        if (s.hz) { g.bad++; mgBad(); mgPop(g, '🔥', s.x, 150, '#ff9a9a'); } else { g.n++; mgOk(g.n); mgPop(g, '+1', s.x, 150); }
+      } else if (s.y > 206) { s.st = 2; if (!s.hz) mgBad(); }
     }
     if (g.sh.every(s => s.st)) g.end(this.res(g));
   },
-  res: g => g.n === 3 ? 'perfect' : g.n === 2 ? 'good' : 'fail',
+  res: g => g.n === g.need && !g.bad ? 'perfect' : g.n >= g.need - 2 && g.bad <= 1 ? 'good' : 'fail',
   timeout(g) { return this.res(g); },
   down(g, x) { g.x = x; }, move(g, x, y, dn) { if (dn) g.x = x; },
   draw(g, c) {
@@ -92,8 +100,9 @@ MG.catch = {
     c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(0, 186, MGW, 14);
     for (const s of g.sh) {
       if (s.st === 1 || g.e < s.t0 - 300) continue;
-      const sh = clampN((s.y + 14) / 200, 0, 1); c.fillStyle = `rgba(0,0,0,${0.15 + sh * 0.35})`; c.beginPath(); c.ellipse(s.x, 190, 6 + sh * 8, 3, 0, 0, 7); c.fill();
+      const sh = clampN((s.y + 14) / 200, 0, 1); c.fillStyle = s.hz ? `rgba(255,90,40,${0.1 + sh * 0.3})` : `rgba(0,0,0,${0.15 + sh * 0.35})`; c.beginPath(); c.ellipse(s.x, 190, 6 + sh * 8, 3, 0, 0, 7); c.fill();
       if (g.e < s.t0) continue;
+      if (s.hz) { mgEm(c, '🧨', s.x, s.y, 20, s.r); if (Math.sin(g.e / 40) > 0) mgEm(c, '✨', s.x + 8, s.y - 10, 10); continue; }
       c.save(); c.translate(s.x, s.y); c.rotate(s.r);
       c.fillStyle = s.live ? '#c8282b' : '#3b6fd1'; mgRR(c, -5, -12, 10, 18, 2); c.fill();
       c.fillStyle = '#d6a53a'; c.fillRect(-5, 6, 10, 6); c.restore();
@@ -101,29 +110,32 @@ MG.catch = {
     c.fillStyle = '#7b5a33'; mgRR(c, g.x - g.tw / 2, 176, g.tw, 9, 4); c.fill();
     c.fillStyle = '#a8814b'; mgRR(c, g.x - g.tw / 2 + 3, 176, g.tw - 6, 3, 2); c.fill();
     mgEm(c, '🫳', g.x, 165, 18);
-    mgTx(c, `${g.n}/3`, 14, 14, 14, '#ffd36b', 'left');
+    mgTx(c, `${g.n}/${g.need}`, 14, 14, 14, '#ffd36b', 'left');
+    if (g.bad) mgTx(c, '🧨×' + g.bad, 286, 14, 13, '#ff9a9a', 'right');
   }
 };
 
-/* 2. whack the rats: six holes */
+/* 2. whack the rats: six holes (v36: nine rats, shorter peeks, several at once, and bombs you must not hit) */
 MG.whack = {
   init(g) {
-    const sk = Math.sqrt(g.k); g.up = 850 * g.k; g.holes = [[60, 82], [150, 82], [240, 82], [60, 158], [150, 158], [240, 158]];
+    const sk = Math.sqrt(g.k); g.up = 680 * g.k; g.holes = [[60, 82], [150, 82], [240, 82], [60, 158], [150, 158], [240, 158]];
     g.rats = []; let t = 150;
-    for (let i = 0; i < 6; i++) {
-      const busy = g.rats.filter(r => r.t0 + g.up > t - 80).map(r => r.h), free = [0, 1, 2, 3, 4, 5].filter(h => !busy.includes(h));
-      g.rats.push({h: pick(free), t0: t, st: 0, at: 0}); t += (i % 3 === 2 ? 240 : 540) * sk;
-    }
-    g.hit = 0; g.whiff = 0; g.bonk = []; g.T = t + g.up + 300;
+    const kinds = shuffle(['r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'b', 'b']); if (kinds[0] === 'b') kinds.push(kinds.shift());
+    kinds.forEach((kd, i) => {
+      const busy = g.rats.filter(r => r.t0 + g.up > t - 60).map(r => r.h), free = [0, 1, 2, 3, 4, 5].filter(h => !busy.includes(h));
+      g.rats.push({h: pick(free), t0: t, st: 0, at: 0, bomb: kd === 'b'}); t += (i % 3 === 2 ? 380 : i % 3 === 1 ? 170 : 300) * sk;
+    });
+    g.need = g.rats.filter(r => !r.bomb).length; g.hit = 0; g.whiff = 0; g.boom = 0; g.bonk = []; g.T = t + g.up + 300;
   },
   hitHole(g, i) {
     const r = g.rats.find(r => r.h === i && !r.st && g.e >= r.t0 && g.e < r.t0 + g.up);
-    g.bonk.push({h: i, t: g.e, ok: !!r});
-    if (r) { r.st = 1; r.at = g.e; g.hit++; mgOk(g.hit); mgPop(g, '💥', g.holes[i][0], g.holes[i][1] - 34); }
+    g.bonk.push({h: i, t: g.e, ok: !!r && !r.bomb});
+    if (r && r.bomb) { r.st = 3; r.at = g.e; g.boom++; mgBad(); buzz(40); mgPop(g, '💥', g.holes[i][0], g.holes[i][1] - 34, '#ff9a9a'); }
+    else if (r) { r.st = 1; r.at = g.e; g.hit++; mgOk(g.hit); mgPop(g, '💥', g.holes[i][0], g.holes[i][1] - 34); }
     else { g.whiff++; mgTone(220, 0.05, 'square', 0.12); }
   },
   step(g) { for (const r of g.rats) if (!r.st && g.e > r.t0 + g.up) { r.st = 2; r.at = g.e; } if (g.rats.every(r => r.st)) g.end(this.res(g)); },
-  res: g => g.hit === 6 && g.whiff <= 1 ? 'perfect' : g.hit - g.whiff * 0.5 >= 4 ? 'good' : 'fail',
+  res: g => g.hit === g.need && !g.boom && g.whiff <= 1 ? 'perfect' : g.hit - g.whiff * 0.5 >= g.need - 3 && g.boom <= 1 ? 'good' : 'fail',
   timeout(g) { return this.res(g); },
   down(g, x, y) { let b = -1, bd = 50; g.holes.forEach(([hx, hy], i) => { const d = Math.hypot(x - hx, (y - hy + 14) * 0.8); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.hitHole(g, b); },
   key(g, c, dn) { const n = dn && key6(c); if (n >= 1 && n <= 6) this.hitHole(g, n - 1); },
@@ -134,15 +146,16 @@ MG.whack = {
       c.strokeStyle = '#4a3726'; c.lineWidth = 3; c.stroke();
       const r = g.rats.find(r => r.h === i && g.e >= r.t0 && (!r.st || g.e - r.at < 260));
       if (r) {
-        const a = clampN((g.e - r.t0) / 110, 0, 1), down = r.st ? clampN((g.e - r.at) / 220, 0, 1) : clampN((g.e - (r.t0 + g.up - 140)) / 140, 0, 1), up = a * (1 - down);
+        const a = clampN((g.e - r.t0) / 90, 0, 1), down = r.st ? clampN((g.e - r.at) / 220, 0, 1) : clampN((g.e - (r.t0 + g.up - 120)) / 120, 0, 1), up = a * (1 - down);
         c.save(); c.beginPath(); c.rect(x - 34, y - 70, 68, 70); c.clip();
-        mgEm(c, r.st === 1 ? '😵' : '🐀', x, y + 8 - up * 30, 30); c.restore();
+        mgEm(c, r.bomb ? (r.st === 3 ? '💥' : '💣') : r.st === 1 ? '😵' : '🐀', x, y + 8 - up * 30, 30); c.restore();
       }
       const bk = g.bonk.find(b => b.h === i && g.e - b.t < 160);
       if (bk) mgEm(c, '🔨', x + 16, y - 30, 22, -0.6 + (g.e - bk.t) / 160);
       if (FINE) mgTx(c, String(i + 1), x, y + 22, 10, '#8a7a66');
     });
-    mgTx(c, `🐀 ${g.hit}/6`, 12, 14, 13, '#ffd36b', 'left');
+    mgTx(c, `🐀 ${g.hit}/${g.need}`, 12, 14, 13, '#ffd36b', 'left');
+    if (g.boom) mgTx(c, '💣×' + g.boom, 288, 14, 13, '#ff9a9a', 'right');
   }
 };
 

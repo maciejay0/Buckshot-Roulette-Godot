@@ -69,7 +69,7 @@ function setHands(pid) {
   for (let i = 0; i < 3; i++) SC.gun.hc[i] = c[i];
 }
 function setBoss(id) {
-  SC.dying = false;
+  SC.dying = false; setBg(id);
   SC.nextAct = SC.t + 2.5;
   if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; B0.stance = null; if (B0.flags) B0.flags.cleaverGone = false; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
@@ -120,6 +120,7 @@ function updateScene(dt) {
   }
   SC.hit *= Math.exp(-dt * 5); SC.flash *= Math.exp(-dt * 16); SC.shake *= Math.exp(-dt * 9);
   { const g = SC.gun.g, sh = SC.gunShadow, hgt = g.pos[1] - 0.75; sh.vis = hgt < 0.45; sh.pos = [g.pos[0] + Math.cos(g.rot[1]) * 0.15, 0.753, g.pos[2] - Math.sin(g.rot[1]) * 0.15]; sh.rot = [0, g.rot[1], 0]; const k = 1 + hgt * 2; sh.scl = [k, 1, k]; }
+  bgTick(t);
   SC.lamp.rot[2] = Math.sin(t * 0.7) * 0.035; SC.lamp.rot[0] = Math.cos(t * 0.5) * 0.02;
   if (!SC.sawAnim) { const target = S && S.saw ? 0.56 : 1; SC.gun.bar.scl[0] += (target - SC.gun.bar.scl[0]) * Math.min(1, dt * 10); }
   if (!SC.cuffsAnim) {
@@ -156,9 +157,22 @@ function drawScene() {
   if (SC.temp) lights.push(SC.temp);
   if (LOWPOWER) lights.splice(1, 2);
   const roots = [SC.table, SC.lamp, SC.gunShadow];
+  const env = LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights};
+  if (SC.bg && !LOWPOWER) {
+    /* v36: the static part of the backdrop is drawn once per camera position and reused; only its moving bits are drawn every frame */
+    const cm = SC.cam, key = [W, H, SC.bgId, SC.rage ? 1 : 0, cm.fov, ...cm.pos.map(v => v.toFixed(3)), ...cm.tgt.map(v => v.toFixed(3))].join();
+    if (SC.bgKey !== key) {
+      const bc = SC.bgCv || (SC.bgCv = document.createElement('canvas'));
+      if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
+      const bx = bc.getContext('2d'); bx.clearRect(0, 0, W, H);
+      render3D(bx, W, H, [SC.bg.stat], cm, env); SC.bgKey = key;
+    }
+    c.drawImage(SC.bgCv, 0, 0);
+    roots.unshift(SC.bg.dyn);
+  }
   if (SC.boss) roots.push(SC.boss.root, SC.handShadow);
   roots.push(SC.gun.g, SC.cuffs, ...SC.spent, ...SC.props);
-  render3D(c, W, H, roots, SC.cam, LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights});
+  render3D(c, W, H, roots, SC.cam, env);
   c.globalCompositeOperation = 'lighter';
   const bulb = project(SC.cam, [0, 2.18, -0.7], W, H);
   if (bulb) {
@@ -317,7 +331,7 @@ function cosBurst(pid) {
 async function itemFx(fx) {
   if (!fx || !FXON()) return;
   const t0 = SC.base.tgt.slice(), focus = V3.lerp(BASE_TGT, userAnchor(fx.pid), 0.2);
-  TSCALE = 1.35;
+  TSCALE = BATCH_TS || 1.35;
   tween(380, k => { SC.base.tgt = V3.lerp(t0, focus, k); });
   setTimeout(() => cosBurst(fx.pid), D(420));
   if (itemAlt(fx.name)) setTimeout(() => itemAltFx(fx), D(520));
