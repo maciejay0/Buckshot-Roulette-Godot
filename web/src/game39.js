@@ -80,11 +80,11 @@ MG_IDS.push('mirror');
 MG.mirror = {
   init(g) {
     const sk = Math.sqrt(g.k);
-    g.tx = 75; g.ty = 100; g.wx = 75; g.wy = 100; g.nt = -1; g.leg = 900 * sk;
-    g.px = 225; g.py = 100; g.r = clampN(17 * g.k, 12, 28); g.p = 0.25; g.out = 0; g.in = false; g.T = 7600 * sk;
+    g.tx = 75; g.ty = 100; g.wx = 75; g.wy = 100; g.nt = -1; g.leg = 1300 * sk;
+    g.px = 225; g.py = 100; g.r = clampN(22 * g.k, 17, 36); g.p = 0.35; g.out = 0; g.in = false; g.T = 8000 * sk;
   },
   step(g, dt) {
-    if (g.e > g.nt) { g.sx = g.tx; g.sy = g.ty; g.wx = 22 + R01() * 110; g.wy = 26 + R01() * 150; g.t0 = g.e; g.nt = g.e + g.leg * (0.7 + R01() * 0.6); }
+    if (g.e > g.nt) { g.sx = g.tx; g.sy = g.ty; g.wx = 40 + R01() * 75; g.wy = 45 + R01() * 110; g.t0 = g.e; g.nt = g.e + g.leg * (0.7 + R01() * 0.6); }
     const f = sm((g.e - g.t0) / (g.nt - g.t0));
     g.tx = lerpN(g.sx, g.wx, f); g.ty = lerpN(g.sy, g.wy, f);
     const sp = 0.17 * dt;
@@ -92,12 +92,12 @@ MG.mirror = {
     if (g.held.has('ArrowUp') || g.held.has('KeyW')) g.py -= sp; if (g.held.has('ArrowDown') || g.held.has('KeyS')) g.py += sp;
     g.px = clampN(g.px, 152, 296); g.py = clampN(g.py, 4, 196);
     const mx = 300 - g.tx, inside = Math.hypot(g.px - mx, g.py - g.ty) <= g.r; g.in = inside;
-    g.p += inside ? dt / 3200 : -dt / 3600; if (!inside && g.e > 700) g.out += dt;
-    if (g.p >= 1) { mgTone(1500, 0.15); g.end(g.out < 900 ? 'perfect' : 'good'); } else if (g.p <= 0) { mgBad(); g.end('fail'); }
+    if (inside) g.p += dt / 2800; else if (g.e > 1000) { g.p -= dt / 6000; g.out += dt; }
+    if (g.p >= 1) { mgTone(1500, 0.15); g.end(g.out < 800 ? 'perfect' : 'good'); } else if (g.p <= 0) { mgBad(); g.end('fail'); }
   },
   move(g, x, y) { g.px = clampN(x, 152, 296); g.py = clampN(y, 4, 196); },
   down(g, x, y) { g.px = clampN(x, 152, 296); g.py = clampN(y, 4, 196); },
-  timeout: g => g.p >= 0.6 ? 'good' : 'fail',
+  timeout: g => g.p >= 0.5 ? 'good' : 'fail',
   draw(g, c) {
     mgBg(c, '#17141f', '#08070c');
     const gl = c.createLinearGradient(150, 0, 300, 0); gl.addColorStop(0, 'rgba(170,185,220,.16)'); gl.addColorStop(1, 'rgba(120,135,170,.06)');
@@ -107,7 +107,7 @@ MG.mirror = {
     const glow = c.createRadialGradient(g.tx, g.ty, 2, g.tx, g.ty, 18); glow.addColorStop(0, '#f0dcff'); glow.addColorStop(1, 'rgba(160,90,255,0)');
     c.fillStyle = glow; c.beginPath(); c.arc(g.tx, g.ty, 18, 0, 7); c.fill();
     c.fillStyle = '#c690ff'; c.beginPath(); c.arc(g.tx, g.ty, 6, 0, 7); c.fill();
-    if (g.easy) { c.strokeStyle = 'rgba(200,160,255,.35)'; c.setLineDash([3, 3]); c.beginPath(); c.arc(300 - g.tx, g.ty, g.r, 0, 7); c.stroke(); c.setLineDash([]); }
+    { c.strokeStyle = g.easy ? 'rgba(200,160,255,.55)' : 'rgba(200,160,255,.3)'; c.setLineDash([3, 3]); c.beginPath(); c.arc(300 - g.tx, g.ty, g.r, 0, 7); c.stroke(); c.setLineDash([]); }
     c.strokeStyle = g.in ? '#5ad17a' : '#ff6b6b'; c.lineWidth = 2.5; c.beginPath(); c.arc(g.px, g.py, g.r, 0, 7); c.stroke();
     c.fillStyle = g.in ? '#5ad17a' : '#ff6b6b'; c.beginPath(); c.arc(g.px, g.py, 4, 0, 7); c.fill();
     c.fillStyle = '#26262c'; c.fillRect(4, 10, 8, 180); c.fillStyle = '#5ad17a'; c.fillRect(4, 190 - 180 * g.p, 8, 180 * g.p);
