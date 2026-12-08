@@ -35,14 +35,16 @@ Object.assign(TEXT.ja, {
   qd_shellcatch: '薬莢が次々と卓から跳ね、ときどき2つ同時に、火のついた爆竹も混ざる。薬莢を全部受けて爆竹に触れなければパーフェクト（アイテム+2）、取り逃し2つ以内・爆竹1つまでなら成功（+1）、それ以外は何も起きない。',
   qd_rat: '6つの穴から9匹のネズミが顔を出し、ときに2〜3匹同時、爆弾も出てくる。全部たたいて爆弾に触れず空振り1回までならパーフェクト（巣からアイテムも1つ）。取り逃しが多いか爆弾を2つたたくとアイテムを1つ失う。'
 });
-TEXT.zh.chips_gain = '💠 +{n}（胜利 1 + 剩余道具 {i} + 满血 {f}）'; TEXT.en.chips_gain = '💠 +{n} (win 1 + items {i} + full HP {f})'; TEXT.ja.chips_gain = '💠 +{n}（勝利1 + アイテム{i} + HP満タン{f}）';
+TEXT.zh.chips_gain = '💠 +{n}（胜利 1 + 伤害 {d}〔共 {dd} 点〕 + 剩余道具 {i} + 满血 {f}'; TEXT.en.chips_gain = '💠 +{n} (win 1 + damage {d} [{dd} dealt] + items {i} + full HP {f}'; TEXT.ja.chips_gain = '💠 +{n}（勝利1 + ダメージ{d}〔計{dd}〕 + アイテム{i} + HP満タン{f}';
+TEXT.zh.chips_hard = ' + 困难 2）'; TEXT.en.chips_hard = ' + hard 2)'; TEXT.ja.chips_hard = ' + ハード2）';
+TEXT.zh.chips_close = '）'; TEXT.en.chips_close = ')'; TEXT.ja.chips_close = '）';
 TEXT.zh.chips_rule = '每打赢一场得 1 枚灵魂筹码；剩余道具每 3 件 +1（最多 +2）；满血 +1。'; TEXT.en.chips_rule = 'Each win gives 1 soul chip; +1 per 3 leftover items (max +2); +1 at full HP.'; TEXT.ja.chips_rule = '勝利ごとにソウルチップ1枚。残りアイテム3個ごとに+1（最大+2）、HP満タンで+1。';
 /* rules tab: soul chips and full-hand entries follow the v36 rules */
 (() => {
   const R = {
-    zh: ['<b>灵魂筹码</b>', '<b>灵魂筹码</b> 💠：每赢一关得 1 枚；剩余道具每 3 件 +1（最多 +2）；满血过关 +1。可在奇遇中消费（商人、赌桌、铁匠、先知、神龛、幽灵）。', '<b>背包溢出</b>', '<b>背包溢出</b>：道具上限 8（军火命运 10）。满了还要拿道具时，会弹出选择：换掉手里的一件，或者不要新道具（不要时护甲未满则 +1 层护甲）。'],
-    en: ['<b>Soul chips</b>', '<b>Soul chips</b> 💠: each stage you win gives 1; +1 per 3 leftover items (max +2); +1 at full HP. Spend them at encounters (merchant, table, smith, seer, shrine, ghost).', '<b>Overflow</b>', '<b>Overflow</b>: you can hold 8 items (10 with Arsenal). When a new one arrives on a full hand you choose: swap out one you hold, or pass on the new one (passing gives +1 armor if armor isn\'t full).'],
-    ja: ['<b>ソウルチップ</b>', '<b>ソウルチップ</b> 💠：ステージに勝つごとに1枚。残りアイテム3個ごとに+1（最大+2）、HP満タンで+1。イベント（商人、賭博場、鍛冶屋、占い師、祠、幽霊）で使える。', '<b>あふれ</b>', '<b>あふれ</b>：アイテム上限は8（軍拡競争なら10）。いっぱいの時に新しいアイテムが来たら、手持ちの1つと入れ替えるか、新しい方をあきらめるかを選ぶ（あきらめるとアーマーが満タンでなければ+1）。']
+    zh: ['<b>灵魂筹码</b>', '<b>灵魂筹码</b> 💠：每赢一关得 1 枚；这场对恶魔造成的伤害每 3 点 +1（最多 +4）；剩余道具每 3 件 +1（最多 +2）；满血过关 +1；困难难度每关再 +2。可在奇遇中消费（商人、赌桌、铁匠、先知、神龛、幽灵）。', '<b>背包溢出</b>', '<b>背包溢出</b>：道具上限 8（军火命运 10）。满了还要拿道具时，会弹出选择：换掉手里的一件，或者不要新道具（不要时护甲未满则 +1 层护甲）。'],
+    en: ['<b>Soul chips</b>', '<b>Soul chips</b> 💠: each stage you win gives 1; +1 per 3 damage the demon took that fight (max +4); +1 per 3 leftover items (max +2); +1 at full HP; +2 more on Hard. Spend them at encounters (merchant, table, smith, seer, shrine, ghost).', '<b>Overflow</b>', '<b>Overflow</b>: you can hold 8 items (10 with Arsenal). When a new one arrives on a full hand you choose: swap out one you hold, or pass on the new one (passing gives +1 armor if armor isn\'t full).'],
+    ja: ['<b>ソウルチップ</b>', '<b>ソウルチップ</b> 💠：ステージに勝つごとに1枚。その戦いで悪魔に与えたダメージ3ごとに+1（最大+4）、残りアイテム3個ごとに+1（最大+2）、HP満タンで+1、ハードではさらに+2。イベント（商人、賭博場、鍛冶屋、占い師、祠、幽霊）で使える。', '<b>あふれ</b>', '<b>あふれ</b>：アイテム上限は8（軍拡競争なら10）。いっぱいの時に新しいアイテムが来たら、手持ちの1つと入れ替えるか、新しい方をあきらめるかを選ぶ（あきらめるとアーマーが満タンでなければ+1）。']
   };
   for (const L in R) { const a = TEXT[L] && TEXT[L].rb_more; if (!Array.isArray(a)) continue; const [k1, v1, k2, v2] = R[L]; a.forEach((x, i) => { if (x.startsWith(k1)) a[i] = v1; else if (x.startsWith(k2)) a[i] = v2; }); }
 })();

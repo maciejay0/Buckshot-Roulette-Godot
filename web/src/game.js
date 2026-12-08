@@ -117,6 +117,7 @@ function hurt(pid, dmg, pierce) {
   if (r.absorbed) addLog('log_armor', {who: '@' + pid, n: r.absorbed});
   S.hp[pid] = r.hp; if (!pierce) S.armor[pid] = r.armor;
   if (r.lost && pid === 1) S.tookDmg = true;
+  if (r.lost && pid === 2 && pve()) S.dmgDuel = (S.dmgDuel || 0) + r.lost;
   return r.lost;
 }
 function heal(pid, n) { S.hp[pid] = Math.min(S.maxHp[pid], S.hp[pid] + n); }
@@ -1132,8 +1133,10 @@ function endDuel() {
   if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
-  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0;
-  S.lastGain = {n: 1 + left + full, i: left, f: full}; S.chips += 1 + left + full; if (S.chips >= 10) unlock(18);
+  /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 2 more per win */
+  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 2 : 0;
+  const gain = 1 + left + full + dmg + hard;
+  S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
@@ -1153,7 +1156,7 @@ function showReward() {
     ? `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('win')}</h2><p style="--i:${i++}">${t('reward_title', {who: t('b_' + S.boss.id)})}</p>
        <p class="stats" style="--i:${i++}">${t('reward_sub', {hp: S.hp[1], max: S.maxHp[1], heal: h >= 99 ? t('reward_full') : '+' + h})}</p>
        ${S.dieLine ? `<p class="bline" style="--i:${i++}">${esc(t('b_' + S.boss.id))}：「${esc(S.dieLine)}」</p>` : ''}
-       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, f: S.lastGain.f})} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
+       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, f: S.lastGain.f, d: S.lastGain.d || 0, dd: S.lastGain.dd || 0})}${S.lastGain.h ? t('chips_hard') : t('chips_close')} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
     : `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('relics_lbl')}</h2><p class="stats" style="--i:${i++}">${t('chips_total', {n: S.chips})}</p>`;
   show('ov-reward', `${head}${S.picks > 1 ? `<p class="stats" style="--i:${i++}">${t('pick_more', {n: S.picks})}</p>` : ''}
     ${S.rewards.map(id => relicCard(id, i++)).join('')}
