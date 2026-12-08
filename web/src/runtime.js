@@ -71,7 +71,7 @@ function setHands(pid) {
 function setBoss(id) {
   SC.dying = false;
   SC.nextAct = SC.t + 2.5;
-  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
+  if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; B0.stance = null; if (B0.flags) B0.flags.cleaverGone = false; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
   const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
   setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
@@ -370,10 +370,13 @@ async function itemFxCore(fx) {
     }
     case 'saw': {
       SC.sawAnim = true;
-      const m = gunMat(), axis = gunAxis([1, 0, 0]), mid = mApply(m, [0.5, 0.06, 0]), at = mApply(m, [0.5, 0.075, 0]);
-      o.rot = SC.gun.g.rot.slice(); o.rot[0] += 0; await popIn(o, at);
+      /* v35: the saw stands upright across the barrel, teeth down, handle toward whoever is sawing, and strokes across it */
+      const m = gunMat(), axis = gunAxis([1, 0, 0]), cutP = mApply(m, [0.5, 0.012, 0]), mid = V3.add(cutP, [0, 0.024, 0]);
+      let p = V3.norm(V3.cross([0, 1, 0], axis)); if ((p[2] > 0) === !!topSeat(pid)) p = V3.mul(p, -1);
+      const at = V3.add(V3.add(cutP, [0, 0.074, 0]), V3.mul(p, 0.06));
+      o.rot = [0, Math.atan2(-p[2], p[0]), 0]; await popIn(o, at);
       sfx('saw');
-      await tween(800, k => { o.pos = V3.add(at, V3.mul(axis, Math.sin(k * Math.PI * 6) * 0.09)); if (Math.random() < 0.6) sparkAt(mid, 3, 30); });
+      await tween(800, k => { o.pos = V3.add(at, V3.mul(p, Math.sin(k * Math.PI * 6) * 0.07)); if (Math.random() < 0.6) sparkAt(mid, 3, 30); });
       const cut = buildShell(true); cut.mesh = mesh(); add(cut.mesh, gCyl(0.023, 0.023, 0.26, 8), mRZ(-Math.PI / 2), COL.steel);
       cut.pos = mApply(m, [0.66, 0.012, 0]); cut.rot = SC.gun.g.rot.slice(); cut.v = [0.3, 0.6, 0.6]; cut.spin = [0, 2, 6]; cut.rest = false; SC.spent.push(cut);
       await tween(160, k => { SC.gun.bar.scl[0] = 1 - 0.44 * k; });
