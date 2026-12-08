@@ -9,11 +9,13 @@ function showSetup(kind, go, chal) {
     <div class="msec">${t('setup_diff')}</div>
     <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>
     <div class="hint">${t('diffd_' + menuDiff)}</div>
+    ${kind === 'camp' ? `<button class="tog ${basicOn() ? 'on' : ''}" id="m-basic"><span class="bx">${basicOn() ? '✔' : ''}</span><span><b>${t('basic')}</b><small>${t('basicd')}</small></span></button>` : ''}
     <button class="tog ${menuTwisted ? 'on' : ''}" id="m-tw"><span class="bx">${menuTwisted ? '✔' : ''}</span><span><b>${t('twisted')}</b><small>${t('twistd')}</small></span></button>
     <button class="mbtn red big" id="su-go">${t('setup_go')}</button>
     <button class="chip" id="su-back">${t('back')}</button>`);
   $('ov-mode').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { menuDiff = b.dataset.diff; store.set('br_diff', menuDiff); showSetup(kind, go, chal); });
   $('m-tw').onclick = () => { menuTwisted = !menuTwisted; showSetup(kind, go, chal); };
+  if ($('m-basic')) $('m-basic').onclick = () => { store.set('br_basic', !basicOn()); showSetup(kind, go, chal); };
   $('su-go').onclick = () => { hide('ov-mode'); go(); };
   $('su-back').onclick = () => { hide('ov-mode'); if (kind === 'chal') showChallenges(); else renderMenu(); };
 }

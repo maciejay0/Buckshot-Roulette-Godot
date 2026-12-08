@@ -200,7 +200,7 @@ function renderMenu() {
       </div>
     </div>`);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
-  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); }); };
+  $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', basic: basicOn()}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
   $('m-rules').onclick = () => showRules();
@@ -283,7 +283,7 @@ function showTalents() {
   show('ov-talent', `<h2 class="h">${t('talent_title')}</h2><p>${t('talent_sub')}</p>
     ${TALENTS.map(x => `<button class="card" data-t="${x.id}"><span class="ci">${x.icon}</span><span><b>${t('t_' + x.id)}</b><span>${t('td_' + x.id)}</span><br>${tagChip(TALENT_TAG[x.id], ' +1')}</span></button>`).join('')}
     <button class="chip" id="t-back">${t('menu')}</button>`);
-  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); showFates(b.dataset.t); });
+  $('ov-talent').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { hide('ov-talent'); if (runCfg && runCfg.basic) newRun('pve', b.dataset.t, null, 'none'); else showFates(b.dataset.t); });
   $('t-back').onclick = () => { hide('ov-talent'); renderMenu(); };
 }
 function showFates(talent, cb) {
@@ -474,7 +474,7 @@ function newRun(mode, talent, fate, gunmod) {
   gen++; flushTweens(); abortCine(); hideAll(); sel = null; forgeSel = []; resetScene();
   const cfg = runCfg || {kind: 'camp'};
   S = {
-    mode: 'pve', diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
+    mode: 'pve', basic: !!cfg.basic, diff: cfg.diff || menuDiff, twisted: cfg.kind === 'daily' ? false : menuTwisted, talent, fate,
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
@@ -1224,7 +1224,7 @@ function showEncounter() {
   show('ov-enc', `<div class="ver h" style="--i:${i++}">${t('enc_kick')} · ${t('stage_fmt', {n: S.stage})}</div><div class="encicon" style="--i:${i++}">${ENC[e]}</div>
     <h2 class="h" style="color:var(--gold);--i:${i++}">${t('en_' + e)}</h2><p style="--i:${i++}">${t('end_' + e)}</p>
     <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${S.pact ? ' · ' + t('curse_n', {n: S.pact}) : ''}</p>
-    ${encOpts(e).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
+    ${encOpts(e).filter(o => !(S.basic && o.k === 'refate')).map(o => { const c = o.curse !== undefined ? S.altar[o.curse] : null; if (o.curse !== undefined && !c) return '';
       const ok = (!o.cost || S.chips >= o.cost) && (o.need !== 'rel' || nrel > 0) && (o.need !== 'chips' || S.chips > 0);
       if (c) return `<button class="card curse" style="--i:${i++}" data-o="${o.k}"><span class="ci">${CURSES[c]}</span><span><b>${t('cu_' + c)}</b><span>${t('cud_' + c)}</span><br><span class="dim">${t('altar_gift')}</span></span></button>`;
       return `<button class="card" style="--i:${i++}" data-o="${o.k}" ${ok ? '' : 'disabled'}><span><b>${t('eo_' + e + '_' + o.k)}</b>${ok ? '' : `<span>${t('need_more')}</span>`}</span></button>`; }).join('')}`);
@@ -1475,7 +1475,8 @@ function render() {
   $('evt').textContent = evs.map(e => EV_ICON[e] + ' ' + t('ev_' + e)).join(' + ');
   $('evt').style.visibility = S.loadNo ? 'visible' : 'hidden';
   $('fatep').textContent = S.fate ? FATES[S.fate] + ' ' + t('f_' + S.fate) + (S.curses || []).map(c => ' ' + CURSES[c]).join('') + (S.gunmod && S.gunmod !== 'none' ? ' ' + GUN_MODS[S.gunmod] : '') : '';
-  $('fatep').style.display = S.fate ? '' : 'none';
+  if (!S.fate && S.basic) $('fatep').textContent = t('basic_tag');
+  $('fatep').style.display = S.fate || S.basic ? '' : 'none';
   const seatPip = {[topId]: ['hp2', 'e'], [botId]: ['hp1', 'p']};
   for (const pid of [1, 2]) {
     const [el, c] = seatPip[pid], old = prevHp ? prevHp[pid] : S.hp[pid], cur = S.hp[pid];

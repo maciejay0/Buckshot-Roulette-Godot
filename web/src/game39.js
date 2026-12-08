@@ -134,3 +134,6 @@ function soulBind() {
     toast(t('su_' + id) + ' ✓'); store.set(SAVE_KEY, S); showReward();
   });
 }
+
+/* ---------- v39: simple mode — a campaign without fates, gun mods and curses (on by default until you have played a duel) ---------- */
+function basicOn() { const v = store.get('br_basic', null); return v === null ? !(stats.duels > 0) : !!v; }

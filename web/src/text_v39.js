@@ -125,3 +125,16 @@ Object.assign(TEXT.zh, {setd_luck: '赌神：你对自己开出空弹时，恶�
 Object.assign(TEXT.zh, {gun_sub: '随机给出两种改装，选一种；也可以保持原厂。本局不能再换。'});
 Object.assign(TEXT.en, {gun_sub: 'Two random mods are offered — pick one, or keep it factory. It stays for the whole run.'});
 Object.assign(TEXT.ja, {gun_sub: 'ランダムな改造2つから1つ選ぶか、純正のままにする。このラン中は変更できない。'});
+/* simple mode */
+Object.assign(TEXT.zh, {basic: '🌱 精简模式（推荐第一次玩）', basicd: '不抽命运、不改装霰弹枪、不会遇到诅咒祭坛；其余照常。隐藏的第 6 关需要诅咒，所以这个模式里打不到', basic_tag: '🌱 精简'});
+Object.assign(TEXT.en, {basic: '🌱 Simple mode (recommended for your first run)', basicd: 'No fate, no gun mod, no curse altar; everything else as usual. The hidden 6th table needs curses, so it can\'t be reached here', basic_tag: '🌱 Simple'});
+Object.assign(TEXT.ja, {basic: '🌱 シンプルモード（初めての人におすすめ）', basicd: '運命なし・銃の改造なし・呪いの祭壇なし。他は通常どおり。隠しの第6卓には呪いが必要なので、このモードでは行けない', basic_tag: '🌱 シンプル'});
+(() => {
+  const L = {zh: '<b>🌱 精简模式</b>（v39）：开始战役前可以勾选。不抽命运、不改装霰弹枪、路线里不会出现诅咒祭坛，先知也不能换命运；其余规则不变。第一次玩默认勾上。隐藏的第 6 关需要带着诅咒通关，所以精简模式里打不到。',
+    en: '<b>🌱 Simple mode</b> (v39): tick it before starting a campaign. No fate, no gun mod, no curse altar on the route, and the seer can\'t change your fate; every other rule is the same. On by default for your first run. The hidden 6th table needs a cursed clear, so it can\'t be reached in simple mode.',
+    ja: '<b>🌱 シンプルモード</b>（v39）：キャンペーン開始前にチェックできる。運命なし・銃の改造なし・ルートに呪いの祭壇が出ない・占い師で運命を変えられない。他のルールは同じ。初回はデフォルトでオン。隠しの第6卓には呪われたままのクリアが必要なので、このモードでは行けない。'};
+  for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
+})();
+Object.assign(TEXT.zh, {setup_camp_d: '5 关连战，第 5 关是庄家或镜魔。选好难度后挑天赋；不开精简模式时还要选命运和改装。'});
+Object.assign(TEXT.en, {setup_camp_d: 'Five duels in a row; stage 5 is the Dealer or the Mirror. Pick a difficulty, then a talent — and, outside simple mode, a fate and a gun mod.'});
+Object.assign(TEXT.ja, {setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度を選んだら才能を選ぶ。シンプルモードでなければ運命と改造も選ぶ。'});
