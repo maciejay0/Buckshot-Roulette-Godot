@@ -608,6 +608,11 @@ function beginTurn(pid) {
     if (S.hp[pid] <= 0) { render(); return endDuel(); }
   }
   let blockItems = false;
+  if (S.stagger && pid === 2 && pve()) {
+    S.stagger = false; S.turn = pid; S.busy = true; S.resume = op;
+    addLog('log_stagger_skip', {who: '@' + pid}); render(); sfx('thud'); if (typeof bossAct === 'function') bossAct('hurt', true);
+    return later(() => { S.busy = false; beginTurn(op); }, 1200);
+  }
   if (S.cuffed === pid && pve() && pid === 2 && S.alert > 0) { S.cuffed = 0; S.alert--; blockItems = true; addLog('log_alert_use'); sfx('clank'); }
   if (S.cuffed === pid) {
     S.cuffed = 0; S.turn = pid; S.busy = true; S.resume = op;
@@ -678,7 +683,7 @@ function dmgCalc(pid, target, real) {
   if (ev('stakes')) mults.push(['stakes', 2]);
   if (target === 'self') { if (dealOn && !(pid === 1 && pve() && set2('luck'))) mults.push(['deal', 2]); if (ev('blood')) mults.push(['blood', 2]); }
   const victim = target === 'self' ? pid : 3 - pid;
-  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), limit: victim === 2 ? endLimit() : 0, armor: mod === 'pierce' ? 0 : S.armor[victim] || 0});
+  const r = calcDamage({base: S.fate === 'russian' ? 3 : 1, adds, mults, overtime: overtime(), limit: victim === 2 ? hitCap() : 0, armor: mod === 'pierce' ? 0 : S.armor[victim] || 0});
   return {dmg: r.raw, extra: r.extra, gold, net: r.net, absorbed: r.absorbed, steps: r.steps, mod};
 }
 function dmgFormula(c) {
@@ -724,7 +729,10 @@ async function fire(target) {
         if (pid === 1 && !S.luckyUsed) { S.luckyUsed = true; dmg = 0; addLog('log_lucky'); }
         else if (isAI(pid) && !S.luckyB) { S.luckyB = true; dmg = 0; addLog('log_lucky_b'); }
       }
+      const wasFull = victim === 2 && S.hp[2] >= S.maxHp[2];
       dealt = hurt(victim, dmg, mod === 'pierce');
+      /* v36c: a hit that would have killed a demon from full HP leaves it on 1 and staggers it — it loses its next turn */
+      if (wasFull && S.hp[2] === 1 && calc.steps.some(s => s[0] === '-limit') && S.kind !== 'endless') { S.stagger = true; addLog('log_stagger', {tg: '@2'}); }
       if (mod) ammoHit(mod, victim);
       if (victim === 1 && dealt && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
       if (meHit) { if (curse('ctime')) S.ctimeUsed = true; if (S.gunmod === 'trigger') S.trigUsed = true; }
@@ -1133,12 +1141,12 @@ function endDuel() {
   if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
-  /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 2 more per win */
-  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 2 : 0;
+  /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
+  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
   const gain = 1 + left + full + dmg + hard;
   S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
-  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
+  S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
   S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = [];
