@@ -33,6 +33,7 @@ function topOverlay() {
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.code, q = $('qte');
+  if (window.__ovfKey && window.__ovfKey(k)) { e.preventDefault(); return; }
   /* QTE first: space / enter / arrows */
   if (q && !q.classList.contains('done')) {
     if (window.__qkey && window.__qkey(k, true, e.repeat)) { if (k !== 'Escape' && k !== 'Tab') e.preventDefault(); return; }
@@ -68,7 +69,7 @@ document.addEventListener('keydown', e => {
   if (n) {
     const items = [...$('hand').querySelectorAll('.it[data-k]')], it = items[n - 1];
     if (!it) return;
-    if (sel === it.dataset.k && sel !== 'forge') { const u = $('sh-use'); if (u && !u.disabled) u.click(); }
+    if (sel === it.dataset.k && sel !== 'forge') { const inv = S.items[viewer() || S.turn]; if (MULTI_USE.includes(sel) && inv[sel] > selN) tapItem(sel); else { const u = $('sh-use'); if (u && !u.disabled) u.click(); } }
     else tapItem(it.dataset.k);
     e.preventDefault();
   }

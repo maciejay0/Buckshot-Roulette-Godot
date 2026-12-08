@@ -530,3 +530,15 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 @keyframes qbvpop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1) translateY(-8px)}}
 #table .hud{transition:opacity .35s}
 #app.atkcam #table .hud,#app.atkcam #table .fatepill,#app.atkcam #table .evpill{opacity:0}
+/* v36: full-hand choice, batch badge */
+.ovf{position:absolute;inset:0;z-index:62;display:grid;place-items:center;background:rgba(5,4,4,.74);padding:16px}
+.ovf .obox{width:min(100%,380px);background:#161311;border:1px solid var(--gold);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #000}
+.ovf .ohd{display:flex;gap:10px;align-items:center}.ovf .ohd>span{font-size:30px}.ovf .ohd b{display:block;color:var(--gold);font-size:17px}.ovf .ohd small{color:#cfc5b2;font-size:12.5px}
+.ovf .onew{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#221c17;border:2px solid var(--tc)}.ovf .onew>span{font-size:30px}.ovf .onew b{display:block;color:var(--tc)}.ovf .onew small{color:#cfc5b2;font-size:12px;line-height:1.35}
+.ovf .olbl{font-size:12.5px;color:var(--dim)}
+.ovf .ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ovf .ogrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;background:#1d1916;border:1px solid var(--tc);color:#e6dcc6}
+.ovf .ogrid button span{font-size:22px}.ovf .ogrid button b{font-size:11px;font-weight:600}.ovf .ogrid button i{position:absolute;right:4px;top:2px;font-style:normal;font-size:11px;color:var(--gold)}.ovf .ogrid button em{position:absolute;left:4px;top:2px;font-style:normal;font-size:10px;color:var(--dim)}
+.ovf .ogrid button:active{background:#3a1d1a}
+.ovf .okeep{padding:11px;border-radius:12px;background:#2a2119;border:1px solid #5a4a38;color:#e6dcc6;font-weight:700}
+.it .fs.mn{background:var(--live);color:#fff}

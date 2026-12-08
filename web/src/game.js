@@ -12,7 +12,7 @@ function countUse(k) {
   if (BOT) return; stats.use[k] = (stats.use[k] || 0) + 1; saveStats();
   if (stats.use[k] === ITEM_SKIN_NEED) { COSSEL.items[k] = 'alt'; store.set('br_cos_v23', COSSEL); toast('✦ ' + t('skin_unlock', {i: t('i_' + k), n: t('sk_' + k)})); }
 }
-let forgeSel = [], tabSel = {rules: 'basic', codex: 'items'};
+let forgeSel = [], selN = 1, tabSel = {rules: 'basic', codex: 'items'};
 function saveStats() { if (!BOT) store.set('br_stats_v23', stats); }
 function see(kind, id) {
   if (BOT || !id || seen[kind].includes(id)) return;
@@ -50,6 +50,8 @@ const viewer = () => S.mode === 'pvp' ? S.viewer : 1;
 const human = pid => !isAI(pid);
 function give(pid, it) {
   if (count(pid) >= capOf(pid)) {
+    /* v36: when your hand is full you choose what to drop (resolved at your next move) */
+    if (pve() && pid === 1 && !BOT && S.phase !== 'reward' && !S.over) { (S.ovf || (S.ovf = [])).push(it); see('items', it); return true; }
     if (pve() && pid === 1 && S.armor[1] < 3) { S.armor[1]++; addLog('log_overflow'); if (S.armor[1] >= 3) unlock(20); }
     return false;
   }
@@ -504,7 +506,7 @@ function startDuel() {
   S.elite = null; S.learned = null; S.prevBoss = id;
   S.maxHp[2] = bossHp(); S.hp[2] = S.maxHp[2];
   see('boss', S.boss.id);
-  S.items = {1: emptyInv(), 2: emptyInv()};
+  S.items = {1: emptyInv(), 2: emptyInv()}; S.ovf = [];
   S.armor = {1: (set2('tank') ? 1 : 0) + (S.smithArmor || 0), 2: elite === 'armored' ? 1 : 0};
   S.mem = {self: 0, mag: 0, saw: 0, heal: 0, deal: 0}; S.ctimeUsed = false; S.trigUsed = false; S.luckyUsed = false; S.luckyB = false;
   S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.mods = []; S.hl = [];
@@ -634,6 +636,7 @@ function showHandoff(pid) {
   $('h-go').onclick = () => { hide('ov-hand'); S.viewer = pid; S.busy = false; prevHand = null; awaitAction(); };
 }
 function awaitAction() {
+  if (S.turn === 1 && S.ovf && S.ovf.length && !BOT && !S.over) { S.phase = 'play'; S.busy = true; render(); return resolveOverflow(() => { if (S && !S.over) awaitAction(); }); }
   S.phase = 'play'; S.busy = false; S.resume = 0; render(); save();
   if (S.turn === 1) armIdle();
   if (isAI(S.turn) || BOT) later(aiStep, isAI(S.turn) ? 1100 : 60);
@@ -1128,13 +1131,14 @@ function endDuel() {
   }
   if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
   S.learned = learnFrom(S.mem);
-  const left = count(1), full = S.hp[1] === S.maxHp[1] ? 2 : 0;
-  S.lastGain = {n: left + full, i: left, f: full}; S.chips += left + full; if (S.chips >= 10) unlock(18);
+  /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
+  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0;
+  S.lastGain = {n: 1 + left + full, i: left, f: full}; S.chips += 1 + left + full; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.jam = {1: false, 2: false}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.reactive = false;
-  S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false;
+  S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = [];
   prevHp = null; render();
   S.over = false;
   S.picks = (S.fate === 'greedy' ? 2 : 1) + (curse('csoul') ? 1 : 0); S.after = 'stage'; S.rerolled = false;
@@ -1341,14 +1345,19 @@ function exitGame() {
 }
 
 /* ---------- input ---------- */
-function openSheet(what) { if (what !== 'forge') forgeSel = []; sel = sel === what ? null : what; render(); }
+function openSheet(what) { if (what !== 'forge') forgeSel = []; selN = 1; sel = sel === what ? null : what; render(); }
 function tapItem(k) {
   if (sel === 'forge') {
-    const inv = S.items[viewer() || S.turn], i = forgeSel.indexOf(k);
-    if (i >= 0) forgeSel.splice(i, 1);
-    else if (forgeSel.length < 2 && (inv[k] - forgeSel.filter(x => x === k).length) > 0) forgeSel.push(k);
+    /* v36: tap the same item again to put a second copy in; a full furnace swaps out the older pick */
+    const inv = S.items[viewer() || S.turn], have = forgeSel.filter(x => x === k).length;
+    if (inv[k] > have && forgeSel.length < 2) forgeSel.push(k);
+    else if (inv[k] > have) { forgeSel.shift(); forgeSel.push(k); }
+    else if (have) forgeSel.splice(forgeSel.lastIndexOf(k), 1);
     render(); return;
   }
+  /* v36: tapping the open item again adds one more to use in one go */
+  const inv = S.items[viewer() || S.turn];
+  if (sel === k && MULTI_USE.includes(k) && inv[k] > selN && canAct()) { selN++; sfx('tick'); render(); return; }
   openSheet(k);
 }
 $('b-self').onclick = () => { if (canAct()) fire('self'); };
@@ -1416,20 +1425,22 @@ function renderSheet(v) {
   } else if (sel === 'forge') {
     icon = '🔥'; title = t('forge'); desc = t('forge_hint', {n: forgeLeft()});
     const ok = canAct() && forgeLeft() > 0 && forgeValid();
-    title += ' ' + (forgeSel.map(k => ICON[k]).join(' + ') || '');
+    title += ' ' + (forgeSel.map(k => ICON[k]).join(' + ') || ''); desc += ' · ' + t('forge_dup');
     useBtn = `<button class="use" id="sh-forge" ${ok ? '' : 'disabled'}>${!canAct() ? t('not_now') : !forgeLeft() ? t('forge_none') : forgeSel.length < 2 ? t('forge_need', {n: 2 - forgeSel.length}) : t('forge_go')}</button>`;
   } else {
     if (!(S.items[v] && S.items[v][sel] > 0)) { sel = null; sh.className = ''; sh.innerHTML = ''; return; }
     icon = ICON[sel]; title = t('i_' + sel); desc = t('d_' + sel); tc = tierCol(ITEM_TIER[sel]);
     if (sel === 'jammer') desc += ' ' + t('jam_now', {p: Math.round(jamChance(v) * 100)});
+    if (MULTI_USE.includes(sel) && S.items[v][sel] > 1) desc += ' ' + (selN > 1 ? t('multi_n', {n: selN}) : t('multi_hint'));
+    if (selN > 1) title += ' ×' + selN;
     const ok = canAct() && S.noItems !== S.turn;
-    useBtn = `<button class="use" id="sh-use" ${ok ? '' : 'disabled'}>${ok ? t('use') : t('not_now')}</button>`;
+    useBtn = `<button class="use" id="sh-use" ${ok ? '' : 'disabled'}>${ok ? t('use') + (selN > 1 ? ' ×' + selN : '') : t('not_now')}</button>`;
   }
   const was = sh.classList.contains('show') && sh.dataset.k === sel;
   sh.dataset.k = sel;
   sh.innerHTML = `<div class="si">${icon}</div><div><b ${tc ? `style="color:${tc}"` : ''}>${esc(title)}</b>${tc ? tierBadge(ITEM_TIER[sel]) : ''}<span>${esc(desc)}</span></div>${useBtn || '<button class="x" id="sh-x">✕</button>'}`;
   sh.className = 'show'; sh.style.animation = was ? 'none' : '';
-  const u = $('sh-use'); if (u) u.onclick = () => { const k = sel; sel = null; if (canAct()) doItem(k, S.turn); else render(); };
+  const u = $('sh-use'); if (u) u.onclick = () => { const k = sel, n = selN; sel = null; selN = 1; if (canAct()) { if (n > 1) doItemBatch(k, S.turn, n); else doItem(k, S.turn); } else render(); };
   const f = $('sh-forge'); if (f) f.onclick = () => doForge();
   const x = $('sh-x'); if (x) x.onclick = () => { sel = null; render(); };
 }
@@ -1514,12 +1525,12 @@ function render() {
   renderSideLog(vl);
   $('info').innerHTML = vl[0] ? `${esc(t(vl[0].k, vl[0].p))}${vl[1] ? `<small>${esc(t(vl[1].k, vl[1].p))}</small>` : ''}` : '';
   const inv = S.items[v] || emptyInv(), owned = ITEMS.filter(x => inv[x] > 0).sort((a, c) => ITEM_TIER[c] - ITEM_TIER[a]);
-  const handKey = owned.map(x => x + inv[x]).join(',') + '|' + sel + '|' + v + '|' + forgeSel.join('') + '|' + forgeLeft() + '|' + S.turn;
+  const handKey = owned.map(x => x + inv[x]).join(',') + '|' + sel + '|' + selN + '|' + v + '|' + forgeSel.join('') + '|' + forgeLeft() + '|' + S.turn;
   if (handKey !== (prevHand && prevHand.key)) {
     const before = prevHand ? prevHand.inv : null;
     const cells = owned.map(x => {
       const isNew = before && (before[x] || 0) < inv[x], fsel = forgeSel.filter(y => y === x).length;
-      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${ICON[x]}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}</button>`;
+      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${ICON[x]}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}${sel === x && selN > 1 ? `<span class="fs mn">×${selN}</span>` : ''}</button>`;
     });
     if (owned.length) cells.push(`<button class="it forge ${sel === 'forge' ? 'sel' : ''}" id="forgebtn"><span class="ic">🔥</span><span class="nm">${t('forge')} ${forgeLeft()}</span></button>`);
     $('hand').innerHTML = cells.length ? cells.join('') : `<div class="empty">${esc(t('empty_hand'))}</div>`;
