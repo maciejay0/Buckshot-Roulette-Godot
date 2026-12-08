@@ -100,7 +100,6 @@ Use an item 12 times to unlock its own **skin and activation effect**, such as t
 - **Demon memory:** Your most obvious habit in a duel (self-shots, peeking, the saw, healing, deals) gets countered by the next demon (70% chance).
 - **Curses:** Accept curses at the Cursed Altar in exchange for upsides — for example the Blood curse (+1 damage, but max HP −2 and every HP loss costs 1 more). A shrine can wash them off.
 - **Gun mods:** Pick one at the start: Long barrel, Scope, Big magazine, Hair trigger or Lucky charm. Each has a cost.
-- **Endless mode:** A new tier every 5 rounds, with demons that hit harder and harder; local top-10 leaderboard.
 - **Daily challenge:** One fixed setup per day (by your device's date).
 - **Rule challenges:** 6 campaigns with fixed rules, such as No Healing, Glass Heart and Born Cursed.
 - **Stats screen:** Win rate, streaks, favorite talents, causes of death, and step-by-step replays of your last 30 duels.
