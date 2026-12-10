@@ -3034,9 +3034,9 @@ Object.assign(TEXT.ja, {sys_t: 'このランで使うシステム', sys_sub: '�
   sys_nopale: '呪いがオフだと隠しの第6卓には行けない。',
   setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度と使うシステムを選んだら才能を選ぶ。'});
 (() => {
-  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、恶魔契约、QTE 小游戏、灵魂强化，每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
-    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, devil\'s deals, QTE mini-games and soul upgrades on or off one by one, each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
-    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・悪魔の契約・QTE ミニゲーム・魂の強化を個別にオン/オフできる（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
+  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、QTE 小游戏、灵魂强化（恶魔契约固定开启），每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
+    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, QTE mini-games and soul upgrades on or off one by one (devil\'s deals are always on), each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
+    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・QTE ミニゲーム・魂の強化を個別にオン/オフできる（悪魔の契約は常にオン）（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
   for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
 })();
 /* ---------- v40 strings: one mechanic per regular demon ---------- */
@@ -3044,7 +3044,7 @@ Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v40', fx_block: '砧板',
   mx_butcher: '砧板：每次装填的第一发实弹 +1 伤害，打中谁都算',
   mx_gambler: '押注：每次装填前可以押第一发是实是空，押中 +1 道具 +1 灵魂筹码，押错它拿走你 1 件道具',
   mx_doctor: '瘟弹：每次装填有一发实弹下了毒（中了接下来 2 回合各 −1 HP）；香烟或过期药能解毒',
-  mx_tactician: '战术板：你的回合里，它会亮出下回合要先用的道具',
+  mx_tactician: '战术板：你的回合里，它会看局势亮出下回合要先用的道具；手里没有就从袖子里变出来',
   mx_digger: '墓钟：每次装填开 N 枪后（显示倒数）土会塌下来，砸中接下来行动的人 −1 HP（护甲可挡）',
   mx_collector: '展柜：每次装填展柜里放一件珍品，用实弹打中它就归你；这一轮没打中就归它',
   log_block: '🔪 屠夫把刀剁进砧板：这轮第一发实弹 +1 伤害', log_block_used: '🔪 砧板上的刀落下了',
@@ -3053,13 +3053,13 @@ Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v40', fx_block: '砧板',
   log_case: '🏺 展柜里放进了{it}：用实弹打中收藏家就归你', log_case_keep: '🏺 收藏家收回了展柜里的{it}', log_case_break: '🏺 展柜碎了！{it}归你',
   bet_t: '赌徒：押第一发', bet_sub: '弹舱里 {l} 发实弹、{b} 发空弹。押中：+1 道具、+1 灵魂筹码；押错：它从你手里拿走 1 件道具。', bet_live: '押实弹', bet_blank: '押空弹', bet_none: '不押',
   log_bet: '🎲 你押第一发是{r}', log_bet_win: '🎲 押中了！+1 道具、+1 灵魂筹码', log_bet_lose: '🎲 押错了，赌徒拿走了你的{it}', log_bet_lose0: '🎲 押错了，好在你手里没东西可拿',
-  log_plan: '♟️ 战术家亮出了战术板：下回合先用{it}',
+  log_plan: '♟️ 战术家亮出了战术板：下回合先用{it}', log_plan_sleeve: '♟️ 战术家从袖子里抽出了{it}',
   st_block: '🔪 第一发实弹 +1', st_bet: '🎲 押了{r}', st_plan: '♟️ 它下回合先用 {it}', st_bell: '⚱️ 墓钟还剩 {n} 枪', st_bell_due: '⚱️ 土要塌了：下一个行动的人 −1', st_case: '🏺 展柜：{it}'});
 Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v40', fx_block: 'block',
   mx_butcher: 'Chopping block: the first live shell of every load does +1, whoever it hits',
   mx_gambler: 'Side bet: before each load you may bet on the first shell — right: +1 item +1 soul chip; wrong: it takes 1 of your items',
   mx_doctor: 'Plague shell: one live shell per load is poisoned (−1 HP on each of the next 2 turns); cigarettes or pills cure poison',
-  mx_tactician: 'Battle plan: during your turn it shows the item it will use first next turn',
+  mx_tactician: 'Battle plan: during your turn it reads the table and announces the item it will use first next turn — if it doesn\'t have it, it pulls one from its sleeve',
   mx_digger: 'Grave bell: after N shots each load (counted down) the earth caves in on whoever acts next: −1 HP (armor blocks)',
   mx_collector: 'Display case: a curio sits in its case each load — hit it with a live shell to take it, or it keeps it',
   log_block: '🔪 The Butcher sinks the cleaver into the block: first live shell this load +1', log_block_used: '🔪 The cleaver comes down',
@@ -3068,13 +3068,13 @@ Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v40', fx_block: 'block',
   log_case: '🏺 A {it} goes in the display case: hit the Collector with a live shell to take it', log_case_keep: '🏺 The Collector keeps the {it} from its case', log_case_break: '🏺 The case shatters! The {it} is yours',
   bet_t: 'Gambler: bet on the first shell', bet_sub: '{l} live, {b} blank. Right: +1 item and +1 soul chip; wrong: it takes 1 of your items.', bet_live: 'Bet live', bet_blank: 'Bet blank', bet_none: 'No bet',
   log_bet: '🎲 You bet the first shell is {r}', log_bet_win: '🎲 You called it! +1 item, +1 soul chip', log_bet_lose: '🎲 Wrong — the Gambler takes your {it}', log_bet_lose0: '🎲 Wrong — luckily there was nothing to take',
-  log_plan: '♟️ The Tactician shows its plan: {it} first next turn',
+  log_plan: '♟️ The Tactician shows its plan: {it} first next turn', log_plan_sleeve: '♟️ The Tactician pulls a {it} from its sleeve',
   st_block: '🔪 First live +1', st_bet: '🎲 Bet: {r}', st_plan: '♟️ Next turn it uses {it} first', st_bell: '⚱️ Bell: {n} shots left', st_bell_due: '⚱️ Earth falling: next to act −1', st_case: '🏺 Case: {it}'});
 Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v40', fx_block: 'まな板',
   mx_butcher: 'まな板：各装填の最初の実弾はダメージ +1（誰に当たっても）',
   mx_gambler: '賭け：各装填の前に最初の弾が実弾か空砲かを賭けられる。当たり：アイテム +1・魂チップ +1、外れ：アイテムを 1 個取られる',
   mx_doctor: '疫病弾：各装填で実弾 1 発に毒（当たると次の 2 ターン各 HP−1）。タバコか期限切れの薬で解毒',
-  mx_tactician: '作戦盤：あなたのターン中、次のターンに最初に使うアイテムを見せる',
+  mx_tactician: '作戦盤：あなたのターン中、状況を読んで次のターンに最初に使うアイテムを予告する。持っていなければ袖から取り出す',
   mx_digger: '墓の鐘：各装填で N 発撃たれると（カウント表示）土が崩れ、次に行動する者に HP−1（アーマーで防げる）',
   mx_collector: '陳列ケース：各装填でケースに逸品が入る。実弾を当てれば自分のものに、当てられなければ相手のものに',
   log_block: '🔪 ブッチャーが包丁をまな板に突き立てた：この装填の最初の実弾 +1', log_block_used: '🔪 包丁が振り下ろされた',
@@ -3083,15 +3083,15 @@ Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v40', fx_block: 'まな板',
   log_case: '🏺 ケースに{it}が入った：実弾をコレクターに当てれば自分のもの', log_case_keep: '🏺 コレクターはケースの{it}をしまい込んだ', log_case_break: '🏺 ケースが割れた！{it}を手に入れた',
   bet_t: 'ギャンブラー：最初の弾に賭ける', bet_sub: '実弾 {l} 発、空砲 {b} 発。当たり：アイテム +1・魂チップ +1、外れ：アイテムを 1 個取られる。', bet_live: '実弾に賭ける', bet_blank: '空砲に賭ける', bet_none: '賭けない',
   log_bet: '🎲 最初の弾は{r}に賭けた', log_bet_win: '🎲 的中！アイテム +1、魂チップ +1', log_bet_lose: '🎲 外れ。ギャンブラーが{it}を取った', log_bet_lose0: '🎲 外れ。取られる物がなかった',
-  log_plan: '♟️ 戦術家が作戦盤を見せた：次のターンはまず{it}',
+  log_plan: '♟️ 戦術家が作戦盤を見せた：次のターンはまず{it}', log_plan_sleeve: '♟️ 戦術家は袖から{it}を取り出した',
   st_block: '🔪 最初の実弾 +1', st_bet: '🎲 賭け：{r}', st_plan: '♟️ 次は {it} から', st_bell: '⚱️ 鐘：あと {n} 発', st_bell_due: '⚱️ 土が崩れる：次に動く者 −1', st_case: '🏺 ケース：{it}'});
 /* each demon's passive line now ends with its mechanic */
 for (const L of ['zh', 'en', 'ja']) for (const b of ['butcher', 'gambler', 'doctor', 'tactician', 'digger', 'collector'])
   if (TEXT[L]['p_' + b] && TEXT[L]['mx_' + b]) TEXT[L]['p_' + b] += (L === 'en' ? '. ' : '。') + TEXT[L]['mx_' + b];
 (() => {
-  const L = {zh: '<b>恶魔的招牌机制</b>（v40）：屠夫砧板（每轮第一发实弹 +1）、赌徒押注（押第一发）、瘟医瘟弹（毒，香烟和药能解）、战术家战术板（提前亮出下回合的道具）、掘墓人墓钟（倒数到 0 砸下一个行动的人）、收藏家展柜（实弹打中它就拿走珍品）。详见图鉴和恶魔信息。',
-    en: '<b>Demon signatures</b> (v40): Butcher\'s chopping block (first live each load +1), Gambler\'s side bet (on the first shell), Doctor\'s plague shell (poison; cigarettes and pills cure it), Tactician\'s battle plan (shows its next item), Digger\'s grave bell (at 0 it hits whoever acts next), Collector\'s display case (hit it with a live shell to take the curio). See the codex and demon info.',
-    ja: '<b>悪魔の固有メカニクス</b>（v40）：ブッチャーのまな板（各装填の最初の実弾 +1）、ギャンブラーの賭け（最初の弾）、ペスト医師の疫病弾（毒。タバコと薬で解毒）、戦術家の作戦盤（次のアイテムを予告）、墓掘りの墓の鐘（0 で次に動く者に落ちる）、コレクターの陳列ケース（実弾を当てれば逸品を奪える）。図鑑と悪魔情報を参照。'};
+  const L = {zh: '<b>恶魔的招牌机制</b>（v40）：屠夫砧板（每轮第一发实弹 +1）、赌徒押注（押第一发）、瘟医瘟弹（毒，香烟和药能解）、战术家战术板（看局势提前亮出下回合的道具，手里没有也能变出来）、掘墓人墓钟（倒数到 0 砸下一个行动的人）、收藏家展柜（实弹打中它就拿走珍品）。详见图鉴和恶魔信息。',
+    en: '<b>Demon signatures</b> (v40): Butcher\'s chopping block (first live each load +1), Gambler\'s side bet (on the first shell), Doctor\'s plague shell (poison; cigarettes and pills cure it), Tactician\'s battle plan (reads the table and announces its next item, even one it doesn\'t hold), Digger\'s grave bell (at 0 it hits whoever acts next), Collector\'s display case (hit it with a live shell to take the curio). See the codex and demon info.',
+    ja: '<b>悪魔の固有メカニクス</b>（v40）：ブッチャーのまな板（各装填の最初の実弾 +1）、ギャンブラーの賭け（最初の弾）、ペスト医師の疫病弾（毒。タバコと薬で解毒）、戦術家の作戦盤（状況を読んで次のアイテムを予告、持っていなくても使う）、墓掘りの墓の鐘（0 で次に動く者に落ちる）、コレクターの陳列ケース（実弾を当てれば逸品を奪える）。図鑑と悪魔情報を参照。'};
   for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
 })();
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
@@ -4890,7 +4890,7 @@ function beginTurn(pid) {
   if (human(pid)) {
     let ch = DEAL_BASE;
     if (pve()) { if (S.talent === 'luck') ch *= 2; if (R('dice')) ch *= 2; if (S.fate === 'casino') ch *= 2; if (set2('luck')) ch *= 1.5; if (R('horn')) ch = 1; }
-    S.deal = sysOn('deal') && Math.random() < Math.min(1, ch);
+    S.deal = Math.random() < Math.min(1, ch);
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
@@ -7787,9 +7787,9 @@ function soulBind() {
 }
 
 /* ---------- v39: pick which systems a campaign uses (setup screen), each with a short explanation ---------- */
-const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['deal', '😈'], ['qte', '🎮'], ['soul', '💠']];
-const SYS_NEW = {fate: false, gun: false, curse: false, deal: false, qte: true, soul: true};
-const SYS_ALL = {fate: true, gun: true, curse: true, deal: true, qte: true, soul: true};
+const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['qte', '🎮'], ['soul', '💠']]; /* devil's deals are always on (v40) */
+const SYS_NEW = {fate: false, gun: false, curse: false, qte: true, soul: true};
+const SYS_ALL = {fate: true, gun: true, curse: true, qte: true, soul: true};
 /* saved choice; a player who has never finished a duel starts from the beginner set */
 function sysCfg() { const v = store.get('br_sys', null); return Object.assign({}, stats.duels > 0 ? SYS_ALL : SYS_NEW, v || {}); }
 /* in a run: S.sys is null for daily / challenge / old saves = everything on */
@@ -7810,11 +7810,22 @@ function sysBind(re) {
    butcher   chopping block — the first live shell of every load does +1, whoever it hits
    gambler   side bet — before every load you may bet on the first shell (win: +1 item +1 chip; lose: it takes 1 of your items)
    doctor    plague shell — one live shell per load is poisoned (2 turns of −1 HP); cigarettes or pills cure poison
-   tactician battle plan — during your turn it shows the item it will use first on its next turn
+   tactician battle plan — during your turn it announces the item it will use first next turn, picked from the situation;
+             if it doesn't hold that item it pulls one out of its sleeve (v40b)
    digger    grave bell — after N shots (shown) the earth caves in on whoever acts next: −1 HP (armor blocks)
    collector display case — a curio sits in its case each load; hit it with a live shell to take it, otherwise it keeps it */
 const CASE_POOL = ['cuffs', 'saw', 'phone', 'inverter', 'jammer', 'mirror', 'pills', 'magnifier'];
-const PLAN_PRI = ['cuffs', 'saw', 'jammer', 'mirror', 'inverter', 'beer', 'magnifier', 'phone', 'pills', 'smoke'];
+/* what the Tactician wants next turn, judged from the table right now */
+function tacticianPlan() {
+  const n = S.mag.length, l = S.mag.filter(x => x).length, r = n ? l / n : 0;
+  if (S.hp[2] <= 2 && S.hp[2] < S.maxHp[2]) return 'smoke';                 /* hurt: patch up */
+  if (r >= 0.6 && n >= 3 && !S.cuffed) return 'cuffs';                       /* mostly live: lock you out and shoot twice */
+  if (r >= 0.5 || (S.hp[1] <= 2 && l > 0)) return 'saw';                     /* likely live, or you are low: go for the kill */
+  if (r <= 0.34 && n >= 2) return 'inverter';                                /* mostly blank: turn one live */
+  if (count(1) >= 4 && !S.jam[1]) return 'jammer';                           /* your hand is full: shut it down */
+  if (count(1) >= 2 && count(2) < capOf(2)) return 'mirror';                 /* take something of yours */
+  return 'magnifier';                                                        /* a coin flip: read it */
+}
 const dm = id => !!(S && pve() && S.boss && S.boss.id === id);
 
 /* startLoad, after both hands are dealt */
@@ -7874,8 +7885,7 @@ function demonTurn(pid) {
     if (S.hp[pid] <= 0) { render(); endDuel(); return true; }
   }
   if (pid === 1 && dm('tactician')) {
-    const inv = S.items[2], ok = k => inv[k] > 0 && !(k === 'cuffs' && S.cuffed) && !(k === 'jammer' && S.jam[1]) && !(k === 'mirror' && !count(1));
-    const prev = S.plan; S.plan = PLAN_PRI.find(ok) || null;
+    const prev = S.plan; S.plan = tacticianPlan();
     if (S.plan && S.plan !== prev) addLog('log_plan', {it: '#' + S.plan});
   }
   return false;
@@ -7884,7 +7894,8 @@ function demonTurn(pid) {
 function demonPlan(me) {
   if (me !== 2 || !S.plan || !dm('tactician')) return null;
   const k = S.plan; S.plan = null;
-  return S.items[2][k] > 0 ? k : null;
+  if (!(S.items[2][k] > 0)) { S.items[2][k] = 1; addLog('log_plan_sleeve', {it: '#' + k}); }
+  return k;
 }
 /* cigarettes and pills cure poison */
 function curePoison(pid) { if (S.poison && S.poison[pid]) { S.poison[pid] = 0; addLog('log_cure', {who: '@' + pid}); } }

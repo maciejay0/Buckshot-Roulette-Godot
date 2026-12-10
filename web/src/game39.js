@@ -136,9 +136,9 @@ function soulBind() {
 }
 
 /* ---------- v39: pick which systems a campaign uses (setup screen), each with a short explanation ---------- */
-const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['deal', '😈'], ['qte', '🎮'], ['soul', '💠']];
-const SYS_NEW = {fate: false, gun: false, curse: false, deal: false, qte: true, soul: true};
-const SYS_ALL = {fate: true, gun: true, curse: true, deal: true, qte: true, soul: true};
+const SYS = [['fate', '🔮'], ['gun', '🔧'], ['curse', '☠️'], ['qte', '🎮'], ['soul', '💠']]; /* devil's deals are always on (v40) */
+const SYS_NEW = {fate: false, gun: false, curse: false, qte: true, soul: true};
+const SYS_ALL = {fate: true, gun: true, curse: true, qte: true, soul: true};
 /* saved choice; a player who has never finished a duel starts from the beginner set */
 function sysCfg() { const v = store.get('br_sys', null); return Object.assign({}, stats.duels > 0 ? SYS_ALL : SYS_NEW, v || {}); }
 /* in a run: S.sys is null for daily / challenge / old saves = everything on */

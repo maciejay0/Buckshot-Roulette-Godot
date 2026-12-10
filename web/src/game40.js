@@ -2,11 +2,22 @@
    butcher   chopping block — the first live shell of every load does +1, whoever it hits
    gambler   side bet — before every load you may bet on the first shell (win: +1 item +1 chip; lose: it takes 1 of your items)
    doctor    plague shell — one live shell per load is poisoned (2 turns of −1 HP); cigarettes or pills cure poison
-   tactician battle plan — during your turn it shows the item it will use first on its next turn
+   tactician battle plan — during your turn it announces the item it will use first next turn, picked from the situation;
+             if it doesn't hold that item it pulls one out of its sleeve (v40b)
    digger    grave bell — after N shots (shown) the earth caves in on whoever acts next: −1 HP (armor blocks)
    collector display case — a curio sits in its case each load; hit it with a live shell to take it, otherwise it keeps it */
 const CASE_POOL = ['cuffs', 'saw', 'phone', 'inverter', 'jammer', 'mirror', 'pills', 'magnifier'];
-const PLAN_PRI = ['cuffs', 'saw', 'jammer', 'mirror', 'inverter', 'beer', 'magnifier', 'phone', 'pills', 'smoke'];
+/* what the Tactician wants next turn, judged from the table right now */
+function tacticianPlan() {
+  const n = S.mag.length, l = S.mag.filter(x => x).length, r = n ? l / n : 0;
+  if (S.hp[2] <= 2 && S.hp[2] < S.maxHp[2]) return 'smoke';                 /* hurt: patch up */
+  if (r >= 0.6 && n >= 3 && !S.cuffed) return 'cuffs';                       /* mostly live: lock you out and shoot twice */
+  if (r >= 0.5 || (S.hp[1] <= 2 && l > 0)) return 'saw';                     /* likely live, or you are low: go for the kill */
+  if (r <= 0.34 && n >= 2) return 'inverter';                                /* mostly blank: turn one live */
+  if (count(1) >= 4 && !S.jam[1]) return 'jammer';                           /* your hand is full: shut it down */
+  if (count(1) >= 2 && count(2) < capOf(2)) return 'mirror';                 /* take something of yours */
+  return 'magnifier';                                                        /* a coin flip: read it */
+}
 const dm = id => !!(S && pve() && S.boss && S.boss.id === id);
 
 /* startLoad, after both hands are dealt */
@@ -66,8 +77,7 @@ function demonTurn(pid) {
     if (S.hp[pid] <= 0) { render(); endDuel(); return true; }
   }
   if (pid === 1 && dm('tactician')) {
-    const inv = S.items[2], ok = k => inv[k] > 0 && !(k === 'cuffs' && S.cuffed) && !(k === 'jammer' && S.jam[1]) && !(k === 'mirror' && !count(1));
-    const prev = S.plan; S.plan = PLAN_PRI.find(ok) || null;
+    const prev = S.plan; S.plan = tacticianPlan();
     if (S.plan && S.plan !== prev) addLog('log_plan', {it: '#' + S.plan});
   }
   return false;
@@ -76,7 +86,8 @@ function demonTurn(pid) {
 function demonPlan(me) {
   if (me !== 2 || !S.plan || !dm('tactician')) return null;
   const k = S.plan; S.plan = null;
-  return S.items[2][k] > 0 ? k : null;
+  if (!(S.items[2][k] > 0)) { S.items[2][k] = 1; addLog('log_plan_sleeve', {it: '#' + k}); }
+  return k;
 }
 /* cigarettes and pills cure poison */
 function curePoison(pid) { if (S.poison && S.poison[pid]) { S.poison[pid] = 0; addLog('log_cure', {who: '@' + pid}); } }
