@@ -11,7 +11,7 @@
 **▶ オンラインで遊ぶ：** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 （オフラインで遊ぶ場合は [`web/index.html`](web/index.html) をダウンロードしてブラウザで開いてください）
 
-現在のバージョン：**v40**（更新履歴は [CHANGELOG.md](CHANGELOG.md)、中国語）
+現在のバージョン：**v41**（更新履歴は [CHANGELOG.md](CHANGELOG.md)、中国語）
 ※ ゲームは日本語・中国語・英語に対応しています。端末の言語に合わせて自動で選ばれ、「設定」で切り替えられます。
 
 ---

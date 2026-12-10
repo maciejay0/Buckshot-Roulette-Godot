@@ -1135,7 +1135,7 @@ function endDuel() {
   if (S.boss.id === 'pale') {
     unlock(41); store.del(SAVE_KEY);
     report({mode: 'pve', win: true, stage: 6, pale: true, fate: S.fate, rel: Object.keys(S.rel).length});
-    return showEnd(t('true_end'), t('true_end_d') + (S.dieLine ? `<span class="bline">${esc(t('b_pale'))}：「${esc(S.dieLine)}」</span>` : ''), '#dfe8ff', 'pve', 'vict');
+    const dl = S.dieLine; return doorCine('true').then(() => showEnd(t('true_end'), t('true_end_d') + (dl ? `<span class="bline">${esc(t('b_pale'))}：「${esc(dl)}」</span>` : ''), '#dfe8ff', 'pve', 'vict'));
   }
   if (S.stage >= 5) {
     unlock(11); if (S.diff === 'hard') unlock(12); if (S.twisted) unlock(7);
@@ -1145,7 +1145,8 @@ function endDuel() {
     else {
       store.del(SAVE_KEY);
       report({mode: 'pve', win: true, stage: 5, fate: S.fate, rel: Object.keys(S.rel).length});
-      return showEnd(t('run_clear'), t('run_clear_d') + (S.kind === 'daily' ? `<span class="bline">${t('daily_done')}</span>` : S.kind === 'chal' ? `<span class="bline">${t('chal_done', {c: t('ch_' + S.chal)})}</span>` : ''), 'var(--gold)', 'pve', 'vict');
+      const extra = S.kind === 'daily' ? `<span class="bline">${t('daily_done')}</span>` : S.kind === 'chal' ? `<span class="bline">${t('chal_done', {c: t('ch_' + S.chal)})}</span>` : '';
+      return doorCine('end').then(() => showEnd(t('run_clear'), t('run_clear_d') + extra, 'var(--gold)', 'pve', 'vict'));
     }
   }
   S.learned = learnFrom(S.mem);
@@ -1329,7 +1330,7 @@ function showEnd(title, desc, color, kind, cls) {
   const el = $('ov-end'); el.className = 'ov ' + (cls || '');
   show('ov-end', `<h1 class="h" style="color:${color}">${title}</h1><p style="--i:0">${desc}</p>${stats2}
     <button class="mbtn go" id="e-again" style="--i:3">${t('again')}</button><button class="mbtn" id="e-menu" style="--i:4">${t('menu')}</button>`);
-  $('e-again').onclick = () => { hide('ov-end'); const k = S && S.kind; if (k === 'daily') showDaily(); else if (k === 'chal') showChallenges(); else { runCfg = {kind: 'camp'}; showTalents(); } };
+  $('e-again').onclick = () => { hide('ov-end'); const k = S && S.kind; if (k === 'daily') showDaily(); else if (k === 'chal') showChallenges(); else { runCfg = {kind: 'camp', sys: sysCfg()}; showTalents(); } };
   $('e-menu').onclick = () => { hide('ov-end'); S = null; render(); renderMenu(); };
 }
 function report(r) {

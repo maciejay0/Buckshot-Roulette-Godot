@@ -11,7 +11,7 @@
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v40** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
+Current version: **v41** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
 
 ---
 

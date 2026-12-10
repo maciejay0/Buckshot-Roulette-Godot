@@ -546,3 +546,8 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 .tog.sys small{line-height:1.45}.sysp{justify-content:center;gap:8px;margin:4px 0 6px}.sysp .chip.on{border-color:#8fd3ff;color:#8fd3ff}
 #ov-mode>*{flex-shrink:0}
 .betb{display:flex;gap:8px;margin:10px 0 8px}.betb .mbtn{flex:1}
+#doorcine{position:fixed;inset:0;z-index:9000;background:#030202;cursor:pointer;opacity:1;transition:opacity .45s}#doorcine.out{opacity:0}
+#doorcine canvas{position:absolute;inset:0;width:100%;height:100%}
+#doorcine .dcap{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#e8d9b8;font-size:clamp(18px,5.4vw,30px);letter-spacing:.18em;text-shadow:0 0 18px rgba(0,0,0,.9),0 2px 4px #000;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s;padding:0 8%}
+#doorcine .dcap.on{opacity:1;transform:none}
+#doorcine .dskip{position:absolute;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));color:rgba(255,255,255,.35);font-size:12px}

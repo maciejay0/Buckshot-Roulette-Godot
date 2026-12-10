@@ -72,7 +72,7 @@ function setBoss(id) {
   SC.dying = false; setBg(id);
   SC.nextAct = SC.t + 2.5;
   if (SC.bossId === id && SC.boss) { const B0 = SC.boss; B0.act = null; B0.stance = null; if (B0.flags) B0.flags.cleaverGone = false; setLayer(B0.root, 0.7); B0.root.rot = [0, 0, 0]; B0.root.pos = [0, 0, -1.45]; for (let i = 0; i < 3; i++) B0.eye[i] = B0.eyeBase[i]; setRage(!!(S && S.boss && S.boss.phase2)); return; }
-  const B = BOSS_BUILD[id](); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
+  const B = BOSS_BUILD[id](); if (B.body) bakeShade(B.body, 0.55, 1.45, 0.4); if (B.head) bakeShade(B.head, -0.1, 0.45, 0.14); B.handCol = B.handCol || (id === 'tactician' ? [210, 210, 214] : id === 'doctor' ? [52, 46, 40] : id === 'p2' ? [60, 54, 52] : id === 'butcher' ? [178, 140, 126] : id === 'gambler' ? [216, 206, 192] : [226, 220, 208]);
   setLayer(B.root, 0.7);
   SC.boss = B; SC.bossId = id; SC.rage = false; SC.hpGhost = 1;
   { const m = mesh(); for (const x of [-0.25, 0.25]) add(m, gCyl(1, 1, 0.002, 12), X(mT(x, 0.752, -0.82), mS(0.11, 1, 0.08)), SHADOW); SC.handShadow = O(m, null, 0.5); }
@@ -157,22 +157,31 @@ function drawScene() {
   if (SC.temp) lights.push(SC.temp);
   if (LOWPOWER) lights.splice(1, 2);
   const roots = [SC.table, SC.lamp, SC.gunShadow];
-  const env = LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights};
+  const env = LOWPOWER ? {amb: [0.17, 0.15, 0.17], lights, noTex: true} : {amb: [0.12, 0.11, 0.13], fog: [3.4, 7], fogC: [6, 5, 5], lights};
+  /* v41: when the camera is moving, cached layers are redrawn without their textures; once it holds still for a frame they are redrawn once with them */
+  const cm = SC.cam, camKey = [W, H, cm.fov, ...cm.pos.map(v => v.toFixed(3)), ...cm.tgt.map(v => v.toFixed(3))].join(), camMoving = SC.camPrev !== camKey;
+  SC.camPrev = camKey;
+  const plainEnv = Object.assign({}, env, {noTex: true});
+  const cacheCv = (k, W, H) => { const bc = SC[k] || (SC[k] = document.createElement('canvas')); if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; } const bx = bc.getContext('2d'); bx.clearRect(0, 0, W, H); return bx; };
   if (SC.bg && !LOWPOWER) {
     /* v36: the static part of the backdrop is drawn once per camera position and reused; only its moving bits are drawn every frame */
-    const cm = SC.cam, key = [W, H, SC.bgId, SC.rage ? 1 : 0, cm.fov, ...cm.pos.map(v => v.toFixed(3)), ...cm.tgt.map(v => v.toFixed(3))].join();
-    if (SC.bgKey !== key) {
-      const bc = SC.bgCv || (SC.bgCv = document.createElement('canvas'));
-      if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
-      const bx = bc.getContext('2d'); bx.clearRect(0, 0, W, H);
-      render3D(bx, W, H, [SC.bg.stat], cm, env); SC.bgKey = key;
-    }
+    const key = SC.bgId + (SC.rage ? 'r' : '') + camKey;
+    if (SC.bgKey !== key || (SC.bgPlain && !camMoving)) { render3D(cacheCv('bgCv', W, H), W, H, [SC.bg.stat], cm, camMoving ? plainEnv : env); SC.bgKey = key; SC.bgPlain = camMoving; }
     c.drawImage(SC.bgCv, 0, 0);
     roots.unshift(SC.bg.dyn);
   }
   if (SC.boss) roots.push(SC.boss.root, SC.handShadow);
   roots.push(SC.gun.g, SC.cuffs, ...SC.spent, ...SC.props);
-  render3D(c, W, H, roots, SC.cam, env);
+  /* v41: the table (layers 0–0.25) is cached the same way, keyed by camera and lights; everything above it is drawn live.
+     A dying demon drops to layer 0 to sort against the table, so then the table is drawn live with it. */
+  if (!(SC.boss && SC.boss.root.layer < 0.5)) {
+    const tk = camKey + '|' + lights.map(l => l.i.toFixed(3) + ',' + l.pos.join() + ',' + l.c.join()).join('|') + '|' + (SC.table.tw || '') + (LOWPOWER ? 'L' : '');
+    if (SC.tbKey !== tk || (SC.tbPlain && !camMoving)) { render3D(cacheCv('tbCv', W, H), W, H, [SC.table], cm, camMoving ? plainEnv : env); SC.tbKey = tk; SC.tbPlain = camMoving; }
+    const live = roots.filter(r => r !== SC.table);
+    if (SC.bg && !LOWPOWER) { render3D(c, W, H, [SC.bg.dyn], SC.cam, env); live.shift(); }
+    c.drawImage(SC.tbCv, 0, 0);
+    render3D(c, W, H, live, SC.cam, env);
+  } else render3D(c, W, H, roots, SC.cam, env);
   c.globalCompositeOperation = 'lighter';
   const bulb = project(SC.cam, [0, 2.18, -0.7], W, H);
   if (bulb) {
