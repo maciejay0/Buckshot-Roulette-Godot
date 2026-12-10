@@ -958,15 +958,17 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v45';
+const VERSION = 'v46';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
 const ICON = {magnifier:'🔍',beer:'🍺',saw:'🪚',smoke:'🚬',cuffs:'🔗',inverter:'🔄',phone:'📱',pills:'💊',jammer:'🚫',mirror:'🔮'};
 const ITEM_TIER = {smoke: 0, beer: 0, pills: 0, phone: 1, jammer: 1, mirror: 1, magnifier: 2, inverter: 2, saw: 3, cuffs: 3};
 const TIER_W = [16, 10, 7, 5];
+/* v46: per-item weights (magnifier and cuffs a little rarer than their tier) */
+const ITEM_W = {smoke: 16, beer: 16, pills: 16, phone: 10, jammer: 10, mirror: 10, inverter: 7, magnifier: 6, saw: 5, cuffs: 4};
 const TIERS = [{id: 'white', col: '#cfcac0'}, {id: 'blue', col: '#4ea8de'}, {id: 'purple', col: '#b77bff'}, {id: 'gold', col: '#f0c14b'}, {id: 'red', col: '#ff4d4f'}];
-const ITEM_CHANCE = (() => { const tot = ITEMS.reduce((s, k) => s + TIER_W[ITEM_TIER[k]], 0); return Object.fromEntries(ITEMS.map(k => [k, TIER_W[ITEM_TIER[k]] / tot])); })();
+const ITEM_CHANCE = (() => { const tot = ITEMS.reduce((s, k) => s + ITEM_W[k], 0); return Object.fromEntries(ITEMS.map(k => [k, ITEM_W[k] / tot])); })();
 
 /* ---------- difficulty table (also printed in the rules) ---------- */
 const DIFF = {
@@ -1018,6 +1020,8 @@ const REL = {
   bag:{icon:'🎒',tag:'ctrl',r:2,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
   mark:{icon:'🩸',tags:['intel','fire'],r:4}, gunsmith:{icon:'🔧',tags:['ctrl','intel'],r:4}, warhead:{icon:'🧨',tag:'fire',r:2}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
   coldshot:{icon:'❄️',tags:['fire','ctrl'],r:4}, readbet:{icon:'🎴',tags:['intel','luck'],r:4}, reactive:{icon:'⚡',tags:['tank','fire'],r:4},
+  bartender:{icon:'🍺',tag:'tank',r:1}, flip:{icon:'🔄',tag:'fire',r:1}, pharma:{icon:'⚗️',tag:'tank',r:1}, funhouse:{icon:'🪞',tag:'ctrl',r:1}, redial:{icon:'📞',tag:'intel',r:1},
+  detective:{icon:'🕵️',tag:'intel',r:2}, ashtray:{icon:'🫙',tag:'tank',r:1}, pawn:{icon:'🏦',tag:'luck',r:1}, signal:{icon:'📶',tags:['ctrl','tank'],r:4}, combo:{icon:'🃏',tags:['ctrl','fire'],r:4},
   golden:{icon:'🌟',tag:'fire',r:3}, horn:{icon:'😈',tag:'luck',r:3}, thirdeye:{icon:'🧿',tag:'intel',r:3}, phoenix:{icon:'🪶',tag:'tank',r:3}, puppet:{icon:'🪆',tag:'ctrl',r:3}
 };
 const relTags = id => REL[id].tags || [REL[id].tag];
@@ -3518,6 +3522,58 @@ Object.assign(TEXT.ja, {
 Object.assign(TEXT.zh, {sub: 'v45 · 局内界面、恶魔细节、各自的登场漫画'});
 Object.assign(TEXT.en, {sub: 'v45 · in-run screens, demon detail, unique entrances'});
 Object.assign(TEXT.ja, {sub: 'v45 · 局内画面・悪魔の造形・専用の登場漫画'});
+/* v46 */
+Object.assign(TEXT.zh, {sub: 'v46 · 恶魔会动手、道具平衡、新遗物',
+  d_pills: '60%：+2 HP；40%：-1 HP（可能致死）',
+  chips_gain: '💠 +{n}（胜利 1 + 伤害 {d}〔共 {dd} 点〕 + 剩余道具 {i}〔{lp} 分〕 + 满血 {f}',
+  rl_bartender: '酒保', rld_bartender: '用啤酒退出实弹时回复 1 HP（每次装填一次）',
+  rl_flip: '翻面', rld_flip: '用逆转器把当前子弹变成实弹后，这一发打恶魔伤害 +1',
+  rl_pharma: '药剂师', rld_pharma: '过期药的好结果概率从 60% 提高到 75%',
+  rl_funhouse: '哈哈镜', rld_funhouse: '对手没有道具时，魔镜改为让你随机得到 1 件道具',
+  rl_redial: '重拨', rld_redial: '一次性手机有 40% 不消耗',
+  rl_detective: '侦探手册', rld_detective: '放大镜看到空弹时，再看穿后面随机一发',
+  rl_ashtray: '烟灰缸', rld_ashtray: '满血时抽烟改为 +1 护甲（最多 3）',
+  rl_pawn: '当铺', rld_pawn: '对决结束时剩余道具换到的灵魂筹码翻倍',
+  rl_signal: '信号增幅', rld_signal: '你的干扰器每成功干扰一次，你回复 1 HP',
+  rl_combo: '连招', rld_combo: '两次开枪之间用满 3 件道具后，下一发打恶魔的实弹伤害 +1',
+  log_bartender: '🍺 酒保：退出实弹，回复 1 HP', log_flip: '🔄 翻面：这一发打恶魔伤害 +1', log_redial: '📞 重拨：手机没有消耗',
+  log_detective: '🕵️ 侦探手册：第 {n} 发是{r}', log_ashtray: '🫙 烟灰缸：满血，改为 +1 护甲', log_signal: '📶 信号增幅：干扰成功，回复 1 HP',
+  log_combo: '🃏 连招：下一发实弹伤害 +1', log_funhouse: '🪞 哈哈镜：变出了{it}', fx_flip: '翻面', fx_combo: '连招'
+});
+Object.assign(TEXT.en, {sub: 'v46 · demons use their hands, item balance, new relics',
+  d_pills: '60%: +2 HP; 40%: -1 HP (can kill)',
+  chips_gain: '💠 +{n} (win 1 + damage {d} [{dd} dealt] + items {i} [{lp} pts] + full HP {f}',
+  rl_bartender: 'Bartender', rld_bartender: 'Ejecting a live shell with beer heals 1 (once per load)',
+  rl_flip: 'Flip Side', rld_flip: 'If the inverter turns the current shell live, it deals +1 to the demon',
+  rl_pharma: 'Pharmacist', rld_pharma: 'Expired pills go well 75% of the time instead of 60%',
+  rl_funhouse: 'Funhouse Mirror', rld_funhouse: 'With nothing to steal, the mirror gives you a random item instead',
+  rl_redial: 'Redial', rld_redial: 'The burner phone has a 40% chance not to be used up',
+  rl_detective: 'Detective’s Notes', rld_detective: 'When the magnifier shows a blank, also learn a random later shell',
+  rl_ashtray: 'Ashtray', rld_ashtray: 'Smoking at full HP gives +1 armor instead (max 3)',
+  rl_pawn: 'Pawnshop', rld_pawn: 'Soul chips from leftover items are doubled',
+  rl_signal: 'Signal Booster', rld_signal: 'Each time your jammer lands, heal 1',
+  rl_combo: 'Combo', rld_combo: 'After 3 items between two shots, your next live shot at the demon deals +1',
+  log_bartender: '🍺 Bartender: live shell out, heal 1', log_flip: '🔄 Flip Side: this one deals +1', log_redial: '📞 Redial: the phone stays',
+  log_detective: '🕵️ Detective: shell {n} is {r}', log_ashtray: '🫙 Ashtray: full HP, +1 armor instead', log_signal: '📶 Signal Booster: jammed, heal 1',
+  log_combo: '🃏 Combo: next live shot +1', log_funhouse: '🪞 Funhouse: conjured {it}', fx_flip: 'flip', fx_combo: 'combo'
+});
+Object.assign(TEXT.ja, {sub: 'v46 · 悪魔の手の動き・道具バランス・新しい遺物',
+  d_pills: '60%：HP+2、40%：HP−1（死ぬこともある）',
+  chips_gain: '💠 +{n}（勝利1 + ダメージ{d}〔計{dd}〕 + アイテム{i}〔{lp}点〕 + HP満タン{f}',
+  rl_bartender: 'バーテンダー', rld_bartender: 'ビールで実弾を抜くと HP+1（装填ごとに1回）',
+  rl_flip: '裏返し', rld_flip: '反転器で今の弾が実弾になったら、その一発は悪魔に+1',
+  rl_pharma: '薬剤師', rld_pharma: '古い薬の当たり確率が60%→75%',
+  rl_funhouse: 'びっくり鏡', rld_funhouse: '盗むものがないとき、魔鏡はランダムなアイテムを1個くれる',
+  rl_redial: 'リダイヤル', rld_redial: '使い捨て携帯が40%で消費されない',
+  rl_detective: '探偵手帳', rld_detective: '虫眼鏡で空砲が見えたら、後ろのランダムな1発もわかる',
+  rl_ashtray: '灰皿', rld_ashtray: 'HP満タンでタバコを吸うとアーマー+1（最大3）',
+  rl_pawn: '質屋', rld_pawn: '残りアイテムから得るソウルチップが2倍',
+  rl_signal: '信号増幅器', rld_signal: '妨害が成功するたび HP+1',
+  rl_combo: 'コンボ', rld_combo: '2回の射撃の間にアイテムを3個使うと、次の実弾は悪魔に+1',
+  log_bartender: '🍺 バーテンダー：実弾を抜いて HP+1', log_flip: '🔄 裏返し：この一発は+1', log_redial: '📞 リダイヤル：携帯が残った',
+  log_detective: '🕵️ 探偵手帳：{n}発目は{r}', log_ashtray: '🫙 灰皿：満タンなのでアーマー+1', log_signal: '📶 信号増幅器：妨害成功、HP+1',
+  log_combo: '🃏 コンボ：次の実弾+1', log_funhouse: '🪞 びっくり鏡：{it}が出てきた', fx_flip: '裏返し', fx_combo: 'コンボ'
+});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3808,7 +3864,9 @@ function gBox(w, h, d) {
   const t = []; for (const [a, b, c, e] of [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]]) t.push([a, b, c], [a, c, e]);
   return {v, t, ref: 'c'};
 }
+let HI_RES = 0; /* v46: set while demons are built so their big round shapes get more segments */
 function gLathe(prof, seg) {
+  if (HI_RES && seg >= 8) { let mr = 0; for (const p of prof) mr = Math.max(mr, p[0]); if (mr > 0.09) seg = Math.round(seg * HI_RES); }
   const v = [], t = [];
   for (const [r, y] of prof) for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2; v.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
   for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) {
@@ -3820,7 +3878,7 @@ function gLathe(prof, seg) {
   return {v, t, ref: 'a'};
 }
 const gCyl = (rt, rb, h, seg) => gLathe([[rb, -h / 2], [rt, h / 2]], seg || 10);
-function gSphere(r, seg, rings) { const p = []; for (let i = 0; i <= rings; i++) { const th = i / rings * Math.PI; p.push([Math.sin(th) * r, -Math.cos(th) * r]); } return gLathe(p, seg || 12); }
+function gSphere(r, seg, rings) { if (HI_RES && r > 0.09 && rings) rings = Math.round(rings * 1.35); const p = []; for (let i = 0; i <= rings; i++) { const th = i / rings * Math.PI; p.push([Math.sin(th) * r, -Math.cos(th) * r]); } return gLathe(p, seg || 12); }
 function gTorus(R, r, s1, s2) {
   const v = [], t = [];
   for (let i = 0; i < s1; i++) { const a = i / s1 * Math.PI * 2; for (let j = 0; j < s2; j++) { const b = j / s2 * Math.PI * 2, rr = R + Math.cos(b) * r; v.push([Math.cos(a) * rr, Math.sin(b) * r, Math.sin(a) * rr]); } }
@@ -4083,8 +4141,51 @@ function bodyParts(m, c) {
   for (const s of [-1, 1]) {
     const sh = [s * 0.33 * W, 1.18, 0], el = [s * 0.42 * W, 0.9, 0.2], wr = [s * 0.25, 0.8, 0.56];
     add(m, gSphere(0.085 * W, 8, 6), mT(sh[0], sh[1], sh[2]), c.coat);
-    limb(m, sh, el, 0.08 * W, 0.07 * W, c.coat); limb(m, el, wr, 0.065 * W, 0.055 * W, c.sleeve || c.coat);
-    add(m, gBox(0.1, 0.045, 0.13), mT(wr[0], 0.79, wr[2] + 0.07), c.hand || c.skin);
+  }
+}
+/* v46: arms are a two-bone rig rebuilt each frame (shoulder fixed on the body, elbow solved, hand placed at a target),
+   so hands can leave the table, hold props and gesture; geometry is cached and only re-transformed */
+const RIG_G = {};
+const rigG = (k, f) => RIG_G[k] || (RIG_G[k] = f());
+function armSetup(B, c) {
+  const W = c.w || 1, node = O(mesh(), B.body), sides = [-1, 1].map(s => {
+    const sh = [s * 0.33 * W, 1.18, 0], el = [s * 0.42 * W, 0.9, 0.2], wr = [s * 0.25, 0.8, 0.56];
+    return {s, sh, rest: wr, wr: wr.slice(), el: el.slice(), L1: V3.len(V3.sub(el, sh)), L2: V3.len(V3.sub(wr, el)), pole: [s * 0.75, -0.55, -0.35], fwd: [0, -0.18, 1], tgt: null, grip: 0};
+  });
+  B.arm = {W, coat: c.coat, sleeve: c.sleeve || c.coat, hand: c.hand || c.skin, node, sides, opt: {}};
+  armBuild(B);
+}
+function armSolve(a) {
+  const d0 = V3.sub(a.wr, a.sh), dl = V3.len(d0), d = Math.max(Math.abs(a.L1 - a.L2) + 1e-3, Math.min(a.L1 + a.L2 - 1e-3, dl)), dir = V3.mul(d0, 1 / (dl || 1));
+  const wr = V3.add(a.sh, V3.mul(dir, d)), x = (a.L1 * a.L1 - a.L2 * a.L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a.L1 * a.L1 - x * x));
+  let p = V3.sub(a.pole, V3.mul(dir, V3.dot(a.pole, dir))); const pl = V3.len(p); p = pl > 1e-4 ? V3.mul(p, 1 / pl) : [0, -1, 0];
+  a.el = V3.add(V3.add(a.sh, V3.mul(dir, x)), V3.mul(p, h)); return wr;
+}
+function armBuild(B) {
+  const A = B.arm, m = A.node.mesh, W = A.W, o = A.opt; m.v.length = 0; m.t.length = 0;
+  const shade = (col, k) => [col[0] * k, col[1] * k, col[2] * k], coat = shade(A.coat, 0.86), sleeve = shade(A.sleeve, 0.8), hc = shade(o.col || A.hand, 0.92);
+  const up1 = rigG('cu' + W, () => gCyl(0.07 * W, 0.08 * W, 1, 8)), lo1 = rigG('cl' + W, () => gCyl(0.055 * W, 0.065 * W, 1, 8)), jt = rigG('j' + W, () => gSphere(0.066 * W, 7, 5));
+  const fl = o.len || 0.055, fw = o.w || 0.019;
+  const palm = rigG('palm', () => gBox(0.1, 0.045, 0.13)), fin = rigG('f' + fw + fl, () => gBox(fw, fw * 1.05, fl)), thb = rigG('t' + fw + fl, () => gBox(fw * 1.15, fw * 1.1, fl * 0.75));
+  const nail = o.nail ? rigG('n' + fw + o.nail, () => gCyl(0, fw * 0.42, o.nail, 4)) : null, ring = o.rings ? rigG('r' + fw, () => gTorus(fw * 0.62, 0.0045, 8, 3)) : null, wrap = o.wrap ? rigG('w', () => gBox(0.105, 0.012, 0.14)) : null;
+  for (const a of A.sides) {
+    const wr = armSolve(a), el = a.el;
+    add(m, up1, X(mLimb(a.sh, el), mS(1, V3.len(V3.sub(el, a.sh)), 1)), coat);
+    add(m, lo1, X(mLimb(el, wr), mS(1, V3.len(V3.sub(wr, el)), 1)), sleeve);
+    add(m, jt, mT(el[0], el[1], el[2]), coat);
+    /* the hand frame: forward follows the forearm but leans level, up is world-up kept square to it */
+    let f = V3.norm(V3.add(V3.norm(V3.sub(wr, el)), V3.mul(a.fwd, 1.2))); f = V3.norm([f[0], f[1] * 0.6, f[2]]);
+    let r = V3.cross([0, 1, 0], f); if (V3.len(r) < 1e-3) r = [1, 0, 0]; r = V3.norm(r); const u = V3.cross(f, r);
+    const F = [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2], wr[0], wr[1], wr[2]], s = a.s, curl = 0.38 + a.grip * 0.9;
+    add(m, palm, X(F, mT(0, -0.01, 0.07)), hc);
+    for (let i = 0; i < 4; i++) {
+      const x = (-0.036 + i * 0.024) * (o.spread || 1), l = fl * [0.88, 1, 0.96, 0.78][i];
+      add(m, fin, X(F, mT(x, -0.012, 0.128), mRX(curl), mT(0, 0, l * 0.42)), hc);
+      if (nail) add(m, nail, X(F, mT(x, -0.012, 0.128), mRX(curl), mT(0, -0.012, l * 0.86 + o.nail * 0.3), mRX(Math.PI / 2 + 0.55)), o.nailCol || [232, 228, 216]);
+      if (ring && o.rings.includes(s * (i + 1))) add(m, ring, X(F, mT(x, -0.01, 0.145), mRX(Math.PI / 2)), o.ringCol || COL.brass, 0.3);
+    }
+    add(m, thb, X(F, mT(-s * 0.06, -0.002, 0.105), mRY(-s * 0.75), mRX(0.25 + a.grip * 0.5)), hc);
+    if (wrap) for (let i = 0; i < 3; i++) add(m, wrap, X(F, mT(0, -0.01 + (i - 1) * 0.014, 0.07 - i * 0.03), mRZ(s * 0.1 * i)), [180, 168, 140]);
   }
 }
 /* v41: bake soft shading into a demon once when it is built — darker toward the table, a little variation per facet —
@@ -4100,7 +4201,7 @@ function bakeShade(o, lo, hi, dark) {
   };
   visit(o, 0);
 }
-function bossShell(c) { const root = O(null); root.pos = [0, 0, -1.45]; const body = O(mesh(), root); bodyParts(body.mesh, c); const head = O(mesh(), root); head.pos = [0, 1.4, 0]; return {root, body, head, eye: c.eye.slice(), eyeBase: c.eye.slice(), parts: {}}; }
+function bossShell(c) { const root = O(null); root.pos = [0, 0, -1.45]; const body = O(mesh(), root); bodyParts(body.mesh, c); const head = O(mesh(), root); head.pos = [0, 1.4, 0]; const B = {root, body, head, eye: c.eye.slice(), eyeBase: c.eye.slice(), parts: {}}; armSetup(B, c); return B; }
 function eyes(m, eye, x, y, z, r) { for (const s of [-1, 1]) add(m, gSphere(r, 8, 5), mT(s * x, y, z), eye, 1.25); }
 function bButcher() {
   const skin = [178, 140, 126], c = {w: 1.32, coat: [74, 64, 58], skin, eye: [255, 205, 70]}, B = bossShell(c), hm = B.head.mesh, bm = B.body.mesh;
@@ -4566,6 +4667,7 @@ function drawMenu(dt) {
   const c = cv.getContext('2d'), B = MENU.B, t = SC.t;
   B.head.rot[1] = Math.sin(t * 0.5) * 0.2; B.head.rot[0] = Math.sin(t * 1.2) * 0.03;
   if (B.parts.dice) B.parts.dice.forEach((d, i) => { const a = t * 0.9 + i * Math.PI; d.pos = [Math.cos(a) * 0.46, 1.52, Math.sin(a) * 0.22]; d.rot = [t + i, t * 0.9, 0]; });
+  if (typeof armTick === 'function') armTick(B, dt, MENU.id);
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};
@@ -4917,7 +5019,7 @@ function give(pid, it) {
 function rollItem(pid) {
   const boost = pid === 1 && pve() && tagCount('fire') >= 2, ban = (pid === 1 && S.rules && S.rules.ban) || [];
   const pool = ITEMS.filter(k => !ban.includes(k));
-  return weighted(pool.map(k => [k, TIER_W[ITEM_TIER[k]] * (boost && k === 'saw' ? 3 : 1)]));
+  return weighted(pool.map(k => [k, ITEM_W[k] * (boost && k === 'saw' ? 3 : 1)]));
 }
 function deal(pid, n) { for (let i = 0; i < n; i++) give(pid, rollItem(pid)); }
 function tagCount(tag) {
@@ -5061,7 +5163,7 @@ function showRules() {
       ${Object.keys(DIFF).map(d => { const x = DIFF[d]; return `<tr><td>${t('diff_' + d)}</td><td>${x.php}</td><td>${x.boss.join('/')}</td><td>${x.heal >= 99 ? t('reward_full') : '+' + x.heal}</td><td>${x.pItems} / ${x.bItems[0]}${x.bItems[4] !== x.bItems[0] ? '→' + x.bItems[4] : ''}</td><td>${pct(x.mist[0])}→${pct(x.mist[4])}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
-  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: TIER_W[ITEM_TIER[k]]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
+  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: ITEM_W[k]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
   if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => b === 'pale' && !seen.boss.includes('pale') ? `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b><span class="d">${t('pale_hint')}</span></div></div>` : `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : b === 'pale' ? t('lb_hidden') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
   if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct1(w / tot)} · ${t('weight_n', {n: w})}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('weight_note')} ${t('rb_ev_note')}</p>`; }
   if (tab === 'build') body = `<p class="stats">${t('rb_build_lead')}</p>
@@ -5512,6 +5614,8 @@ function dmgCalc(pid, target, real) {
     if (curse('cblood')) adds.push(['cblood', 1]);
     if (S.gunmod === 'longbarrel') adds.push(['longbarrel', 1]);
     if (S.gunmod === 'trigger' && !S.trigUsed) adds.push(['trigger', 1]);
+    if (R('flip') && S.flipAt === i + 1) adds.push(['flip', 1]);
+    if (R('combo') && S.comboArmed) adds.push(['combo', 1]);
   }
   if (isAI(pid) && S.boss.id === 'pale' && S.boss.phase2) adds.push(['pale', 1]);
   if (mod === 'burst') adds.push(['burst', 2]);
@@ -5771,7 +5875,7 @@ function useItem(name, pid) {
       break;
     case 'pills':
       curePoison(pid);
-      if (Math.random() < 0.5) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
+      if (Math.random() < (pid === 1 && pve() && R('pharma') ? 0.75 : 0.6)) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
       else {
         hurt(pid, 1); addLog('log_pills_bad', {who}); sfx('hurt');
         if (pid === 1 && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
@@ -5990,9 +6094,10 @@ function endDuel() {
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
   /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
-  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
+  /* v46: leftover items are worth points by rarity (common 1, uncommon 2, rare 3); every 4 points is a chip, up to 3 (pawnshop doubles it) */
+  const lp = ITEMS.reduce((a, k) => a + (S.items[1][k] || 0) * [1, 2, 3, 3][ITEM_TIER[k]], 0), left = Math.min(3, Math.floor(lp / 4)) * (R('pawn') ? 2 : 1), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
   const gain = 1 + left + full + dmg + hard + (S.soul && S.soul.greed ? 1 : 0);
-  S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
+  S.lastGain = {n: gain, i: left, lp, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: 0, 2: 0}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
@@ -6012,7 +6117,7 @@ function showReward() {
     ? `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('win')}</h2><p style="--i:${i++}">${t('reward_title', {who: t('b_' + S.boss.id)})}</p>
        <p class="stats" style="--i:${i++}">${t('reward_sub', {hp: S.hp[1], max: S.maxHp[1], heal: h >= 99 ? t('reward_full') : '+' + h})}</p>
        ${S.dieLine ? `<p class="bline" style="--i:${i++}">${esc(t('b_' + S.boss.id))}：「${esc(S.dieLine)}」</p>` : ''}
-       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, f: S.lastGain.f, d: S.lastGain.d || 0, dd: S.lastGain.dd || 0})}${S.lastGain.h ? t('chips_hard') : t('chips_close')} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
+       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, lp: S.lastGain.lp || 0, f: S.lastGain.f, d: S.lastGain.d || 0, dd: S.lastGain.dd || 0})}${S.lastGain.h ? t('chips_hard') : t('chips_close')} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
     : `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('relics_lbl')}</h2><p class="stats" style="--i:${i++}">${t('chips_total', {n: S.chips})}</p>`;
   show('ov-reward', `${head}${S.picks > 1 ? `<p class="stats" style="--i:${i++}">${t('pick_more', {n: S.picks})}</p>` : ''}
     ${S.rewards.map(id => relicCard(id, i++)).join('')}
@@ -8567,7 +8672,18 @@ function doorCine(kind) {
         const gl = c.createLinearGradient(0, C[1], 0, C[1] + (C[1] - A[1]) * 0.25); gl.addColorStop(0, `rgba(255,200,130,${0.22 * open})`); gl.addColorStop(1, 'rgba(255,200,130,0)');
         c.fillStyle = gl; c.fillRect(Math.min(A[0], C[0]) - (B[0] - A[0]) * 0.4, C[1], (B[0] - A[0]) * 1.8, (C[1] - A[1]) * 0.25);
       }
-      render3D(c, W, H, front.concat(SC.bg && !LOWPOWER ? [SC.bg.dyn] : [], [D.frame, D.leaf, SC.table, SC.lamp]), cam, env);
+      /* v46: once the camera starts towards the door, the room in front of it (table, lamp, props by the wall) fades into the dark
+         so the camera never cuts through them; the door itself stays */
+      const room = front.concat([SC.table, SC.lamp]), rk = e < T2 ? 1 : 1 - ease((e - T2) / 900);
+      if (rk >= 1) render3D(c, W, H, room.concat([D.frame, D.leaf]), cam, env);
+      else {
+        render3D(c, W, H, [D.frame, D.leaf], cam, env);
+        if (rk > 0.01) {
+          const rc = doorCine.rc || (doorCine.rc = document.createElement('canvas')); if (rc.width !== W || rc.height !== H) { rc.width = W; rc.height = H; }
+          const rx = rc.getContext('2d'); rx.clearRect(0, 0, W, H); render3D(rx, W, H, room, cam, env);
+          c.globalAlpha = rk; c.drawImage(rc, 0, 0); c.globalAlpha = 1;
+        }
+      }
       /* through the door: the same table fills the screen */
       if (e > T3 - 250) {
         const k = Math.min(1, (e - T3 + 250) / 700); c.globalAlpha = k; c.drawImage(inside, 0, 0, W, H); c.globalAlpha = 1;
@@ -9038,25 +9154,13 @@ const _showEnd45 = showEnd; showEnd = function (...a) { _showEnd45(...a); irDeco
 
 /* ===== v45: demon models get finer detail (hands with fingers, faces, clothing, props that tie into each one's mechanic) ===== */
 /* fingers in front of the existing hand blocks: four curled fingers and a thumb per hand */
-function dHands(bm, col, o = {}) {
-  const fl = o.len || 0.055, fw = o.w || 0.019;
-  for (const s of [-1, 1]) {
-    const hx = s * 0.25, hz = 0.63;
-    for (let i = 0; i < 4; i++) {
-      const x = hx + (-0.036 + i * 0.024) * (o.spread || 1), l = fl * [0.88, 1, 0.96, 0.78][i];
-      add(bm, gBox(fw, fw * 1.05, l), X(mT(x, 0.783, hz + 0.06 + l * 0.42), mRX(0.38)), col);
-      if (o.nail) add(bm, gCyl(0, fw * 0.42, o.nail, 4), X(mT(x, 0.77, hz + 0.06 + l * 0.86 + o.nail * 0.3), mRX(Math.PI / 2 + 0.55)), o.nailCol || [232, 228, 216]);
-      if (o.rings && o.rings.includes(s * (i + 1))) add(bm, gTorus(fw * 0.62, 0.0045, 8, 3), X(mT(x, 0.785, hz + 0.075), mRX(Math.PI / 2)), o.ringCol || COL.brass, 0.3);
-    }
-    add(bm, gBox(fw * 1.15, fw * 1.1, fl * 0.75), X(mT(hx - s * 0.06, 0.788, hz + 0.035), mRY(-s * 0.75), mRX(0.25)), col);
-  }
-}
+function dHands(B, col, o = {}) { if (B.arm) { B.arm.opt = Object.assign({col}, o); armBuild(B); } }
 const dot = (m, x, y, z, r, col, em, b) => add(m, gDisc(r, r, 6, 1), mT(x, y, z), col, em || 0, b === undefined ? 0.02 : b);
 const stitch = (m, x0, y0, x1, y1, z, col, n) => { for (let i = 0; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; add(m, gQuad(0.005, 0.022), X(mT(x, y, z), mRZ(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2)), col, 0, 0.02); } };
 const DETAIL = {
   butcher(B) {
     const bm = B.body.mesh, hm = B.head.mesh, skin = [178, 140, 126], dk = [150, 112, 100];
-    dHands(bm, skin, {len: 0.06, w: 0.026, spread: 1.15, knuckle: [190, 150, 132]});
+    dHands(B, skin, {len: 0.06, w: 0.026, spread: 1.15, knuckle: [190, 150, 132]});
     add(bm, gTorus(0.1, 0.03, 10, 4), mT(0, 1.335, 0), skin);
     for (const s of [-1, 1]) add(bm, gTorus(0.085, 0.022, 10, 4), X(mT(s * 0.554, 0.9, 0.2), mRZ(s * 0.9), mRX(0.4)), [96, 84, 76]);
     add(bm, gBox(0.2, 0.12, 0.012), mT(0.1, 0.9, 0.315), [104, 26, 22]); add(bm, gBox(0.2, 0.01, 0.014), mT(0.1, 0.955, 0.317), [70, 14, 12]);
@@ -9078,7 +9182,7 @@ const DETAIL = {
   },
   gambler(B) {
     const bm = B.body.mesh, hm = B.head.mesh, skin = [216, 206, 192];
-    dHands(bm, skin, {len: 0.07, w: 0.015, spread: 0.95, rings: [1, -2, 3], ringCol: [220, 180, 60]});
+    dHands(B, skin, {len: 0.07, w: 0.015, spread: 0.95, rings: [1, -2, 3], ringCol: [220, 180, 60]});
     for (const s of [-1, 1]) add(bm, gBox(0.07, 0.26, 0.012), X(mT(s * 0.1, 1.17, 0.2), mRZ(s * 0.22)), [52, 18, 66]);
     for (let i = 0; i < 3; i++) dot(bm, 0, 1.2 - i * 0.07, 0.212, 0.009, [30, 20, 30]);
     add(bm, gSphere(0.03, 8, 5), mT(-0.13, 1.24, 0.21), [200, 24, 40]); for (let i = 0; i < 5; i++) dot(bm, -0.13 + Math.cos(i * 1.26) * 0.022, 1.24 + Math.sin(i * 1.26) * 0.022, 0.235, 0.014, [150, 10, 26]);
@@ -9093,7 +9197,7 @@ const DETAIL = {
   },
   doctor(B) {
     const bm = B.body.mesh, hm = B.head.mesh, glove = [40, 36, 32];
-    dHands(bm, glove, {len: 0.065, w: 0.018, knuckle: [52, 46, 40]});
+    dHands(B, glove, {len: 0.065, w: 0.018, knuckle: [52, 46, 40]});
     /* bandolier of glowing vials */
     add(bm, gBox(0.06, 0.62, 0.014), X(mT(0, 1.08, 0.235), mRZ(0.72)), [70, 52, 34]);
     for (let i = 0; i < 4; i++) { const k = -0.18 + i * 0.12, px = -Math.sin(0.72) * k, py = 1.08 + Math.cos(0.72) * k;
@@ -9109,7 +9213,7 @@ const DETAIL = {
   },
   tactician(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [230, 230, 234], {len: 0.06, w: 0.017, knuckle: [244, 244, 246]});
+    dHands(B, [230, 230, 234], {len: 0.06, w: 0.017, knuckle: [244, 244, 246]});
     for (let r = 0; r < 4; r++) for (const s of [-1, 1]) dot(bm, s * 0.075, 1.22 - r * 0.09, 0.24, 0.012, [196, 158, 60], 0.2);
     add(bm, gBox(0.07, 0.7, 0.012), X(mT(0.02, 1.02, 0.25), mRZ(-0.62)), [150, 30, 36]);
     for (let i = 0; i < 3; i++) add(bm, gTorus(0.04 + i * 0.012, 0.005, 10, 3), X(mT(0.3, 1.14 - i * 0.02, 0.14), mRY(0.4), mRX(0.3)), [196, 158, 60]);
@@ -9127,8 +9231,7 @@ const DETAIL = {
   },
   digger(B) {
     const bm = B.body.mesh, hm = B.head.mesh, hand = [112, 98, 78];
-    dHands(bm, hand, {len: 0.07, w: 0.017, nail: 0.022, nailCol: [70, 60, 40]});
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(bm, gBox(0.105, 0.012, 0.14), X(mT(s * 0.25, 0.79 + (i - 1) * 0.014, 0.63 - i * 0.03), mRZ(s * 0.1 * i)), [180, 168, 140]);
+    dHands(B, hand, {len: 0.07, w: 0.017, nail: 0.022, nailCol: [70, 60, 40], wrap: true});
     /* the grave bell on its rope at the belt, rope coil, dirt on the shoulders */
     add(bm, gCyl(0.004, 0.004, 0.1, 4), mT(0.22, 0.93, 0.25), [150, 120, 70]);
     add(bm, gLathe([[0.045, 0.82], [0.04, 0.84], [0.028, 0.88], [0.012, 0.9], [0, 0.905]], 10), mT(0.22, 0, 0.25), [176, 140, 60], 0.15); add(bm, gSphere(0.01, 5, 3), mT(0.22, 0.815, 0.25), [60, 50, 30]);
@@ -9143,7 +9246,7 @@ const DETAIL = {
   },
   collector(B) {
     const bm = B.body.mesh, hm = B.head.mesh, hand = [150, 120, 96];
-    dHands(bm, hand, {len: 0.078, w: 0.014, spread: 0.92, rings: [1, 2, -1, -3, 4], ringCol: [210, 170, 70]});
+    dHands(B, hand, {len: 0.078, w: 0.014, spread: 0.92, rings: [1, 2, -1, -3, 4], ringCol: [210, 170, 70]});
     for (let i = 0; i < 6; i++) { const x = -0.27 + (i % 3) * 0.27, y = 0.92 + Math.floor(i / 3) * 0.2; dot(bm, x, y, 0.237, 0.008, [210, 170, 70]); add(bm, gQuad(0.07, 0.018), mT(x, y + 0.025, 0.236), [236, 226, 200], 0, 0.02); }
     for (const s of [-1, 1]) add(bm, gCyl(0, 0.035, 0.07, 5), X(mT(s * 0.035, 1.33, 0.2), mRZ(s * Math.PI / 2)), [110, 40, 90]); add(bm, gSphere(0.014, 6, 4), mT(0, 1.33, 0.21), [90, 30, 74]);
     /* a loupe pushed up on the brow, sunken cheeks, a tag on a string */
@@ -9158,7 +9261,7 @@ const DETAIL = {
   },
   dealer(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [226, 220, 208], {len: 0.066, w: 0.016});
+    dHands(B, [226, 220, 208], {len: 0.066, w: 0.016});
     for (const s of [-1, 1]) add(bm, gBox(0.08, 0.36, 0.012), X(mT(s * 0.1, 1.08, 0.205), mRZ(s * 0.1)), [30, 30, 34]);
     for (let i = 0; i < 4; i++) dot(bm, -0.06, 1.2 - i * 0.07, 0.218, 0.008, [196, 158, 60]);
     add(bm, gBox(0.06, 0.035, 0.006), mT(0.13, 1.16, 0.214), [170, 30, 36]);
@@ -9174,13 +9277,13 @@ const DETAIL = {
   },
   mimic(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [206, 210, 222], {len: 0.08, w: 0.014, nail: 0.03, nailCol: [210, 220, 236]});
+    dHands(B, [206, 210, 222], {len: 0.08, w: 0.014, nail: 0.03, nailCol: [210, 220, 236]});
     for (const [x, y, z, r] of [[-0.3, 1.75, 0.0, 0.4], [0.32, 1.68, 0.05, -0.6], [-0.24, 1.48, 0.1, 1.1], [0.27, 1.9, -0.05, 0.9]]) add(bm, gQuad(0.04, 0.07), X(mT(x, y, z), mRZ(r), mRY(r)), [210, 220, 236], 0.5);
     for (let i = 0; i < 6; i++) add(hm, gDisc(0.012, 0.012, 6, 1), X(mT(0, 0.24, 0.045), mRZ(i / 6 * Math.PI * 2), mT(0, 0.225, 0)), [186, 152, 70], 0.3, 0.02);
   },
   pale(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [228, 228, 234], {len: 0.095, w: 0.013, spread: 0.9, nail: 0.04, nailCol: [250, 250, 255]});
+    dHands(B, [228, 228, 234], {len: 0.095, w: 0.013, spread: 0.9, nail: 0.04, nailCol: [250, 250, 255]});
     for (let i = 0; i < 9; i++) add(bm, gBox(0.07, 0.012, 0.018), X(mT(-0.32 + i * 0.08, 0.78, 0.25 + Math.sin(i) * 0.02), mRZ(Math.sin(i * 2) * 0.2)), [240, 240, 246]);
     for (const [x, y, l, r] of [[0.05, 0.3, 0.12, 0.3], [0.08, 0.36, 0.07, -0.4], [-0.07, 0.12, 0.1, -0.2], [-0.04, 0.32, 0.06, 0.8]]) add(hm, gBox(0.005, l, 0.004), X(mT(x, y, 0.145), mRZ(r)), [120, 124, 150], 0, 0.02);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(bm, gCyl(0, 0.02, 0.07, 4), X(mT(Math.cos(a) * 0.42, 1.55 + Math.sin(i * 1.7) * 0.1, Math.sin(a) * 0.2 - 0.05), mRZ(a)), [250, 248, 255], 0.4); }
@@ -9510,6 +9613,164 @@ Object.assign(SFX2, {
   mg_swish: t => { sN(t, 0.25, 'bandpass', 600, 2400, 0.35, {q: 1.5}); }
 });
 for (const k of ['mg_thud', 'mg_slam', 'mg_coin', 'mg_chips', 'mg_hiss', 'mg_click', 'mg_check', 'mg_dig', 'mg_bell', 'mg_chime', 'mg_cards', 'mg_glass', 'mg_shatter', 'mg_void', 'mg_swish']) SFX_TRIM[k] = SFX_TRIM[k] || 1;
+/* ---------- v46: demons move their arms ----------
+   every demon has a two-bone arm rig (engine armSetup / armBuild); here each frame picks a target for each hand —
+   resting on the table with small idle habits, following a prop it holds, or a gesture that belongs to the current act —
+   and eases the hand there */
+const HP_ = {chin: [0, 1.45, 0.2], mouth: [0, 1.5, 0.22], brow: [0.06, 1.64, 0.2], hat: [0.08, 1.86, 0.06], chest: [0, 1.15, 0.33]};
+const gbump = (k, a, b) => bump(k, a, b), gseg = (k, a, b) => seg(k, a, b);
+/* gestures: (k, s, side, B) → {t: target, w: weight, g: grip, table: true if the target sits on the table} or null */
+const both = f => (k, s, sd, B) => f(k, s, sd, B);
+const one = (want, f) => (k, s, sd, B) => sd === want ? f(k, s, sd, B) : null;
+const GEST = {
+  laugh: both((k, s, sd) => ({t: [sd * 0.24, 0.95 + 0.04 * Math.abs(Math.sin(k * 28)), 0.5], w: sm(s * 1.6), g: 0.3})),
+  snicker: both((k, s, sd) => ({t: [sd * 0.24, 0.9 + 0.03 * Math.abs(Math.sin(k * 30)), 0.52], w: sm(s * 1.4)})),
+  hurt: both((k, s, sd) => ({t: [sd * 0.38, 1.12, 0.3], w: gbump(k, 0, 0.7), g: 0.1})),
+  flinch: both((k, s, sd) => ({t: [sd * 0.3, 1.0, 0.38], w: gbump(k, 0, 0.8)})),
+  stagger: both((k, s, sd) => ({t: [sd * 0.36, 0.95 + 0.06 * Math.sin(k * 14 + sd), 0.36], w: sm(s * 1.4), g: 0.2})),
+  crumple: both((k, s, sd) => ({t: [sd * 0.42, 0.62, 0.32], w: gseg(k, 0.15, 0.55), g: 0})),
+  lean: both((k, s, sd) => ({t: [sd * 0.22, 0.8, 0.66], w: sm(s * 1.5), table: true})),
+  slam: both((k, s, sd) => k < 0.5 ? {t: [sd * 0.24, 1.22, 0.46], w: gseg(k, 0, 0.35), g: 1} : {t: [sd * 0.24, 0.8, 0.6], w: 1 - gseg(k, 0.85, 1), g: 1, table: true}),
+  /* butcher */
+  sniff: one(-1, (k, s) => ({t: V3.add(HP_.mouth, [-0.07, 0.04, 0.03]), w: gbump(k, 0.05, 0.95), g: 0.4})),
+  hungry: both((k, s, sd) => ({t: [sd * (0.055 + 0.02 * Math.sin(k * 36)), 0.9, 0.52], w: sm(s * 1.6), g: 0.4})),
+  sharpen: one(-1, (k, s) => ({t: [-0.02 + 0.09 * Math.sin(k * 24), 0.97, 0.52], w: sm(s * 1.8), g: 0.8})),
+  b_throw: one(1, (k, s) => k < 0.6 ? {t: [0.38, 1.3, 0.1], w: gseg(k, 0, 0.5), g: 1} : {t: [0.2, 1.0, 0.85], w: 1 - gseg(k, 0.8, 1), g: 0.2}),
+  b_feast: both((k, s, sd) => ({t: [sd * 0.1, 1.02 + 0.03 * Math.sin(k * 30), 0.5], w: sm(s * 1.4), g: 0.6})),
+  b_growl: both((k, s, sd) => ({t: [sd * 0.3, 0.84, 0.6], w: sm(s * 1.4), g: 1, table: true})),
+  /* gambler */
+  juggle: both((k, s, sd) => ({t: [sd * 0.26, 1.02 + 0.14 * Math.max(0, Math.sin(k * 18 + (sd > 0 ? 0 : Math.PI))), 0.46], w: sm(s * 1.6), g: 0.3})),
+  chuckle: one(1, (k, s) => ({t: V3.add(HP_.mouth, [0.08, -0.02, 0.04]), w: gbump(k, 0.1, 0.9), g: 0.5})),
+  tiphat: one(1, (k, s) => ({t: HP_.hat, w: gbump(k, 0.05, 0.85), g: 0.7})),
+  roll: both((k, s, sd) => ({t: [sd * 0.14, 0.86, 0.72], w: gbump(k, 0.2, 0.9), g: 0.2})),
+  g_shake: both((k, s, sd) => ({t: [sd * 0.05, 1.0 + 0.04 * Math.sin(k * 40), 0.52], w: sm(s * 1.4), g: 1})),
+  g_win: both((k, s, sd) => ({t: [sd * 0.32, 1.12, 0.42], w: sm(s * 1.4), g: 0.2})),
+  /* doctor */
+  inhale: both((k, s, sd) => ({t: [sd * 0.13, 1.1, 0.33], w: sm(s * 1.4), g: 0.3})),
+  examine: one(1, (k, s) => ({t: [0.14, 1.06, 0.62], w: sm(s * 1.4), g: 0.5})),
+  scribble: one(-1, (k, s) => ({t: [-0.16 + 0.03 * Math.sin(k * 40), 0.8, 0.64 + 0.02 * Math.cos(k * 40)], w: sm(s * 1.6), g: 0.7, table: true})),
+  cough: one(-1, (k, s) => ({t: V3.add(HP_.mouth, [-0.02, -0.05, 0.12]), w: gbump(k, 0.05, 0.9), g: 0.8})),
+  /* tactician */
+  ponder: one(1, (k, s) => ({t: V3.add(HP_.chin, [0.03, -0.03, 0.04]), w: gbump(k, 0.05, 0.95), g: 0.8})),
+  attention: both((k, s, sd) => ({t: [sd * 0.4, 0.95, 0.12], w: sm(s * 1.6), g: 1})),
+  calc: one(1, (k, s) => ({t: [0.22, 0.8 + 0.025 * Math.max(0, Math.sin(k * 26)), 0.6], w: sm(s * 1.5), g: 0.1, table: true})),
+  owl: null,
+  /* digger */
+  heave: both((k, s, sd) => ({t: [sd * 0.1, 0.98 + 0.08 * Math.sin(k * 8), 0.55], w: sm(s * 1.5), g: 1})),
+  dig: both((k, s, sd) => ({t: [sd * 0.07, 0.96 + 0.1 * Math.sin(k * 12), 0.5], w: sm(s * 1.5), g: 1})),
+  measure: both((k, s, sd) => ({t: [sd * (0.12 + 0.24 * sm(s * 1.5)), 0.95, 0.55], w: sm(s * 1.5), g: 0.1})),
+  dg_raise: both((k, s, sd) => ({t: [sd * 0.12, 1.4, 0.3], w: gseg(k, 0, 0.6), g: 1})),
+  dg_bury: both((k, s, sd) => ({t: [sd * 0.08, 0.95 + 0.12 * Math.sin(k * 14), 0.62], w: sm(s * 1.4), g: 1})),
+  /* collector */
+  admire: one(1, (k, s) => ({t: V3.add(HP_.brow, [0.05, -0.05, 0.02]), w: gbump(k, 0.05, 0.9), g: 0.6})),
+  peer: one(1, (k, s) => ({t: V3.add(HP_.brow, [0.05, -0.05, 0.02]), w: gbump(k, 0.05, 0.9), g: 0.6})),
+  count: both((k, s, sd) => ({t: [sd * 0.24, 0.8 + 0.03 * Math.max(0, Math.sin(k * 25 + sd)), 0.6], w: sm(s * 1.5), g: 0.1, table: true})),
+  covet: both((k, s, sd) => ({t: [sd * 0.2, 0.9, 0.8], w: sm(s * 1.5), g: 0.3})),
+  appraise: one(-1, (k, s) => ({t: [-0.32, 0.98, 0.58], w: sm(s * 1.5), g: 0.6})),
+  c_reach: both((k, s, sd) => ({t: [sd * 0.16, 0.95, 0.95], w: gseg(k, 0, 0.7) * (1 - gseg(k, 0.85, 1)), g: 0.2})),
+  c_acquire: both((k, s, sd) => ({t: [sd * 0.08, 1.05, 0.45], w: sm(s * 1.4), g: 0.8})),
+  /* dealer */
+  smug: both((k, s, sd) => ({t: [sd * 0.04, 1.0, 0.48], w: sm(s * 1.6), g: 0.2})),
+  shuffle: both((k, s, sd) => ({t: [sd * (0.07 + 0.1 * gbump(k, 0.1, 0.6)), 0.86 + 0.03 * Math.sin(k * 30 + sd), 0.62], w: sm(s * 1.4), g: 0.6})),
+  tap: one(1, (k, s) => ({t: [0.2, 0.8 + 0.03 * Math.max(0, Math.sin(k * 25)), 0.62], w: sm(s * 1.5), g: 0.2, table: true})),
+  cap: one(1, (k, s) => ({t: V3.add(HP_.brow, [0.0, 0.06, 0.02]), w: gbump(k, 0.05, 0.75), g: 0.6})),
+  dl_collect: both((k, s, sd) => ({t: [sd * 0.2, 0.8, 0.9 - 0.35 * gseg(k, 0.2, 0.9)], w: sm(s * 1.4), g: 0.3, table: true})),
+  /* the pale one and the mimic */
+  float: both((k, s, sd) => ({t: [sd * 0.34, 1.12 + 0.05 * Math.sin(k * 9 + sd), 0.42], w: sm(s * 1.4), g: 0})),
+  drift: both((k, s, sd) => ({t: [sd * 0.3, 1.0, 0.55], w: sm(s * 1.4), g: 0})),
+  p_loom: both((k, s, sd) => ({t: [sd * 0.42, 1.38, 0.4], w: gseg(k, 0, 0.7), g: 0})),
+  p_consume: both((k, s, sd) => ({t: [sd * 0.18, 1.1, 0.75], w: sm(s * 1.4), g: 0.6})),
+  m_copy: both((k, s, sd) => ({t: [sd * 0.14, 1.52, 0.28], w: gbump(k, 0.05, 0.9), g: 0.1})),
+  m_raise: both((k, s, sd) => ({t: [sd * 0.36, 1.35, 0.38], w: gseg(k, 0, 0.6), g: 0})),
+  m_grin: both((k, s, sd) => ({t: [sd * 0.22, 0.98 + 0.04 * Math.abs(Math.sin(k * 26)), 0.5], w: sm(s * 1.5), g: 0.3}))
+};
+GEST.g_tch = GEST.stagger; GEST.d_cough = GEST.cough; GEST.t_reassess = GEST.stagger; GEST.dg_stumble = GEST.stagger; GEST.c_recoil = GEST.stagger; GEST.dl_cap = GEST.cap; GEST.p_fade = GEST.drift;
+GEST.g_bust = GEST.d_drop = GEST.t_error = GEST.dg_drop = GEST.c_rattle = GEST.dl_scatter = GEST.crumple; GEST.d_dose = GEST.scribble; GEST.t_mate = GEST.attention;
+/* hands that hold a prop follow it (props live in the body's space, like the arms) */
+function propTarget(B, sd, id) {
+  const P = B.props || {};
+  if (id === 'butcher' && sd > 0 && P.cleaver && P.cleaver.vis) return {t: V3.add(P.cleaver.pos, [-0.015, -0.02, -0.075]), g: 0.75};
+  if (id === 'gambler' && sd < 0 && P.coin && P.coin.vis) return {t: V3.add(P.coin.pos, [0.02, -0.03, -0.07]), g: 0.5};
+  if (id === 'doctor' && sd > 0 && P.syr) return {t: V3.add(P.syr.pos, [-0.03, -0.02, -0.08]), g: 0.7};
+  if (id === 'doctor' && sd < 0 && P.vial) return {t: V3.add(P.vial.pos, [0.02, -0.03, -0.07]), g: 0.7};
+  if (id === 'dealer' && sd > 0 && P.cards && P.cards[0]) { const c = P.cards[2] || P.cards[0]; return {t: V3.add(c.pos, [-0.03, 0.0, -0.08]), g: 0.5}; }
+  if (id === 'tactician' && sd < 0 && P.piece) { const home = PIECE_SQ[B.flags.sq], d = V3.len(V3.sub(P.piece.pos, home)); if (d > 0.004 || (B.act && /move/.test(B.act.id))) return {t: V3.add(P.piece.pos, [0.02, 0.05, -0.06]), g: 0.8, w: Math.min(1, d / 0.01 + 0.4)}; }
+  if (id === 'digger' && sd > 0 && B.parts.lantern) { const p = B.parts.lantern.pos; if (Math.abs(p[1]) > 0.01) return {t: [0.42 + p[0], 0.97 + p[1], 0.46 + p[2]], g: 0.9}; }
+  return null;
+}
+/* resting spots: the tactician keeps its left hand off the chessboard */
+const REST_FIX = {tactician: [[-0.12, 0.8, 0.6], null], collector: [null, null]};
+/* table targets stay put while the body leans: undo the body's lean on them */
+function unlean(B, p) {
+  const L = B.body.rot[0], Sw = B.body.rot[2], q = V3.sub(p, B.body.pos);
+  return mApply(X(mRZ(-Sw), mRX(-L)), q);
+}
+function armTick(B, dt, bid) {
+  if (!B || !B.arm) return;
+  const A = B.arm, id = bid || SC.bossId, t = SC.t || 0, a = B.act;
+  const k = a ? Math.max(0, Math.min(1, (t - a.t0) / a.d)) : 0, s = Math.sin(Math.PI * k), G = a && GEST[a.id];
+  /* idle habits when nothing else is going on: drum fingers, lift a hand, shift on the table */
+  if (!a && !SC.dying) {
+    if (!A.idle || t > A.idle.t0 + A.idle.d + A.idle.gap) A.idle = {kind: pick(['drum', 'lift', 'shift', 'none']), side: Math.random() < 0.5 ? -1 : 1, t0: t, d: 1.1 + Math.random() * 0.8, gap: 1.2 + Math.random() * 2.5};
+  }
+  for (const sd of A.sides) {
+    const side = sd.s, fix = REST_FIX[id] && REST_FIX[id][side < 0 ? 0 : 1];
+    let tgt = (fix || sd.rest).slice(), grip = 0.05, table = true;
+    tgt[1] += 0.004 * Math.sin(t * 1.7 + side);
+    const I = A.idle;
+    if (!a && I && I.side === side && t < I.t0 + I.d) {
+      const ik = (t - I.t0) / I.d, ib = Math.sin(Math.PI * ik);
+      if (I.kind === 'drum') { tgt[1] += 0.012 * Math.max(0, Math.sin(ik * 30)); grip = 0.2 + 0.3 * Math.max(0, Math.sin(ik * 30 + 1)); }
+      if (I.kind === 'lift') { tgt = V3.add(tgt, [side * -0.03 * ib, 0.09 * sm(ib * 1.4), -0.05 * ib]); grip = 0.35 * ib; table = false; }
+      if (I.kind === 'shift') tgt = V3.add(tgt, [side * 0.03 * ib, 0, 0.04 * ib]);
+    }
+    const pt = propTarget(B, side, id); if (pt) { const w = pt.w === undefined ? 1 : pt.w; tgt = V3.lerp(tgt, pt.t, w); grip = pt.g; table = false; }
+    const g = G ? G(k, s, side, B) : null;
+    if (g && g.w > 0) { tgt = V3.lerp(tgt, g.t, Math.min(1, g.w)); if (g.g !== undefined) grip = grip + (g.g - grip) * g.w; table = !!g.table && g.w > 0.5; }
+    if (SC.rage && !g) { grip = Math.max(grip, 0.85); tgt[1] += 0.004 * Math.sin(t * 40 + side); }
+    if (table) tgt = unlean(B, tgt);
+    const kk = 1 - Math.exp(-(dt || 0.016) * (g ? 14 : 9));
+    sd.wr = V3.lerp(sd.wr, tgt, kk); sd.grip += (grip - sd.grip) * kk;
+  }
+  armBuild(B);
+}
+const _bossActs46 = bossActs;
+bossActs = function (B, dt, frac, noSched) { _bossActs46(B, dt, frac, noSched); try { armTick(B, dt); } catch (e) {} };
+
+/* build demons with smoother round shapes (more segments on heads, bodies, hats, hoods) unless power saving is on */
+for (const id in BOSS_BUILD) { const f = BOSS_BUILD[id]; BOSS_BUILD[id] = () => { HI_RES = LOWPOWER ? 0 : 1.5; try { return f(); } finally { HI_RES = 0; } }; }
+
+/* ===== v46: relics that build around single items ===== */
+const _startLoad46 = startLoad;
+startLoad = function (...a) { if (S) { S.barUsed = false; S.flipAt = 0; S.comboN = 0; S.comboArmed = false; } return _startLoad46.apply(this, a); };
+const _fire46 = fire;
+fire = async function (target) { const p0 = S && S.turn; const r = await _fire46(target); if (S && p0 === 1) { S.comboN = 0; S.comboArmed = false; } return r; };
+const _useItem46 = useItem;
+useItem = function (name, pid) {
+  const me = pid === 1 && pve(), op = 3 - pid;
+  /* funhouse mirror: with nothing to steal it conjures an item instead of failing */
+  if (me && name === 'mirror' && R('funhouse') && count(op) === 0 && S.items[1].mirror > 0) {
+    S.items[1].mirror--; countUse('mirror'); const it = rollItem(1); give(1, it); addLog('log_funhouse', {it: '#' + it}); return {st: 'used', fx: {name, pid}};
+  }
+  const fullBefore = S.hp[pid] >= S.maxHp[pid], jamBefore = S.jam[2] || 0, i0 = S.mag.length - 1;
+  const r = _useItem46(name, pid);
+  if (!r || (r.st !== 'used' && r.st !== 'reload')) return r;
+  const ok = !(r.fx && r.fx.fail);
+  if (pid === 2 && pve() && R('signal') && jamBefore > 0 && !S.jam[2] && r.fx && r.fx.fail) { heal(1, 1); addLog('log_signal'); }
+  if (!me) return r;
+  if (ok) {
+    if (name === 'beer' && R('bartender') && r.fx.live && !S.barUsed) { S.barUsed = true; heal(1, 1); addLog('log_bartender'); }
+    if (name === 'inverter' && R('flip') && S.mag[i0] === 1) { S.flipAt = i0 + 1; addLog('log_flip'); }
+    if (name === 'phone' && R('redial') && Math.random() < 0.4) { S.items[1].phone++; addLog('log_redial'); }
+    if (name === 'magnifier' && R('detective') && S.know[1][i0] === 2 && S.mag.length > 1) {
+      const pool = S.mag.map((_, j) => j).filter(j => j < i0 && !S.know[1][j]);
+      if (pool.length) { const j = pick(pool); S.know[1][j] = S.mag[j] ? 1 : 2; addLog('log_detective', {n: S.mag.length - j, r: S.mag[j] ? '$live' : '$blank'}, 1); }
+    }
+    if (name === 'smoke' && R('ashtray') && fullBefore && S.armor[1] < 3) { S.armor[1]++; addLog('log_ashtray'); }
+  }
+  if (R('combo')) { S.comboN = (S.comboN || 0) + 1; if (S.comboN === 3 && !S.comboArmed) { S.comboArmed = true; addLog('log_combo'); } }
+  return r;
+};
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));

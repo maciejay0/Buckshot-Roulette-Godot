@@ -33,7 +33,9 @@ function gBox(w, h, d) {
   const t = []; for (const [a, b, c, e] of [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]]) t.push([a, b, c], [a, c, e]);
   return {v, t, ref: 'c'};
 }
+let HI_RES = 0; /* v46: set while demons are built so their big round shapes get more segments */
 function gLathe(prof, seg) {
+  if (HI_RES && seg >= 8) { let mr = 0; for (const p of prof) mr = Math.max(mr, p[0]); if (mr > 0.09) seg = Math.round(seg * HI_RES); }
   const v = [], t = [];
   for (const [r, y] of prof) for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2; v.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
   for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) {
@@ -45,7 +47,7 @@ function gLathe(prof, seg) {
   return {v, t, ref: 'a'};
 }
 const gCyl = (rt, rb, h, seg) => gLathe([[rb, -h / 2], [rt, h / 2]], seg || 10);
-function gSphere(r, seg, rings) { const p = []; for (let i = 0; i <= rings; i++) { const th = i / rings * Math.PI; p.push([Math.sin(th) * r, -Math.cos(th) * r]); } return gLathe(p, seg || 12); }
+function gSphere(r, seg, rings) { if (HI_RES && r > 0.09 && rings) rings = Math.round(rings * 1.35); const p = []; for (let i = 0; i <= rings; i++) { const th = i / rings * Math.PI; p.push([Math.sin(th) * r, -Math.cos(th) * r]); } return gLathe(p, seg || 12); }
 function gTorus(R, r, s1, s2) {
   const v = [], t = [];
   for (let i = 0; i < s1; i++) { const a = i / s1 * Math.PI * 2; for (let j = 0; j < s2; j++) { const b = j / s2 * Math.PI * 2, rr = R + Math.cos(b) * r; v.push([Math.cos(a) * rr, Math.sin(b) * r, Math.sin(a) * rr]); } }
@@ -308,8 +310,51 @@ function bodyParts(m, c) {
   for (const s of [-1, 1]) {
     const sh = [s * 0.33 * W, 1.18, 0], el = [s * 0.42 * W, 0.9, 0.2], wr = [s * 0.25, 0.8, 0.56];
     add(m, gSphere(0.085 * W, 8, 6), mT(sh[0], sh[1], sh[2]), c.coat);
-    limb(m, sh, el, 0.08 * W, 0.07 * W, c.coat); limb(m, el, wr, 0.065 * W, 0.055 * W, c.sleeve || c.coat);
-    add(m, gBox(0.1, 0.045, 0.13), mT(wr[0], 0.79, wr[2] + 0.07), c.hand || c.skin);
+  }
+}
+/* v46: arms are a two-bone rig rebuilt each frame (shoulder fixed on the body, elbow solved, hand placed at a target),
+   so hands can leave the table, hold props and gesture; geometry is cached and only re-transformed */
+const RIG_G = {};
+const rigG = (k, f) => RIG_G[k] || (RIG_G[k] = f());
+function armSetup(B, c) {
+  const W = c.w || 1, node = O(mesh(), B.body), sides = [-1, 1].map(s => {
+    const sh = [s * 0.33 * W, 1.18, 0], el = [s * 0.42 * W, 0.9, 0.2], wr = [s * 0.25, 0.8, 0.56];
+    return {s, sh, rest: wr, wr: wr.slice(), el: el.slice(), L1: V3.len(V3.sub(el, sh)), L2: V3.len(V3.sub(wr, el)), pole: [s * 0.75, -0.55, -0.35], fwd: [0, -0.18, 1], tgt: null, grip: 0};
+  });
+  B.arm = {W, coat: c.coat, sleeve: c.sleeve || c.coat, hand: c.hand || c.skin, node, sides, opt: {}};
+  armBuild(B);
+}
+function armSolve(a) {
+  const d0 = V3.sub(a.wr, a.sh), dl = V3.len(d0), d = Math.max(Math.abs(a.L1 - a.L2) + 1e-3, Math.min(a.L1 + a.L2 - 1e-3, dl)), dir = V3.mul(d0, 1 / (dl || 1));
+  const wr = V3.add(a.sh, V3.mul(dir, d)), x = (a.L1 * a.L1 - a.L2 * a.L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a.L1 * a.L1 - x * x));
+  let p = V3.sub(a.pole, V3.mul(dir, V3.dot(a.pole, dir))); const pl = V3.len(p); p = pl > 1e-4 ? V3.mul(p, 1 / pl) : [0, -1, 0];
+  a.el = V3.add(V3.add(a.sh, V3.mul(dir, x)), V3.mul(p, h)); return wr;
+}
+function armBuild(B) {
+  const A = B.arm, m = A.node.mesh, W = A.W, o = A.opt; m.v.length = 0; m.t.length = 0;
+  const shade = (col, k) => [col[0] * k, col[1] * k, col[2] * k], coat = shade(A.coat, 0.86), sleeve = shade(A.sleeve, 0.8), hc = shade(o.col || A.hand, 0.92);
+  const up1 = rigG('cu' + W, () => gCyl(0.07 * W, 0.08 * W, 1, 8)), lo1 = rigG('cl' + W, () => gCyl(0.055 * W, 0.065 * W, 1, 8)), jt = rigG('j' + W, () => gSphere(0.066 * W, 7, 5));
+  const fl = o.len || 0.055, fw = o.w || 0.019;
+  const palm = rigG('palm', () => gBox(0.1, 0.045, 0.13)), fin = rigG('f' + fw + fl, () => gBox(fw, fw * 1.05, fl)), thb = rigG('t' + fw + fl, () => gBox(fw * 1.15, fw * 1.1, fl * 0.75));
+  const nail = o.nail ? rigG('n' + fw + o.nail, () => gCyl(0, fw * 0.42, o.nail, 4)) : null, ring = o.rings ? rigG('r' + fw, () => gTorus(fw * 0.62, 0.0045, 8, 3)) : null, wrap = o.wrap ? rigG('w', () => gBox(0.105, 0.012, 0.14)) : null;
+  for (const a of A.sides) {
+    const wr = armSolve(a), el = a.el;
+    add(m, up1, X(mLimb(a.sh, el), mS(1, V3.len(V3.sub(el, a.sh)), 1)), coat);
+    add(m, lo1, X(mLimb(el, wr), mS(1, V3.len(V3.sub(wr, el)), 1)), sleeve);
+    add(m, jt, mT(el[0], el[1], el[2]), coat);
+    /* the hand frame: forward follows the forearm but leans level, up is world-up kept square to it */
+    let f = V3.norm(V3.add(V3.norm(V3.sub(wr, el)), V3.mul(a.fwd, 1.2))); f = V3.norm([f[0], f[1] * 0.6, f[2]]);
+    let r = V3.cross([0, 1, 0], f); if (V3.len(r) < 1e-3) r = [1, 0, 0]; r = V3.norm(r); const u = V3.cross(f, r);
+    const F = [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2], wr[0], wr[1], wr[2]], s = a.s, curl = 0.38 + a.grip * 0.9;
+    add(m, palm, X(F, mT(0, -0.01, 0.07)), hc);
+    for (let i = 0; i < 4; i++) {
+      const x = (-0.036 + i * 0.024) * (o.spread || 1), l = fl * [0.88, 1, 0.96, 0.78][i];
+      add(m, fin, X(F, mT(x, -0.012, 0.128), mRX(curl), mT(0, 0, l * 0.42)), hc);
+      if (nail) add(m, nail, X(F, mT(x, -0.012, 0.128), mRX(curl), mT(0, -0.012, l * 0.86 + o.nail * 0.3), mRX(Math.PI / 2 + 0.55)), o.nailCol || [232, 228, 216]);
+      if (ring && o.rings.includes(s * (i + 1))) add(m, ring, X(F, mT(x, -0.01, 0.145), mRX(Math.PI / 2)), o.ringCol || COL.brass, 0.3);
+    }
+    add(m, thb, X(F, mT(-s * 0.06, -0.002, 0.105), mRY(-s * 0.75), mRX(0.25 + a.grip * 0.5)), hc);
+    if (wrap) for (let i = 0; i < 3; i++) add(m, wrap, X(F, mT(0, -0.01 + (i - 1) * 0.014, 0.07 - i * 0.03), mRZ(s * 0.1 * i)), [180, 168, 140]);
   }
 }
 /* v41: bake soft shading into a demon once when it is built — darker toward the table, a little variation per facet —
@@ -325,7 +370,7 @@ function bakeShade(o, lo, hi, dark) {
   };
   visit(o, 0);
 }
-function bossShell(c) { const root = O(null); root.pos = [0, 0, -1.45]; const body = O(mesh(), root); bodyParts(body.mesh, c); const head = O(mesh(), root); head.pos = [0, 1.4, 0]; return {root, body, head, eye: c.eye.slice(), eyeBase: c.eye.slice(), parts: {}}; }
+function bossShell(c) { const root = O(null); root.pos = [0, 0, -1.45]; const body = O(mesh(), root); bodyParts(body.mesh, c); const head = O(mesh(), root); head.pos = [0, 1.4, 0]; const B = {root, body, head, eye: c.eye.slice(), eyeBase: c.eye.slice(), parts: {}}; armSetup(B, c); return B; }
 function eyes(m, eye, x, y, z, r) { for (const s of [-1, 1]) add(m, gSphere(r, 8, 5), mT(s * x, y, z), eye, 1.25); }
 function bButcher() {
   const skin = [178, 140, 126], c = {w: 1.32, coat: [74, 64, 58], skin, eye: [255, 205, 70]}, B = bossShell(c), hm = B.head.mesh, bm = B.body.mesh;

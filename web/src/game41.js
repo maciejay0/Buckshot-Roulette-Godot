@@ -71,7 +71,18 @@ function doorCine(kind) {
         const gl = c.createLinearGradient(0, C[1], 0, C[1] + (C[1] - A[1]) * 0.25); gl.addColorStop(0, `rgba(255,200,130,${0.22 * open})`); gl.addColorStop(1, 'rgba(255,200,130,0)');
         c.fillStyle = gl; c.fillRect(Math.min(A[0], C[0]) - (B[0] - A[0]) * 0.4, C[1], (B[0] - A[0]) * 1.8, (C[1] - A[1]) * 0.25);
       }
-      render3D(c, W, H, front.concat(SC.bg && !LOWPOWER ? [SC.bg.dyn] : [], [D.frame, D.leaf, SC.table, SC.lamp]), cam, env);
+      /* v46: once the camera starts towards the door, the room in front of it (table, lamp, props by the wall) fades into the dark
+         so the camera never cuts through them; the door itself stays */
+      const room = front.concat([SC.table, SC.lamp]), rk = e < T2 ? 1 : 1 - ease((e - T2) / 900);
+      if (rk >= 1) render3D(c, W, H, room.concat([D.frame, D.leaf]), cam, env);
+      else {
+        render3D(c, W, H, [D.frame, D.leaf], cam, env);
+        if (rk > 0.01) {
+          const rc = doorCine.rc || (doorCine.rc = document.createElement('canvas')); if (rc.width !== W || rc.height !== H) { rc.width = W; rc.height = H; }
+          const rx = rc.getContext('2d'); rx.clearRect(0, 0, W, H); render3D(rx, W, H, room, cam, env);
+          c.globalAlpha = rk; c.drawImage(rc, 0, 0); c.globalAlpha = 1;
+        }
+      }
       /* through the door: the same table fills the screen */
       if (e > T3 - 250) {
         const k = Math.min(1, (e - T3 + 250) / 700); c.globalAlpha = k; c.drawImage(inside, 0, 0, W, H); c.globalAlpha = 1;
