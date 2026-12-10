@@ -545,3 +545,4 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 .soulup{margin-top:8px;text-align:center}.soulup .row{justify-content:center;flex-wrap:wrap;gap:6px}.soulup small{display:block;font-size:11px;opacity:.65;margin-top:4px;line-height:1.5}.soulup .chip.on{border-color:#8fd3ff;color:#8fd3ff}
 .tog.sys small{line-height:1.45}.sysp{justify-content:center;gap:8px;margin:4px 0 6px}.sysp .chip.on{border-color:#8fd3ff;color:#8fd3ff}
 #ov-mode>*{flex-shrink:0}
+.betb{display:flex;gap:8px;margin:10px 0 8px}.betb .mbtn{flex:1}

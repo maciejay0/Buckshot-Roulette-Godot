@@ -86,7 +86,7 @@ function shuffleMag() {
   S.know = {1: Array(S.mag.length).fill(0), 2: Array(S.mag.length).fill(0)};
   S.tray.push('|');
 }
-function popShell() { const k1 = S.know[1][S.know[1].length - 1]; const v = S.mag.pop(); const g = S.gold.pop(); const md = (S.mods || []).pop() || 0; S.know[1].pop(); S.know[2].pop(); return [v, g, k1, md]; }
+function popShell() { const k1 = S.know[1][S.know[1].length - 1]; const v = S.mag.pop(); shellOut(v); const g = S.gold.pop(); const md = (S.mods || []).pop() || 0; S.know[1].pop(); S.know[2].pop(); return [v, g, k1, md]; }
 function revealRandom(pid, k) {
   const pool = S.mag.map((_, i) => i).filter(i => !S.know[pid][i]);
   shuffle(pool); const got = pool.slice(0, k);
@@ -510,7 +510,7 @@ function startDuel() {
   S.items = {1: emptyInv(), 2: emptyInv()}; S.ovf = [];
   S.armor = {1: (set2('tank') ? 1 : 0) + (S.smithArmor || 0), 2: elite === 'armored' ? 1 : 0};
   S.mem = {self: 0, mag: 0, saw: 0, heal: 0, deal: 0}; S.ctimeUsed = false; S.trigUsed = false; S.luckyUsed = false; S.luckyB = false;
-  S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.mods = []; S.hl = [];
+  S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.mods = []; S.hl = []; S.curio = null; S.plan = null;
   S.loadNo = 0; S.luckSave = false; S.coinUsed = false; S.adrenUsed = false; S.adrenB = false; S.undyingUsed = false; S.magUses = {1: 0, 2: 0}; S.streak = {1: 0, 2: 0};
   S.jam = {1: 0, 2: 0}; S.cuffed = 0; S.cuffLock = {1: false, 2: false}; S.saw = 0; S.sawKeep = false; S.deal = false;
   S.alert = 0; S.noItems = 0; S.sharedDeal = false; S.hint = null; S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.doubleEv = !!S.rules.double; S.event2 = null;
@@ -583,6 +583,7 @@ function startLoad() {
   if (S.boss.id === 'mimic') mimicDeal(); else { deal(1, dealCount(1)); deal(2, dealCount(2)); }
   if (S.boss.id === 'butcher') give(2, 'saw');
   bossLoadPerks();
+  demonLoad();
   if (ev('supply')) { deal(1, 2); deal(2, 2); }
   if (pve()) {
     if (S.box && S.loadNo === 1) { deal(1, S.box); S.box = 0; }
@@ -596,12 +597,13 @@ function startLoad() {
   }
   render();
   /* v35: the swap happens after the load is shown, so you can watch the items change hands */
-  loadCine(live, total - live, async () => { if (ev('swap')) { const g0 = gen; await swapItems(); if (g0 !== gen || !S || S.over) return; } S.busy = false; if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); beginTurn(S.turn); });
+  loadCine(live, total - live, async () => { if (ev('swap')) { const g0 = gen; await swapItems(); if (g0 !== gen || !S || S.over) return; } if (S.loadNo === 1) { if (!S.mangaSaid) taunt('intro'); S.mangaSaid = false; } else if (S.loadNo === 3) taunt('overtime'); { const g1 = gen; await demonLoadDone(); if (g1 !== gen || !S || S.over) return; } S.busy = false; beginTurn(S.turn); });
 }
 
 function beginTurn(pid) {
   if (S.over) return;
   if (S.hp[1] <= 0 || S.hp[2] <= 0) return endDuel();
+  if (demonTurn(pid)) return;
   if (!S.mag.length) { S.turn = pid; return startLoad(); }
   const op = 3 - pid;
   if (S.poison && S.poison[pid] > 0) {
@@ -630,7 +632,7 @@ function beginTurn(pid) {
   if (human(pid)) {
     let ch = DEAL_BASE;
     if (pve()) { if (S.talent === 'luck') ch *= 2; if (R('dice')) ch *= 2; if (S.fate === 'casino') ch *= 2; if (set2('luck')) ch *= 1.5; if (R('horn')) ch = 1; }
-    S.deal = sysOn('deal') && Math.random() < Math.min(1, ch);
+    S.deal = Math.random() < Math.min(1, ch);
     if (S.deal && pid === 1 && S.boss.learned === 'deal') { const k = rollItem(2); if (give(2, k)) addLog('log_mem_deal'); }
     if (S.deal) { sfx('deal'); if (pid === 1 && pve()) later(() => taunt('deal', 0.5), 400); if (pve() && pid === 1 && R('readbet') && S.mag.length) { const i = S.mag.length - 1; S.know[1][i] = S.mag[i] ? 1 : 2; addLog('log_readbet', {r: S.mag[i] ? '$live' : '$blank'}, 1); } }
   }
@@ -658,6 +660,7 @@ function dmgCalc(pid, target, real) {
   const dealOn = S.deal || S.sharedDeal, adds = [], mults = [];
   if (S.twisted) adds.push(['twisted', 1]);
   if (S.fate === 'bloodmoon') adds.push(['bloodmoon', 1]);
+  if (S.block && pve() && S.boss.id === 'butcher') adds.push(['block', 1]);
   if (pve() && pid === 1 && S.fate === 'glass') adds.push(['glass', 1]);
   if (isAI(pid) && S.boss.phase2 && S.boss.id === 'butcher') adds.push(['butcher', 1]);
   if (ev('overheat')) adds.push(['heat', S.heat]);
@@ -790,6 +793,7 @@ async function fire(target) {
     }
     if (pid === 1 && target === 'self' && S.mem) { S.mem.self++; if (dealOn) S.mem.deal++; }
     hl(['S', pid, target === 'self' ? 1 : 0, live ? 1 : 0, dealt, mod || 0]);
+    demonShot(pid, target, live);
     S.deal = false; S.resume = next;
     render();
     res = {live, dmg: dealt || dmg, victim}; return res;
@@ -905,7 +909,7 @@ function useItem(name, pid) {
     case 'saw': S.saw = pid; S.sawKeep = false; addLog('log_saw', {who}); break;
     case 'smoke': {
       const n = 1 + ((pid === 1 && pve() && R('chain')) || (isAI(pid) && BR('chain')) ? 1 : 0);
-      heal(pid, n); addLog('log_smoke', {who, n}); if (hum) unlock(2); break;
+      heal(pid, n); addLog('log_smoke', {who, n}); curePoison(pid); if (hum) unlock(2); break;
     }
     case 'cuffs': S.cuffed = op; S.cuffLock[pid] = true; addLog('log_cuffs', {who, tg: '@' + op}); break;
     case 'inverter':
@@ -928,6 +932,7 @@ function useItem(name, pid) {
         if (hum) addLog('log_phone', {n: S.mag.length - j, r: S.mag[j] ? '$live' : '$blank'}, pid); else addLog('log_phone_ai', {who}); }
       break;
     case 'pills':
+      curePoison(pid);
       if (Math.random() < 0.5) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
       else {
         hurt(pid, 1); addLog('log_pills_bad', {who}); sfx('hurt');
@@ -1026,7 +1031,8 @@ async function aiStep() {
   let pickIt = null;
   if (ev('misfire') && S.jamFirst && !(isAI(me) && R('gunsmith'))) { later(() => fire('self'), isAI(me) ? 350 : 30); return; }
   const st = P.style;
-  if (S.aiUses < 7 && S.noItems !== me) {
+  if (S.aiUses < 7 && S.noItems !== me) pickIt = demonPlan(me);
+  if (!pickIt && S.aiUses < 7 && S.noItems !== me) {
     if (st === 'control' && has('jammer') && !S.jam[op] && count(op) >= 1) pickIt = 'jammer';
     else if (st === 'card' && unknown && has('phone') && S.mag.length >= 2) pickIt = 'phone';
     else if (st === 'card' && unknown && p < 0.5 && has('beer') && S.mag.length >= 2 && !has('magnifier')) pickIt = 'beer';
@@ -1152,7 +1158,7 @@ function endDuel() {
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: 0, 2: 0}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
   S.guts = {1: 0, 2: 0}; S.mini = {1: false, 2: false}; S.dcopy = null; S.mcopy = null; S.reactive = false;
-  S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = [];
+  S.mods = []; S.poison = {1: 0, 2: 0}; S.freeze = 0; S.hexNext = false; S.hexOn = false; S.ovf = []; S.curio = null; S.bet = null; S.block = false; S.bell = 0; S.bellDue = false; S.plan = null;
   prevHp = null; render();
   S.over = false;
   S.picks = (S.fate === 'greedy' ? 2 : 1) + (curse('csoul') ? 1 : 0); S.after = 'stage'; S.rerolled = false;
@@ -1530,6 +1536,7 @@ function render() {
   if (S.dcopy && pve()) st.push(['p', t('st_dcopy', {r: '$rl_' + S.dcopy})]);
   if (S.mcopy && S.mcopy.length && pve() && S.boss && S.boss.id === 'mimic') st.push(['p', t('st_mcopy', {r: S.mcopy.map(r => t('rl_' + r)).join('、')})]);
   if (S.reactive && pve()) st.push(['r', t('st_reactive')]);
+  demonStatus(st);
   [1, 2].forEach(pid => { if (S.poison && S.poison[pid]) st.push(['r', t('st_poison', {who: '@' + pid, n: S.poison[pid]})]); });
   if (S.freeze) st.push(['g', t('st_freeze', {who: '@' + S.freeze})]);
   if (S.hexNext) st.push(['p', t('st_hex')]);

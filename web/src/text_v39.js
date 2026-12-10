@@ -154,8 +154,8 @@ Object.assign(TEXT.ja, {sys_t: 'このランで使うシステム', sys_sub: '�
   sys_nopale: '呪いがオフだと隠しの第6卓には行けない。',
   setup_camp_d: '5連戦。ステージ5はディーラーか鏡魔。難易度と使うシステムを選んだら才能を選ぶ。'});
 (() => {
-  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、恶魔契约、QTE 小游戏、灵魂强化，每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
-    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, devil\'s deals, QTE mini-games and soul upgrades on or off one by one, each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
-    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・悪魔の契約・QTE ミニゲーム・魂の強化を個別にオン/オフできる（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
+  const L = {zh: '<b>🧩 自选系统</b>（v39）：开始战役的设置页可以单独开关命运、枪械改装、诅咒、QTE 小游戏、灵魂强化（恶魔契约固定开启），每项都有说明；也有「新手推荐」（只开 QTE 和灵魂强化）和「全部开启」两个快捷按钮。还没打过对决的玩家默认用新手推荐，之后记住你的选择。诅咒关闭时去不了隐藏的第 6 关。每日和挑战总是全部开启。',
+    en: '<b>🧩 Custom systems</b> (v39): on the campaign setup screen you can switch fates, gun mods, curses, QTE mini-games and soul upgrades on or off one by one (devil\'s deals are always on), each explained there, or use "Beginner set" (QTE and soul upgrades only) / "Everything on". Players who haven\'t finished a duel start with the beginner set; after that your choice is remembered. With curses off the hidden 6th table can\'t be reached. Daily and challenges always use everything.',
+    ja: '<b>🧩 カスタム</b>（v39）：キャンペーン開始画面で、運命・銃の改造・呪い・QTE ミニゲーム・魂の強化を個別にオン/オフできる（悪魔の契約は常にオン）（各説明つき）。「初心者向け」（QTE と魂の強化のみ）と「すべてオン」のボタンもある。まだ対決をしていない人は初心者向けから始まり、以後は選択が記憶される。呪いがオフだと隠しの第6卓には行けない。デイリーとチャレンジは常にすべてオン。'};
   for (const k in L) if (Array.isArray(TEXT[k].rb_basic)) TEXT[k].rb_basic.push(L[k]);
 })();
