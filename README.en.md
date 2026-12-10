@@ -11,7 +11,7 @@
 **▶ Play online:** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 (To play offline, download [`web/index.html`](web/index.html) and open it in a browser.)
 
-Current version: **v33** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
+Current version: **v39** (see [CHANGELOG.md](CHANGELOG.md), in Chinese). The game is available in Chinese, English and Japanese. It follows your device language, and you can switch it in Settings.
 
 ---
 
@@ -56,9 +56,10 @@ Each demon has:
 | ⚰️ Gravedigger | Gains 1 armor for every 2 blanks fired | +2 armor at once; afterwards every blank gives +1 armor |
 | 🏺 Collector | Copies one item from your hand every load; hates spending items | Takes 2 items from your hand |
 | 🃏 Dealer (final) | Copies one of your relics every load | At 70% HP: two events every load and a rule is announced; at 35% HP the rule takes effect (live first / armor feed / no mercy / special deck) |
+| 🪞 The Mirror (final, 50/50 with the Dealer) | Copies your relics (1 Easy / 2 Normal / 3 Hard·Twisted); every load its items are copied from the ones you just got | Heals 1 and copies 1 more relic |
 | 👁 The Pale One (hidden) | When it fires, every live shell is random special ammo; immune to freeze and poison; never misplays | Heals 2, then its live shells deal +1 |
 
-Stages 1–4 draw 4 of the first six demons at random. Stage 5 is always the Dealer. Beat the Dealer while cursed and you are called back to a sixth table to face the Pale One (true ending). Every demon has a short backstory in the codex.
+Stages 1–4 draw 4 of the first six demons at random. Stage 5 is the Dealer or the Mirror (50% each). Clear stage 5 while cursed and you are called back to a sixth table to face the Pale One (true ending). Every demon has a short backstory in the codex.
 
 ### 3. Items by tier
 Items come in 4 tiers by strength. The stronger the item, the rarer it is: white → blue → purple → gold.

@@ -9,7 +9,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v38';
+const VERSION = 'v39';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -30,9 +30,9 @@ const DEAL_BASE = 0.18;
 const BOSSES = {
   butcher:{icon:'🔪',style:'aggressive'}, gambler:{icon:'🎲',style:'chaotic'},
   doctor:{icon:'🩺',style:'defensive'}, tactician:{icon:'♟️',style:'control'},
-  dealer:{icon:'🃏',style:'card'}, digger:{icon:'⚰️',style:'digger'}, collector:{icon:'🏺',style:'hoard'}, pale:{icon:'👁',style:'card'}, p2:{icon:'👤',style:'standard'}
+  dealer:{icon:'🃏',style:'card'}, digger:{icon:'⚰️',style:'digger'}, collector:{icon:'🏺',style:'hoard'}, pale:{icon:'👁',style:'card'}, mimic:{icon:'🪞',style:'card'}, p2:{icon:'👤',style:'standard'}
 };
-const BOSS_IDS = ['butcher','gambler','doctor','tactician','digger','collector','dealer','pale'];
+const BOSS_IDS = ['butcher','gambler','doctor','tactician','digger','collector','dealer','mimic','pale'];
 const BOSS_POOL = ['butcher','gambler','doctor','tactician','digger','collector'];
 const EVENTS = [['normal',30],['overheat',8],['blood',8],['supply',8],['vision',8],['fog',6],['golden',9],['swap',6],['stakes',7],['misfire',7],['echo',8],['ammo',7]];
 const EV_ICON = {ammo:'💥',normal:'🌙',overheat:'🔥',blood:'🩸',supply:'📦',vision:'👁️',fog:'🌫️',golden:'⭐',swap:'🎁',stakes:'💰',misfire:'⚙️',echo:'🔔'};
@@ -79,7 +79,7 @@ const FATES = {bloodmoon:'🩸', arsenal:'💣', casino:'🎰', blind:'🕶️',
 const ENC = {merchant:'🧙', table:'🎡', clinic:'💉', pact:'📜', armory:'🗄️', shrine:'⛩️', smith:'⚒️', seer:'🔮', ghost:'👻', altar:'🕯️'};
 const ENC_CHANCE = 0.65;
 const TALENTS = [{id:'eye',icon:'👁️'},{id:'pack',icon:'🎒'},{id:'luck',icon:'🎲'}];
-const ACH_N = 44;
+const ACH_N = 45;
 /* cosmetics unlocked by achievements */
 const COS = {
   gun: [{id: 'classic'}, {id: 'black', ach: 28}, {id: 'gold', ach: 11}, {id: 'neon', ach: 7}, {id: 'bone', ach: 29}, {id: 'cursed', ach: 37}],

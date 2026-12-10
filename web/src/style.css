@@ -542,3 +542,6 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 .ovf .ogrid button:active{background:#3a1d1a}
 .ovf .okeep{padding:11px;border-radius:12px;background:#2a2119;border:1px solid #5a4a38;color:#e6dcc6;font-weight:700}
 .it .fs.mn{background:var(--live);color:#fff}
+.soulup{margin-top:8px;text-align:center}.soulup .row{justify-content:center;flex-wrap:wrap;gap:6px}.soulup small{display:block;font-size:11px;opacity:.65;margin-top:4px;line-height:1.5}.soulup .chip.on{border-color:#8fd3ff;color:#8fd3ff}
+.tog.sys small{line-height:1.45}.sysp{justify-content:center;gap:8px;margin:4px 0 6px}.sysp .chip.on{border-color:#8fd3ff;color:#8fd3ff}
+#ov-mode>*{flex-shrink:0}

@@ -71,6 +71,7 @@ function bossExtraLines() {
   const b = S.boss, out = [];
   if (b.elite) out.push('💀 ' + t('el_' + b.elite) + '：' + t('eld_' + b.elite));
   if (b.learned) out.push('🧠 ' + t('mem_hdr') + MEMORY[b.learned] + ' ' + t('memd_' + b.learned));
+  if (b.id === 'mimic' && S.mcopy && S.mcopy.length) out.push(t('st_mcopy', {r: S.mcopy.map(r => t('rl_' + r)).join('、')}));
   if (b.id === 'dealer' && b.rule) out.push((b.phase3 ? '⚠️ ' : '⏳ ') + t('dr_' + b.rule) + '：' + t('drd_' + b.rule));
   return out;
 }
@@ -90,7 +91,7 @@ function ruleNames(r) {
 function showGunMods(cb) {
   let i = 0;
   show('ov-gun', `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('gun_title')}</h2><p style="--i:${i++}">${t('gun_sub')}</p>
-    ${Object.keys(GUN_MODS).map(g => `<button class="card" style="--i:${i++}" data-g="${g}"><span class="ci">${GUN_MODS[g]}</span><span><b>${t('gm_' + g)}</b><span>${t('gmd_' + g)}</span></span></button>`).join('')}`);
+    ${shuffle(Object.keys(GUN_MODS).filter(g => g !== 'none')).slice(0, 2).concat('none').map(g => `<button class="card" style="--i:${i++}" data-g="${g}"><span class="ci">${GUN_MODS[g]}</span><span><b>${t('gm_' + g)}</b><span>${t('gmd_' + g)}</span></span></button>`).join('')}`);
   $('ov-gun').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { hide('ov-gun'); sfx('cock'); cb(b.dataset.g); });
 }
 
@@ -109,7 +110,7 @@ function showRoute() {
   const track = S.path.map(n => `<i>${ROUTE_NODES[n]}</i>`).join('<b>›</b>');
   show('ov-route', `<div class="ver h" style="--i:${i++}">${t('route_kick')} · ${stageLabel()}</div>
     <h2 class="h" style="color:var(--gold);--i:${i++}">${t('route_title')}</h2>
-    <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${nextId === 'dealer' ? ' · ' + BOSSES.dealer.icon + ' ' + t('route_final') : ''}</p>
+    <p class="stats" style="--i:${i++}">HP ${S.hp[1]}/${S.maxHp[1]} · ${t('chips_total', {n: S.chips})}${S.stage === 5 ? ' · ' + BOSSES[nextId].icon + ' ' + t('route_final') : ''}</p>
     ${track ? `<div class="track" style="--i:${i++}">${track}<b>›</b><i class="q">?</i></div>` : ''}
     ${S.routeOpts.map(n => `<button class="card node n-${n}" style="--i:${i++}" data-n="${n}"><span class="ci">${ROUTE_NODES[n]}</span><span><b>${t('rn_' + n)}</b><span>${t('rnd_' + n, {h: healTxt})}</span></span></button>`).join('')}
     <div class="row" style="--i:${i++}"><button class="chip" id="rt-build">🧬 ${t('build')}</button></div>`);
@@ -124,7 +125,7 @@ function chooseRoute(n) {
   if (n === 'battle') { S.battleBonus = true; return toNextDuel(); }
   if (n === 'elite') { S.elite = pick(ELITE_PASSIVES); return toNextDuel(); }
   let e = n === 'shop' ? 'merchant' : n === 'clinic' ? 'clinic' : pick(MYSTERY_ENC);
-  if (e === 'altar' && S.curses.length >= Object.keys(CURSES).length) e = 'table';
+  if (e === 'altar' && (!sysOn('curse') || S.curses.length >= Object.keys(CURSES).length)) e = 'table';
   S.enc = e; S.altar = null; S.phase = 'enc'; store.set(SAVE_KEY, S);
   showEncounter();
 }
