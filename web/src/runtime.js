@@ -217,26 +217,30 @@ function drawScene() {
   c.globalCompositeOperation = 'source-over';
 }
 const MENU = {B: null, id: null, t: 0, idx: 0};
+let MENU_SHIFT = -0.6;
 function drawMenu(dt) {
   const cv = $('menucv'); if (!cv || !FXON()) return;
   const r = cv.getBoundingClientRect(); if (!r.width) return;
-  const W = 300, H = Math.round(300 * r.height / r.width); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const W = LOWPOWER ? 300 : Math.max(300, Math.min(640, Math.round(r.width * Math.min(window.devicePixelRatio || 1, 1.5)))), H = Math.round(W * r.height / r.width); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const wide = r.width > r.height * 1.15, shT = wide && !$('ov-menu').classList.contains('intro') ? MENU_SHIFT : 0;
+  MENU.sh = MENU.sh === undefined ? shT : MENU.sh + (shT - MENU.sh) * Math.min(1, dt * 2.5); const sh = MENU.sh;
   MENU.t += dt;
-  if (!MENU.B || MENU.t > 7) { MENU.t = 0; MENU.idx = (MENU.idx + 1) % BOSS_IDS.length; MENU.id = BOSS_IDS[MENU.idx]; MENU.B = BOSS_BUILD[MENU.id](); }
+  if (!MENU.B || MENU.t > 7) { MENU.t = 0; MENU.idx = (MENU.idx + 1) % BOSS_IDS.length; MENU.id = BOSS_IDS[MENU.idx]; MENU.B = BOSS_BUILD[MENU.id](); if (typeof menuPlate === 'function') menuPlate(MENU.id); }
   const c = cv.getContext('2d'), B = MENU.B, t = SC.t;
   B.head.rot[1] = Math.sin(t * 0.5) * 0.2; B.head.rot[0] = Math.sin(t * 1.2) * 0.03;
   if (B.parts.dice) B.parts.dice.forEach((d, i) => { const a = t * 0.9 + i * Math.PI; d.pos = [Math.cos(a) * 0.46, 1.52, Math.sin(a) * 0.22]; d.rot = [t + i, t * 0.9, 0]; });
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [0, 1.25, -1.2], fov: 0.9};
+  const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};
   const fade = Math.min(1, MENU.t * 1.5, (7 - MENU.t) * 1.5);
   SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false;
   render3D(c, W, H, [SC.table, SC.lamp, SC.gun.g, B.root], cam, {amb: [0.1, 0.09, 0.1], fog: [3, 6.5], fogC: [4, 3, 3], lights: [
     {pos: [0, 2.12, -0.7], c: [1, 0.85, 0.6], i: 2.2 * fade + 0.3, k: 0.2}, {pos: [0, 1.9, -2.7], c: [0.8, 0.25, 0.2], i: 0.9, k: 0.2}]});
   c.globalCompositeOperation = 'lighter';
   const bulb = project(cam, [0, 2.18, -0.7], W, H);
-  if (bulb) { const gg = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], 50); gg.addColorStop(0, 'rgba(255,220,150,.4)'); gg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gg; c.fillRect(bulb[0] - 50, bulb[1] - 50, 100, 100); }
+  if (bulb) { const R = 50 * W / 300, gg = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], R); gg.addColorStop(0, 'rgba(255,220,150,.4)'); gg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gg; c.fillRect(bulb[0] - R, bulb[1] - R, R * 2, R * 2); }
   c.globalCompositeOperation = 'source-over';
+  if (typeof menuOverlay === 'function') menuOverlay(c, W, H, t);
 }
 function scLoop(now) {
   requestAnimationFrame(scLoop);
@@ -245,6 +249,7 @@ function scLoop(now) {
   const menuOn = $('ov-menu').classList.contains('show');
   if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
+  if (typeof menuMusicTick === 'function') menuMusicTick(menuOn);
   if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();

@@ -51,7 +51,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     const n = digit(k);
-    if (n) { const cards = [...ov.querySelectorAll('button.card:not([disabled]),.hubg button,.mcats button')]; if (cards[n - 1]) { cards[n - 1].click(); e.preventDefault(); } return; }
+    if (n) { const cards = [...ov.querySelectorAll('button.card:not([disabled]),.hubg button,.mitem,.mcats button')]; if (cards[n - 1]) { cards[n - 1].click(); e.preventDefault(); } return; }
     if (k === 'Enter' || k === 'NumpadEnter') { const b = ov.querySelector('#m-cont,#m-camp,#su-go,#d-go,#enc-go,#e-again,#h-go'); if (b) { b.click(); e.preventDefault(); } }
     return;
   }
