@@ -757,3 +757,123 @@ body.feon .ov.show:not(#ov-menu){background:linear-gradient(180deg,rgba(4,3,3,.5
   body.feon .ov.show:not(#ov-menu) .card,body.feon .ov.show:not(#ov-menu) .fego,body.feon .ov.show:not(#ov-menu) .tog,body.feon .ov.show:not(#ov-menu) .seg,body.feon .ov.show:not(#ov-menu) .msec,body.feon .ov.show:not(#ov-menu) .hint{width:min(460px,46vw)}
   body.feon .ov.show:not(#ov-menu)>p,body.feon .ov.show:not(#ov-menu) .hint{text-align:left}
 }
+
+/* ===== v45: in-run screens ===== */
+body.ovrun #app>:not(#table):not(.ov):not(#cine):not(#qte),body.ovrun #table>:not(#scene){opacity:0;transition:opacity .25s;pointer-events:none}
+body.ovrun .ov.show{background:linear-gradient(180deg,rgba(4,3,3,.55) 0%,rgba(4,3,3,.8) 34%,rgba(4,3,3,.92) 100%)}
+body.ovrun #ov-end.death.show{background:radial-gradient(circle at 50% 40%,rgba(90,0,0,.82),rgba(4,2,2,.95) 70%)}
+.irtrack{display:flex;align-items:center;gap:4px;margin:0 0 2px}
+.irtrack span{display:flex}
+.irtrack i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid #4a4238;font-size:11px;color:#6f675b;font-family:Oswald,system-ui,sans-serif;background:rgba(0,0,0,.4)}
+.irtrack i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8}
+.irtrack b{display:block;width:16px;height:1px;background:#3f382f}
+.irtrack .done i{border-color:#8a7440;color:#e9c46a;background:rgba(233,196,106,.1)}
+.irtrack .cur i{border-color:var(--live);background:var(--live);color:#fff;box-shadow:0 0 12px rgba(229,56,59,.6)}
+.irtrack .bx5 i{border-color:#6a2a2c}
+.irkick{color:#8a7a5a!important;letter-spacing:.32em!important;font-size:11px!important}
+.encicon.med{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:48px;position:relative;
+  background:radial-gradient(circle at 50% 40%,rgba(233,196,106,.16),rgba(0,0,0,.55) 70%);border:1px solid #6b5a2c;box-shadow:0 0 0 4px rgba(0,0,0,.5),0 0 0 5px #3a3023,0 0 30px rgba(233,196,106,.15),inset 0 0 18px rgba(0,0,0,.8)}
+.encicon.med::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px dashed rgba(201,162,74,.25);animation:cyl 40s linear infinite}
+.encicon.med span{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ov.ir .stats{font-size:12px;color:#a59a86;letter-spacing:.06em;background:rgba(0,0,0,.4);border:1px solid #2f2923;border-radius:3px;padding:3px 10px}
+.ov.ir .chip,.ov.fe .chip{border-radius:4px;background:rgba(16,13,11,.85);border-color:rgba(255,255,255,.1);color:#cfc5b0}
+.ov.ir .chip:hover,.ov.fe .chip:hover{border-color:var(--gold);color:#fff}
+.fego.gold{border-color:rgba(233,196,106,.55);background:linear-gradient(180deg,rgba(92,70,26,.97),rgba(34,26,10,.97));color:#fff1dc;box-shadow:0 0 22px rgba(233,196,106,.18)}
+.fego.gold:hover,.fego.gold:focus-visible{border-color:#f3d688;background:linear-gradient(180deg,rgba(120,92,32,.98),rgba(44,34,12,.98))}
+.ov.ir .fego{position:static;min-height:56px;font-size:18px}
+.irsec{width:min(100%,380px);min-height:48px;border-radius:4px!important;background:rgba(16,13,11,.85)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;color:#cfc5b0;font-size:15px;letter-spacing:.1em}
+.irsec:hover,.irsec:focus-visible{border-color:var(--gold)!important;color:#fff;outline:none}
+.ov.ir.show .card{animation:min .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 70ms + .15s)}
+.ov.ir.show .card.picked{animation:pickp .33s ease-out}
+#ov-end.ir h1{letter-spacing:.1em;font-weight:900}
+#ov-end.ir.vict h1{background:linear-gradient(180deg,#fff1dc,#f0c98a 45%,#b8822e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #1a1005) drop-shadow(0 0 20px rgba(233,196,106,.4))}
+#ov-end.ir.death h1{filter:drop-shadow(0 3px 0 #1a0204) drop-shadow(0 0 24px rgba(229,56,59,.5))}
+#ov-end.ir .perks{font-size:20px;letter-spacing:4px}
+@media (orientation:landscape) and (min-width:640px){
+  body.ovrun .ov.show{align-items:flex-end;padding-right:max(3vw,env(safe-area-inset-right));background:linear-gradient(270deg,rgba(4,3,3,.95) 0%,rgba(4,3,3,.88) 36%,rgba(4,3,3,.35) 60%,rgba(4,3,3,.12) 100%)}
+  body.ovrun .ov.show>*{max-width:min(460px,40vw)}
+  body.ovrun .ov.show{--colw:min(460px,40vw)}
+  body.ovrun .ov.show>:not(.card):not(.fego):not(.irsec):not(.encicon){width:var(--colw);text-align:center;justify-content:center}
+  body.ovrun .ov.show>h2.fetitle{display:flex}
+  body.ovrun .ov.show>.encicon.med{margin-right:calc((var(--colw) - 96px) / 2)}
+  body.ovrun .ov.show .card,body.ovrun .ov.show .fego,body.ovrun .ov.show .irsec{width:min(460px,40vw)}
+}
+
+/* ===== v45: per-demon manga pages ===== */
+#cine.mg2{background:#e9e2d2}
+#cine.mg2 .mgp2{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px calc(44px + env(safe-area-inset-bottom)) 12px}
+#cine.mg2.land .mgp2{inset:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#cine.mg2 .mp2{position:absolute;opacity:0;background:#f5f1e7;overflow:hidden;transform:rotate(var(--rot,0deg))}
+#cine.mg2 .mp2:not(.pl):not(.br){border:4px solid #0d0d0d;box-shadow:5px 5px 0 rgba(0,0,0,.25)}
+#cine.mg2 .mp2.rd{border-radius:14px}
+#cine.mg2 .mp2 canvas{position:absolute;inset:0;width:100%;height:100%}
+#cine.mg2 .sfx2{position:absolute;z-index:2;transform:translate(-50%,-50%) rotate(var(--sr,-10deg));font-weight:900;font-family:"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;font-size:calc(clamp(26px,9vw,62px) * var(--fs,1));white-space:nowrap;line-height:1;opacity:0;color:#111;-webkit-text-stroke:5px #fff;paint-order:stroke fill;letter-spacing:-.03em}
+#cine.mg2.land .sfx2{font-size:calc(clamp(26px,5vw,64px) * var(--fs,1))}
+#cine.mg2 .bub2{position:absolute;z-index:4;max-width:min(64%,17em);min-width:7em;background:#fff;border:3px solid #111;border-radius:50%/42%;padding:12px 16px;font-weight:800;font-size:clamp(13px,3.6vw,17px);color:#111;line-height:1.35;text-align:center;opacity:0}
+#cine.mg2.land .bub2{font-size:clamp(12px,1.6vw,17px)}
+#cine.mg2 .bub2 span{display:block;min-height:1.3em}
+#cine.mg2 .cap2{position:absolute;z-index:4;right:0;top:0;max-width:min(60%,340px);background:#fff;border:3px solid #111;padding:6px 9px;color:#111;font-size:clamp(11px,3vw,13px);line-height:1.35;opacity:0;text-align:left}
+#cine.mg2.land .cap2{max-width:min(34%,360px)}
+#cine.mg2 .cap2 .kick{font-size:11px;letter-spacing:.2em;color:#555;font-weight:700}
+#cine.mg2 .nmb2{position:absolute;z-index:4;left:3%;bottom:3%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;opacity:0}
+#cine.mg2.land .nmb2{left:auto;right:3%;align-items:flex-end}
+#cine.mg2 .nmb2 .nm{font-size:clamp(34px,11vw,64px);line-height:1;padding:4px 20px 6px 14px}
+#cine.mg2.land .nmb2 .nm{font-size:clamp(32px,5.6vw,72px)}
+#cine.mg2 .nmb2 .ep{font-weight:800;font-size:clamp(12px,3.4vw,16px);padding:3px 10px}
+#cine.mg2 .nmb2 .nm,#cine.mg2 .nmb2 .ep{background:none;box-shadow:none;-webkit-text-stroke:0;transform:none;border:0;color:#111}
+#cine.mg2 .nmb2 .pip.on{background:#c41d22}
+#cine.mg2 .pips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-width:90%}
+#cine.mg2 .pips .pip{width:16px;height:9px;background:#bbb;border:1px solid #111}
+#cine.mg2 .fx2{position:absolute;inset:-12px;z-index:5;pointer-events:none;overflow:hidden}
+#cine.mg2 .fx2 i{position:absolute;display:block}
+.fxs{border-radius:50% 40% 55% 45%;mix-blend-mode:multiply;opacity:.85}
+.fxc{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px dashed #fff;box-shadow:0 0 0 2px #111}
+.fxk{width:22px;height:32px;border-radius:3px;background:#fff;border:2px solid #111;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--c)}
+.fxf{inset:0;background:radial-gradient(60% 40% at 30% 60%,rgba(180,200,180,.6),transparent),radial-gradient(50% 30% at 70% 40%,rgba(180,200,180,.5),transparent)}
+.fxl{left:0;right:0;height:3px;box-shadow:0 0 12px currentColor;opacity:.8}
+.fxd{background:#2a1e12;border-radius:40%}
+.fxp{width:14px;height:14px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.fxg{width:26px;height:40px;background:linear-gradient(135deg,#fff,#b9c6e8 50%,#7d88b0);clip-path:polygon(0 0,100% 20%,70% 100%,10% 70%);box-shadow:0 0 0 1px #111}
+.fxv{inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 2px,transparent 2px 7px),linear-gradient(90deg,rgba(200,225,255,.15),transparent);mix-blend-mode:screen}
+
+/* butcher: blood-flecked butcher paper, slashed panels, brush sound words, torn-tape name */
+#cine.mgs-butcher{background:#ece4d4 radial-gradient(circle at 18% 82%,rgba(150,20,20,.25) 0 3%,transparent 3.5%) ,radial-gradient(circle at 80% 12%,rgba(150,20,20,.2) 0 2%,transparent 2.5%),#ece4d4}#cine.mg2 .sx-brush{color:#c41d22!important;-webkit-text-stroke:6px #111!important;font-style:italic;--sr:-12deg;filter:drop-shadow(3px 3px 0 #111)}#cine.mg2 .sx-brush.big,#cine.mg2 .sx-gold.big,#cine.mg2 .sx-thin.big,#cine.mg2 .sx-mono.big,#cine.mg2 .sx-carve.big,#cine.mg2 .sx-serif.big,#cine.mg2 .sx-glass.big,#cine.mg2 .sx-void.big{font-size:calc(clamp(40px,13vw,96px) * var(--fs,1))!important}
+#cine.land .sx-brush.big,#cine.land .sx-gold.big,#cine.land .sx-thin.big,#cine.land .sx-mono.big,#cine.land .sx-carve.big,#cine.land .sx-serif.big,#cine.land .sx-glass.big,#cine.land .sx-void.big{font-size:calc(clamp(40px,7vw,110px) * var(--fs,1))!important}#cine.mg2 .bb-shout{border:0!important;background:#fff!important;border-radius:0!important;padding:22px 26px!important;clip-path:polygon(0% 18%,9% 22%,6% 4%,20% 15%,27% 0%,36% 13%,50% 2%,58% 14%,72% 0%,76% 15%,93% 6%,88% 24%,100% 30%,90% 42%,99% 58%,88% 62%,96% 82%,78% 76%,72% 96%,60% 80%,48% 100%,40% 82%,25% 98%,22% 78%,5% 88%,10% 68%,0% 58%,9% 46%,0% 36%,8% 30%);filter:drop-shadow(0 0 0 #111);font-size:clamp(14px,4vw,19px)!important}#cine.mg2 .nm-slash .ep{background:#111;color:#fff;transform:skewX(-10deg)}#cine.mg2 .nm-slash .nm{background:#c41d22;color:#fff;transform:skewX(-10deg) rotate(-2deg);-webkit-text-stroke:2px #111;paint-order:stroke fill;box-shadow:4px 4px 0 #111}#cine.mg2 .nm-slash .pip.on{background:#c41d22}
+
+/* gambler: casino diamond paper, card-shaped panels, gold sound words, the name on a playing card */
+#cine.mgs-gambler{background:#efe6cf linear-gradient(45deg,rgba(120,40,140,.07) 25%,transparent 25% 75%,rgba(120,40,140,.07) 75%),linear-gradient(-45deg,rgba(120,40,140,.07) 25%,transparent 25% 75%,rgba(120,40,140,.07) 75%);background-size:26px 26px}
+#cine.mgs-gambler .mp2{box-shadow:6px 8px 0 rgba(60,20,70,.35)!important}#cine.mg2 .sx-gold{color:#e9c46a!important;-webkit-text-stroke:6px #111!important;--sr:-8deg;filter:drop-shadow(0 0 6px rgba(233,196,106,.8))}#cine.mg2 .nm-card{background:#fff;border:3px solid #111;border-radius:10px;padding:8px 14px 10px;box-shadow:6px 6px 0 #3a1446}#cine.mg2 .nm-card .nm{color:#2a0f36;padding:0!important;display:flex;gap:10px;align-items:center}#cine.mg2 .nm-card .nm i{font-style:normal;color:#c41d22;font-size:.6em}#cine.mg2 .nm-card .ep{color:#7a2a8c;padding:0!important}#cine.mg2 .nm-card .pip.on{background:#00a89a}
+
+/* plague doctor: grey-green paper, panels dissolve into fog at the edges, thin sound words, a whisper balloon, a pharmacy tag */
+#cine.mgs-doctor{background:radial-gradient(circle at 50% 50%,#dfe3d6,#b9c0ad 90%)}
+#cine.mg2 .mp2.fg{border:0!important;box-shadow:none!important;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 55%,transparent 100%);background:#e8ece0}#cine.mg2 .sx-thin{color:#fff!important;-webkit-text-stroke:2px #2a3a2a!important;font-weight:300!important;letter-spacing:.2em!important;--sr:-4deg;opacity:.9}#cine.mg2 .bb-whisper{border:2px dashed #2a3a2a!important;background:rgba(255,255,255,.85)!important;font-weight:600!important;font-style:italic;color:#2a3a2a!important;border-radius:40px!important}#cine.mg2 .nm-tag{background:#f4efe0;border:2px solid #2a3a2a;padding:8px 16px 10px 28px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);box-shadow:none}#cine.mg2 .nm-tag::before{content:"";position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2a3a2a}#cine.mg2 .nm-tag .nm{color:#1f3a24;padding:0!important}#cine.mg2 .nm-tag .ep{color:#3e6a46;padding:0!important;font-style:italic}#cine.mg2 .nm-tag .pip.on{background:#46c86e}
+
+/* tactician: blueprint-grey paper with a chess grid, square panels that snap in, stencil sound words, a readout plate */
+#cine.mgs-tactician{background:#d9dde4 linear-gradient(rgba(40,60,100,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(40,60,100,.08) 1px,transparent 1px);background-size:24px 24px}
+#cine.mgs-tactician .mp2{border-width:3px!important;outline:1px solid #0d0d0d;outline-offset:3px;box-shadow:none!important}#cine.mg2 .sx-mono{font-family:ui-monospace,Menlo,monospace!important;color:#1c3f75!important;-webkit-text-stroke:5px #fff!important;--sr:0deg;letter-spacing:.1em!important}#cine.mg2 .bb-box{border-radius:0!important;border:2px solid #1c3f75!important;font-family:ui-monospace,Menlo,monospace;font-weight:600!important;text-align:left!important;box-shadow:4px 4px 0 #1c3f75}#cine.mg2 .nm-readout{font-family:ui-monospace,Menlo,monospace}#cine.mg2 .nm-readout .ep{color:#1c3f75;background:#fff;border:2px solid #1c3f75;letter-spacing:.1em}#cine.mg2 .nm-readout .nm{background:#1c3f75;color:#fff;letter-spacing:.12em;border-left:8px solid #3c8ce6}#cine.mg2 .nm-readout .pip.on{background:#3c8ce6}
+
+/* digger: kraft paper, coffin/arch panels, carved sound words, a rough balloon, a tombstone name */
+#cine.mgs-digger{background:#b9a17c;background-image:radial-gradient(rgba(60,40,20,.25) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.15) 1px,transparent 1.4px);background-size:7px 7px,11px 11px}
+#cine.mgs-digger .mp2.pl{filter:drop-shadow(4px 5px 0 rgba(40,24,10,.45))}#cine.mg2 .sx-carve{color:#e7dcc4!important;-webkit-text-stroke:6px #2a1c10!important;--sr:-3deg;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif!important}#cine.mg2 .bb-rough{border-radius:16px 6px 18px 8px!important;border:3px solid #2a1c10!important;background:#efe6d2!important}#cine.mg2 .nm-stone{background:linear-gradient(180deg,#8a8a86,#5f5f5b);border:3px solid #2a2a28;border-radius:40px 40px 4px 4px;padding:10px 22px 10px!important;align-items:center!important}#cine.mg2 .nm-stone .nm{color:#e9e6dc;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif;text-shadow:0 -1px 0 #222,0 1px 0 #aaa;padding:0!important}#cine.mg2 .nm-stone .ep{color:#d6d2c4;padding:0!important}#cine.mg2 .nm-stone .pip.on{background:#9ad2ee}
+
+/* collector: velvet wall, gilded frames with museum labels, serif sound words, an ornate balloon, a brass placard */
+#cine.mgs-collector{background:radial-gradient(circle at 50% 30%,#5a2a4e,#2a1024 80%)}
+#cine.mg2 .mp2.fr{border:6px double #c9a24a!important;outline:2px solid #6b5a2c;box-shadow:0 10px 24px rgba(0,0,0,.6)!important}
+.lbl{position:absolute;z-index:3;right:6px;bottom:6px;background:#f4ead2;border:1px solid #8a7440;font:700 10px/1.2 Georgia,serif;color:#3a2a14;padding:2px 6px;letter-spacing:.06em}#cine.mg2 .sx-serif{color:#fff!important;-webkit-text-stroke:5px #5a1a4e!important;font-family:Georgia,"Hiragino Mincho ProN",serif!important;font-style:italic;--sr:-6deg}#cine.mg2 .bb-ornate{border:3px double #5a1a4e!important;border-radius:50%!important;font-family:Georgia,serif;font-style:italic}
+#cine.mgs-collector .cap2{background:#f4ead2;border-color:#c9a24a}#cine.mg2 .nm-placard{background:linear-gradient(180deg,#e9cf86,#b8902e);border:2px solid #6b5a2c;padding:8px 18px 10px;box-shadow:0 4px 0 #3a2a10,inset 0 1px 0 #fff3c8;align-items:center!important}#cine.mg2 .nm-placard .nm{color:#2a1a08;font-family:Georgia,"Hiragino Mincho ProN",serif;padding:0!important}#cine.mg2 .nm-placard .ep{color:#4a3410;font-style:italic;padding:0!important}#cine.mg2 .nm-placard .pip.on{background:#d65ab4}
+
+/* dealer: green felt, panels dealt like cards, gold sound words, a casino plaque */
+#cine.mgs-dealer{background:radial-gradient(circle at 50% 40%,#2e6b48,#123a24 85%)}
+#cine.mgs-dealer .mp2{box-shadow:0 8px 16px rgba(0,0,0,.45)!important;border-color:#fff!important;outline:3px solid #111}
+#cine.mgs-dealer .skip,#cine.mgs-collector .skip,#cine.mgs-pale .skip{color:#ddd}#cine.mg2 .nm-plaque{background:linear-gradient(180deg,#2a2a2a,#0e0e0e);border:3px solid #e9c46a;padding:6px 18px 10px;box-shadow:0 0 0 3px #111,0 6px 0 #000}#cine.mg2 .nm-plaque .ep{color:#e9c46a;letter-spacing:.24em;padding:0!important;font-size:12px!important}#cine.mg2 .nm-plaque .nm{color:#fff;padding:0!important;text-shadow:0 0 14px rgba(233,196,106,.6)}#cine.mg2 .nm-plaque .pip.on{background:#e9c46a}
+
+/* mimic: silver paper, mirrored panels, glass sound words written backwards, a name with its reflection */
+#cine.mgs-mimic{background:linear-gradient(135deg,#d8dbe6,#aeb3c6 45%,#e6e8f0 55%,#9aa0b8)}#cine.mg2 .sx-glass{color:#d9ccff!important;-webkit-text-stroke:5px #241a44!important;--sr:-8deg}#cine.mg2 .sx-glass.mir{transform:translate(-50%,-50%) scaleX(-1) rotate(8deg)!important;opacity:.65}#cine.mg2 .bb-mirror{border:3px solid #241a44!important;box-shadow:-8px 0 0 -2px rgba(36,26,68,.25)}#cine.mg2 .nm-mirror .ep{background:#241a44;color:#e6e0ff}#cine.mg2 .nm-mirror .nm{background:linear-gradient(180deg,#f2f2fa,#b4b8cc);color:#241a44;border:3px solid #241a44;position:relative}#cine.mg2 .nm-mirror .nm::after{content:attr(data-t);position:absolute;left:0;right:0;top:100%;padding:inherit;transform:scaleY(-1);color:#241a44;opacity:.22;-webkit-mask-image:linear-gradient(0deg,#000,transparent 70%);mask-image:linear-gradient(0deg,#000,transparent 70%)}#cine.mg2 .nm-mirror .pips{margin-top:46px}#cine.mg2 .nm-mirror .pip.on{background:#966ef0}
+
+/* pale: black void, borderless negative panels, a narration line instead of a balloon, a glitching name */
+#cine.mgs-pale{background:#000}
+#cine.mg2 .mp2.br{border:0!important;box-shadow:none!important;background:#050506}
+#cine.mgs-pale .mp2:nth-child(2){-webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent)}
+#cine.mgs-pale .mp2:first-child{z-index:2}#cine.mg2 .sx-void{color:#000!important;-webkit-text-stroke:2px #dfe9ff!important;--sr:0deg;letter-spacing:.4em!important}
+#cine.mg2 .narr{position:absolute;z-index:4;left:0;right:0;top:56%;text-align:center;color:#e6eeff;font:500 clamp(14px,4vw,20px)/1.5 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;letter-spacing:.2em;opacity:0;text-shadow:0 0 12px rgba(200,225,255,.6)}#cine.mg2 .nm-void .nm{color:#fff;letter-spacing:.3em;padding:0 0 4px!important;position:relative;text-shadow:2px 0 #4ee1ff,-2px 0 #ff2a3d}#cine.mg2 .nm-void .ep{color:#8a96b0;letter-spacing:.3em}#cine.mg2 .nm-void .pip{background:#222!important;border-color:#555!important}#cine.mg2 .nm-void .pip.on{background:#dfe9ff!important}
+#cine.mgs-pale .cap2{background:#000;color:#ccd;border-color:#ccd}#cine.mgs-pale .cap2 .kick{color:#889}
