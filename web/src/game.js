@@ -355,7 +355,9 @@ function loadCine(live, blank, done) {
     anim(L.querySelector('.lsub'), [{opacity: 1}, {opacity: 0}], 300);
     anim(L.querySelector('.ltitle'), [{opacity: 1}, {opacity: 0}], 300);
     if (!await step(tok, n * 55 + 320)) return;
-    if (S.event !== 'normal') {
+    const evKey = S.event + '|' + (S.event2 || '');
+    if (S.event !== 'normal' && S.evShown !== evKey) {
+      S.evShown = evKey;
       const evs = [S.event, S.event2].filter(Boolean);
       L.insertAdjacentHTML('beforeend', `<div class="evban">${evs.length > 1 ? `<small class="dbl">${t('st_double')}</small>` : ''}<i class="evi">${evs.map(e => EV_ICON[e]).join('')}</i><b class="h">${evs.map(e => t('ev_' + e)).join(' + ')}</b>${evs.map(e => `<span>${t('evd_' + e)}</span>`).join('')}</div>`);
       const ban = L.querySelector('.evban'); evs.forEach((e, i) => setTimeout(() => { sfx('e_' + e); eventFx(e, L); }, i * 300));
@@ -460,7 +462,7 @@ function newRun(mode, talent, fate, gunmod) {
     kind: cfg.kind || 'camp', rules: JSON.parse(JSON.stringify(cfg.rules || {})), daily: cfg.date || null, chal: cfg.chal || null, gunmod: gunmod || 'none',
     curses: [], learned: null, mem: null, path: [], elite: null, battleBonus: false, legendNext: false, paleNext: false, routeOpts: null,
     mods: [], poison: {1: 0, 2: 0}, freeze: 0, hexNext: false, hexOn: false, hl: [], maxHit: 0, totLoads: 0, prevBoss: null,
-    stage: 1, order: shuffle(BOSS_POOL.slice()).slice(0, 4).concat(Math.random() < 0.5 ? 'mimic' : 'dealer'),
+    stage: 1, order: pickOrder(fate).concat(Math.random() < 0.5 ? 'mimic' : 'dealer'),
     boss: null, hp: {1: 0, 2: 0}, maxHp: {1: 0, 2: 0}, armor: {1: 0, 2: 0}, items: {1: emptyInv(), 2: emptyInv()},
     mag: [], gold: [], know: {1: [], 2: []}, tray: [], loadNo: 0, event: 'normal', event2: null, doubleEv: false, turn: 1,
     saw: 0, sawKeep: false, cuffed: 0, cuffLock: {1: false, 2: false}, jam: {1: 0, 2: 0}, trap: false, deal: false, sharedDeal: false, heat: 0,
@@ -485,7 +487,7 @@ function newRun(mode, talent, fate, gunmod) {
 function startDuel() {
   const id = nextBossId();
   let elite = S.elite || null;
-  S.boss = {id, phase2: false, phase3: false, elite, learned: S.learned || null, rule: null};
+  S.boss = {id, phase2: false, phase3: false, elite, learned: S.learned || null, rule: null}; S.duelEv = null; S.duelPair = null; S.evShown = null; S.bomb = 0;
   S.elite = null; S.learned = null; S.prevBoss = id;
   S.maxHp[2] = bossHp(); S.hp[2] = S.maxHp[2];
   see('boss', S.boss.id);
@@ -527,14 +529,16 @@ function startLoad() {
   if (S.boss.id === 'gambler') { S.know[1][0] = 1; S.know[2][0] = 1; }
   if (dRule('firstlive')) { const c = total - 1; if (m[c] !== 1) { const j = m.indexOf(1); m[j] = 0; m[c] = 1; } S.know[1][c] = S.know[2][c] = 1; addLog('log_rule_firstlive'); }
   S.mag = m; S.gold = Array(total).fill(0); S.mods = Array(total).fill(0);
-  if (S.doubleEv) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
+  /* v47: one event per duel — rolled on the first load, kept for every load of that duel, rolled again for the next demon */
+  if (S.doubleEv) { if (!S.duelPair) S.duelPair = pick(EV_COMBOS); S.event = S.duelPair[0]; S.event2 = S.duelPair[1]; }
+  else if (S.duelEv && S.loadNo > 1) S.event = S.duelEv;
   else {
     const chaos = S.fate === 'chaos';
     let pool = EVENTS;
-    if (gentleStage()) pool = pool.filter(e => GENTLE_EV.includes(e[0]));
+    if (gentleStage() || (pve() && S.stage === 1)) pool = pool.filter(e => GENTLE_EV.includes(e[0]));
     if (chaos) pool = pool.filter(e => e[0] !== 'normal');
     if (pve() && R('gunsmith')) pool = pool.map(e => e[0] === 'misfire' ? [e[0], e[1] * 2] : e);
-    S.event = (!chaos && S.loadNo === 1 && S.stage === 1 && pve()) ? 'normal' : weighted(pool);
+    S.event = weighted(pool); S.duelEv = S.event;
   }
   eventStart(S.event, m); if (S.event2) eventStart(S.event2, m);
   live = m.filter(x => x).length;
