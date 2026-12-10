@@ -1,10 +1,10 @@
 /* ---------- v31: main menu split into play / collection / settings; difficulty picked when you start a run ---------- */
-/* run setup: difficulty + twisted, shown before the talent pick for campaign, endless and rule challenges */
+/* run setup: difficulty + twisted, shown before the talent pick for campaign and rule challenges */
 function showSetup(kind, go, chal) {
   hide('ov-menu');
   const diffs = ['easy', 'normal', 'hard'];
-  const head = kind === 'chal' ? `${chal.icon} ${t('ch_' + chal.id)}` : kind === 'endless' ? '♾ ' + t('m_endless') : t('m_start');
-  const sub = kind === 'chal' ? t('chd_' + chal.id) : kind === 'endless' ? t('setup_endless_d') : t('setup_camp_d');
+  const head = kind === 'chal' ? `${chal.icon} ${t('ch_' + chal.id)}` : t('m_start');
+  const sub = kind === 'chal' ? t('chd_' + chal.id) : t('setup_camp_d');
   show('ov-mode', `<h2 class="h" style="color:var(--gold)">${head}</h2><p>${sub}</p>
     <div class="msec">${t('setup_diff')}</div>
     <div class="seg" role="group">${diffs.map(d => `<button data-diff="${d}" class="${menuDiff === d ? 'on' : ''}">${t('diff_' + d)}</button>`).join('')}</div>

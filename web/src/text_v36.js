@@ -51,9 +51,9 @@ TEXT.zh.chips_rule = '每打赢一场得 1 枚灵魂筹码；剩余道具每 3 �
 TEXT.zh.log_stagger = '💫 {tg}被一发打得只剩 1 HP，踉跄着跳过下一回合'; TEXT.en.log_stagger = '💫 {tg} is knocked down to 1 HP in one hit and staggers — it loses its next turn'; TEXT.ja.log_stagger = '💫 {tg}は一撃でHP1まで削られ、よろめいて次のターンを失う';
 TEXT.zh.fx_limit = '单发上限'; 
 (() => {
-  const R = {zh: '<b>一击不死</b>：恶魔满血时，一发子弹最多把它打到 1 HP（伤害算式里显示「单发上限」）；被这样打到 1 HP 的恶魔会踉跄，跳过它的下一回合。无尽模式另有自己的单发上限。',
-    en: '<b>No one-shot kills</b>: a demon at full HP can be brought down to 1 HP by a single shot at most (shown as "hit limit" in the damage formula); a demon knocked to 1 HP this way staggers and loses its next turn. Endless has its own hit limits.',
-    ja: '<b>一撃では倒れない</b>：HP満タンの悪魔は一発でHP1までしか減らない（ダメージ式に「一撃上限」と表示）。こうしてHP1になった悪魔はよろめき、次のターンを失う。エンドレスには別の一撃上限がある。'};
+  const R = {zh: '<b>一击不死</b>：恶魔满血时，一发子弹最多把它打到 1 HP（伤害算式里显示「单发上限」）；被这样打到 1 HP 的恶魔会踉跄，跳过它的下一回合。',
+    en: '<b>No one-shot kills</b>: a demon at full HP can be brought down to 1 HP by a single shot at most (shown as "hit limit" in the damage formula); a demon knocked to 1 HP this way staggers and loses its next turn.',
+    ja: '<b>一撃では倒れない</b>：HP満タンの悪魔は一発でHP1までしか減らない（ダメージ式に「一撃上限」と表示）。こうしてHP1になった悪魔はよろめき、次のターンを失う。'};
   for (const L in R) if (TEXT[L] && Array.isArray(TEXT[L].rb_dmg)) TEXT[L].rb_dmg.push(R[L]);
 })();
 TEXT.zh.log_stagger_skip = '💫 {who}还没站稳，跳过这一回合'; TEXT.en.log_stagger_skip = '💫 {who} is still reeling and loses this turn'; TEXT.ja.log_stagger_skip = '💫 {who}はまだよろめいていて、このターンを失う';

@@ -341,7 +341,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* ---------- v29 ---------- */
 .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile{font-size:11px;padding:0 2px;word-break:break-word;line-height:1.15}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,360px)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,360px)}
 .modes button{min-height:48px;border-radius:12px;border:1px solid #4a4540;background:linear-gradient(180deg,#24201c,#171513);font-weight:700;font-size:14px;color:#e6dcc6;display:flex;align-items:center;justify-content:center;gap:6px}
 .modes button span{font-size:17px}
 .modes button:active{transform:translateY(2px);border-color:var(--gold)}

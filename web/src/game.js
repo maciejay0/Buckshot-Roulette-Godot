@@ -97,7 +97,6 @@ function bossHp() {
   let h = DIFF[S.diff].boss[si()];
   if (S.twisted) h += 2; if (S.fate === 'greedy') h += 1;
   if (S.boss.elite) h += 2; if (curse('csoul')) h += 3; if (S.boss.id === 'pale') h += 6;
-  h += endTier() * 2 + Math.max(0, S.stage - 15); if (S.kind === 'endless' && S.boss.id === 'dealer' && S.stage > 5) h += 2;
   return h + (S.pact || 0);
 }
 const stageHeal = () => DIFF[S.diff].heal;
@@ -107,7 +106,7 @@ function dealCount(pid) {
   const hex = S.hexOn ? 1 : 0;
   if (pid === 1) { let n = DIFF[S.diff].pItems; if (S.talent === 'pack') n++; if (S.fate === 'chaos') n++; if (S.gunmod === 'longbarrel') n--; if (curse('ctime')) n--; return Math.max(1, n + (S.rel.bag || 0) + ars - hex); }
   let n = DIFF[S.diff].bItems[si()]; if (BR('bag')) n++; if (BR('stock') && S.loadNo === 1) n += 2;
-  if (endTier() >= 4) n++; if (S.rules && S.rules.bossItem) n += S.rules.bossItem; if (S.boss.elite === 'stocked') n++; if (S.boss.id === 'pale') n += 2;
+  if (S.rules && S.rules.bossItem) n += S.rules.bossItem; if (S.boss.elite === 'stocked') n++; if (S.boss.id === 'pale') n += 2;
   return Math.max(1, n + ars - hex);
 }
 const sawMult = pid => ((pid === 1 && pve() && R('sharp')) || (isAI(pid) && (BR('sharp') || (S.boss && S.boss.elite === 'sharp')))) ? 3 : 2;
@@ -177,6 +176,8 @@ function bindClose(id, cb) { $(id).querySelectorAll('[data-close]').forEach(b =>
 
 /* ---------- menu ---------- */
 function renderMenu() {
+  /* v38: endless was removed — an old endless save can't be continued */
+  { const sv = store.get(SAVE_KEY, null); if (sv && sv.kind === 'endless') store.del(SAVE_KEY); }
   const has = !!store.get(SAVE_KEY, null);
   hide('ov-hub');
   show('ov-menu', `
@@ -191,7 +192,7 @@ function renderMenu() {
       ${has ? `<button class="mbtn go" id="m-cont">${t('cont')}</button>` : ''}
       <button class="mbtn red big" id="m-camp">${t('m_start')}<small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''}</small></button>
       <div class="msec">${t('m_more_modes')}</div>
-      <div class="modes"><button id="m-end"><span>♾</span>${t('m_endless')}</button><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
+      <div class="modes"><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
       <div class="mcats">
         <button id="m-rules"><span>📖</span><b>${t('m_rules')}</b></button>
         <button id="m-collect"><span>🏆</span><b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
@@ -200,7 +201,6 @@ function renderMenu() {
     </div>`);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
   $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp'}; showTalents(); }); };
-  $('m-end').onclick = () => { audioInit(); showSetup('endless', () => { store.del(SAVE_KEY); runCfg = {kind: 'endless'}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
   $('m-chal').onclick = () => { audioInit(); showChallenges(); };
   $('m-rules').onclick = () => showRules();
@@ -502,7 +502,7 @@ function newRun(mode, talent, fate, gunmod) {
 
 function startDuel() {
   const id = nextBossId();
-  let elite = S.elite || null; if (!elite && endTier() >= 2) elite = pick(ELITE_PASSIVES);
+  let elite = S.elite || null;
   S.boss = {id, phase2: false, phase3: false, elite, learned: S.learned || null, rule: null};
   S.elite = null; S.learned = null; S.prevBoss = id;
   S.maxHp[2] = bossHp(); S.hp[2] = S.maxHp[2];
@@ -545,9 +545,9 @@ function startLoad() {
   if (S.boss.id === 'gambler') { S.know[1][0] = 1; S.know[2][0] = 1; }
   if (dRule('firstlive')) { const c = total - 1; if (m[c] !== 1) { const j = m.indexOf(1); m[j] = 0; m[c] = 1; } S.know[1][c] = S.know[2][c] = 1; addLog('log_rule_firstlive'); }
   S.mag = m; S.gold = Array(total).fill(0); S.mods = Array(total).fill(0);
-  if (S.doubleEv || endTier() >= 3) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
+  if (S.doubleEv) { const pr = pick(EV_COMBOS); S.event = pr[0]; S.event2 = pr[1]; }
   else {
-    const chaos = S.fate === 'chaos' || endTier() >= 1;
+    const chaos = S.fate === 'chaos';
     let pool = EVENTS;
     if (gentleStage()) pool = pool.filter(e => GENTLE_EV.includes(e[0]));
     if (chaos) pool = pool.filter(e => e[0] !== 'normal');
@@ -672,7 +672,6 @@ function dmgCalc(pid, target, real) {
     if (S.gunmod === 'trigger' && !S.trigUsed) adds.push(['trigger', 1]);
   }
   if (isAI(pid) && S.boss.id === 'pale' && S.boss.phase2) adds.push(['pale', 1]);
-  if (isAI(pid) && endTier() >= 3) adds.push(['endless', endTier() - 2 + Math.max(0, endTier() - 4)]);
   if (mod === 'burst') adds.push(['burst', 2]);
   if (bossHit) { if (BR('hollow') && S.hp[1] === S.maxHp[1]) adds.push(['hollow', 1]); if (BR('overkill')) adds.push(['overkill', S.loadHitB]); }
   if (gold) adds.push(['gold', 2]);
@@ -732,7 +731,7 @@ async function fire(target) {
       const wasFull = victim === 2 && S.hp[2] >= S.maxHp[2];
       dealt = hurt(victim, dmg, mod === 'pierce');
       /* v36c: a hit that would have killed a demon from full HP leaves it on 1 and staggers it — it loses its next turn */
-      if (wasFull && S.hp[2] === 1 && calc.steps.some(s => s[0] === '-limit') && S.kind !== 'endless') { S.stagger = true; addLog('log_stagger', {tg: '@2'}); }
+      if (wasFull && S.hp[2] === 1 && calc.steps.some(s => s[0] === '-limit')) { S.stagger = true; addLog('log_stagger', {tg: '@2'}); }
       if (mod) ammoHit(mod, victim);
       if (victim === 1 && dealt && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
       if (meHit) { if (curse('ctime')) S.ctimeUsed = true; if (S.gunmod === 'trigger') S.trigUsed = true; }
@@ -1012,7 +1011,6 @@ function aiParams(pid) {
   if (style === 'digger') thr = 0.6;
   if (style === 'card') mistake *= 0.5;
   if (S.boss.id === 'pale') mistake = 0;
-  if (endTier() >= 4) mistake = 0;
   return {mistake, smart, thr, style};
 }
 async function aiStep() {
@@ -1068,7 +1066,7 @@ function eligible(kind) {
   return Object.keys(REL).filter(id => {
     const d = REL[id];
     if (kind === 'legend' ? d.r !== 3 : d.r === 3) return false;
-    if (d.rep) return !(S.kind === 'endless' && (S.rel[id] || 0) >= 3); if (d.max) return (S.rel[id] || 0) < d.max; return !S.rel[id];
+    if (d.rep) return true; if (d.max) return (S.rel[id] || 0) < d.max; return !S.rel[id];
   });
 }
 function rollRelics(n, opts) {
@@ -1103,16 +1101,16 @@ function endDuel() {
   recordDuel(pWin);
   if (!pWin) {
     store.del(SAVE_KEY); sfx('enrage'); buzz(300);
-    if (S.kind === 'endless') recordEndless(); else if (S.boss.id !== 'pale') stats.best = Math.max(stats.best || 0, S.stage - 1);
+    if (S.boss.id !== 'pale') stats.best = Math.max(stats.best || 0, S.stage - 1);
     saveStats();
     report({mode: 'pve', win: false, stage: S.stage, boss: S.boss.id, fate: S.fate, rel: Object.keys(S.rel).length});
     const wl = S.winLine || bossLine('win'), who = t('b_' + S.boss.id);
-    const d = S.boss.id === 'pale' ? t('pale_lose_d') : S.kind === 'endless' ? t('end_lose_d', {n: S.stage - 1, who}) : t('lose_d', {n: S.stage, who});
+    const d = S.boss.id === 'pale' ? t('pale_lose_d') : t('lose_d', {n: S.stage, who});
     return showEnd(S.boss.id === 'pale' ? t('pale_lose') : t('lose'), d + (wl ? `<span class="bline">${esc(who)}：「${esc(wl)}」</span>` : ''), '#ff5a5a', 'pve', 'death');
   }
   sfx('win');
   if (!S.dieLine) S.dieLine = bossLine('die');
-  stats.kills++; stats.bk = stats.bk || {}; stats.bk[S.boss.id] = (stats.bk[S.boss.id] || 0) + 1; if (S.kind !== 'endless') stats.best = Math.max(stats.best || 0, Math.min(5, S.stage)); saveStats();
+  stats.kills++; stats.bk = stats.bk || {}; stats.bk[S.boss.id] = (stats.bk[S.boss.id] || 0) + 1; stats.best = Math.max(stats.best || 0, Math.min(5, S.stage)); saveStats();
   if (stats.kills >= 25) unlock(29);
   if (S.hp[1] <= 1) unlock(6);
   if (S.hp[1] === S.maxHp[1]) unlock(10);
@@ -1121,13 +1119,14 @@ function endDuel() {
   if (S.boss.id === 'butcher') unlock(8);
   if (S.boss.id === 'dealer') unlock(13);
   if (S.boss.id === 'collector') unlock(40);
-  if (S.boss.elite) { S.legendNext = true; if (!BOT) { stats.elites++; saveStats(); } if (stats.elites >= 3) unlock(39); }
+  if (S.boss.elite) { S.legendNext = true; if (!BOT) { stats.elites++; saveStats(); } if (stats.elites >= 3) unlock(39); if (stats.elites >= 10) unlock(16); }
+  if (['butcher', 'gambler', 'doctor', 'tactician', 'digger', 'collector', 'dealer'].every(b => (stats.bk[b] || 0) > 0)) unlock(32);
   if (S.boss.id === 'pale') {
     unlock(41); store.del(SAVE_KEY);
     report({mode: 'pve', win: true, stage: 6, pale: true, fate: S.fate, rel: Object.keys(S.rel).length});
     return showEnd(t('true_end'), t('true_end_d') + (S.dieLine ? `<span class="bline">${esc(t('b_pale'))}：「${esc(S.dieLine)}」</span>` : ''), '#dfe8ff', 'pve', 'vict');
   }
-  if (S.kind !== 'endless' && S.stage >= 5) {
+  if (S.stage >= 5) {
     unlock(11); if (S.diff === 'hard') unlock(12); if (S.twisted) unlock(7);
     if ((S.curses || []).length >= 2) unlock(38);
     stats.clears++; saveStats(); runRewards();
@@ -1138,7 +1137,6 @@ function endDuel() {
       return showEnd(t('run_clear'), t('run_clear_d') + (S.kind === 'daily' ? `<span class="bline">${t('daily_done')}</span>` : S.kind === 'chal' ? `<span class="bline">${t('chal_done', {c: t('ch_' + S.chal)})}</span>` : ''), 'var(--gold)', 'pve', 'vict');
     }
   }
-  if (S.kind === 'endless') { if (S.stage % 10 === 0) S.legendNext = true; if (!BOT && S.stage > (stats.endBest || 0)) { stats.endBest = S.stage; saveStats(); } if (S.stage >= 10) unlock(16); if (S.stage >= 30) unlock(32); }
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
   /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
@@ -1319,7 +1317,7 @@ function showEnd(title, desc, color, kind, cls) {
   const el = $('ov-end'); el.className = 'ov ' + (cls || '');
   show('ov-end', `<h1 class="h" style="color:${color}">${title}</h1><p style="--i:0">${desc}</p>${stats2}
     <button class="mbtn go" id="e-again" style="--i:3">${t('again')}</button><button class="mbtn" id="e-menu" style="--i:4">${t('menu')}</button>`);
-  $('e-again').onclick = () => { hide('ov-end'); const k = S && S.kind; if (k === 'daily') showDaily(); else if (k === 'chal') showChallenges(); else { runCfg = {kind: k === 'endless' ? 'endless' : 'camp'}; showTalents(); } };
+  $('e-again').onclick = () => { hide('ov-end'); const k = S && S.kind; if (k === 'daily') showDaily(); else if (k === 'chal') showChallenges(); else { runCfg = {kind: 'camp'}; showTalents(); } };
   $('e-menu').onclick = () => { hide('ov-end'); S = null; render(); renderMenu(); };
 }
 function report(r) {
