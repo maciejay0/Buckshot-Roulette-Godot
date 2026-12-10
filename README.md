@@ -11,7 +11,7 @@
 **▶ 在线试玩：** https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
 （离线玩：下载 [`web/index.html`](web/index.html) 用浏览器打开即可）
 
-当前版本：**v44** · 更新记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v45** · 更新记录见 [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -127,7 +127,7 @@ cd web && ./build.sh
 ## 📁 仓库结构
 | 路径 | 内容 |
 | :--- | :--- |
-| `web/` | **当前网页版 v44**：可直接游玩的 `index.html`、`src/` 源码、构建脚本 |
+| `web/` | **当前网页版 v45**：可直接游玩的 `index.html`、`src/` 源码、构建脚本 |
 | `恶魔轮盘/buckshot-roguelike/` | Godot 版本原型 |
 | `恶魔轮盘日志/` | 早期网页版本、核心玩法笔记、图标与音效素材 |
 
