@@ -49,6 +49,7 @@ function showSettings() {
     <div class="setl">
       <div class="msec">🌐 ${t('set_lang')}</div>${seg('s-lang', [['zh', '中文'], ['en', 'English'], ['ja', '日本語']], lang)}
       <div class="msec">🔊 ${t('set_sound')}</div>${seg('s-snd', [['1', t('set_on')], ['0', t('set_off')]], sound ? '1' : '0')}
+      <div class="msec">🎵 ${t('set_music')}</div>${seg('s-music', [['1', t('set_on')], ['0', t('set_off')]], store.get('br_music', true) ? '1' : '0')}
       <div class="msec">🗣 ${t('set_voice')}</div>${seg('s-voice', voices, voiceMode)}
       <div class="msec">⚡ ${t('set_qte')}</div>${seg('s-qte', [['normal', t('qm_normal')], ['easy', t('qm_easy')], ['auto', t('qm_auto')]], qteMode)}<div class="hint">${t('set_qte_d')}</div>
       <div class="msec">🔋 ${t('set_power')}</div>${seg('s-power', [['0', t('set_off')], ['1', t('set_on')]], LOWPOWER ? '1' : '0')}<div class="hint">${t('set_power_d')}</div>
@@ -63,6 +64,7 @@ function showSettings() {
     if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * 6)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); }
   });
   on('s-qte', v => { qteMode = v; store.set('br_qte', qteMode); });
+  on('s-music', v => store.set('br_music', v === '1'));
   on('s-power', v => { LOWPOWER = v === '1'; store.set('br_lowpower', LOWPOWER); });
   bindInstall();
   $('hub-back').onclick = () => renderMenu();

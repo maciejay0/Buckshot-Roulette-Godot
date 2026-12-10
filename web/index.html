@@ -405,7 +405,6 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .rp.q{color:#ffd27a}
 .qhd .qi{flex:none;width:44px;text-align:center}
 /* ---------- v31 menu ---------- */
-#m-camp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #m-camp .msub{font-size:12px;font-weight:500;color:#e8b4b4;letter-spacing:0}
 .msec{width:min(100%,360px);font-size:12px;color:var(--dim);letter-spacing:.12em;text-align:left;margin-top:4px}
 .mcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,360px);margin-top:4px}
@@ -467,10 +466,6 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
   .qw{min-height:110px}.qring,.qmash{width:110px;height:110px}.qmeter{height:110px}
 }
 /* the menu in landscape: title left, buttons right */
-@media (orientation:landscape) and (min-width:640px){
-  #ov-menu.show{display:grid;grid-template-columns:1fr minmax(320px,420px);align-items:center;column-gap:24px}
-  #ov-menu .mtop{grid-column:1}#ov-menu .mpanel{grid-column:2;margin-top:0}
-}
 #sidelog{display:none}
 @media (orientation:landscape) and (min-width:900px) and (min-height:600px){
   #app>#sidelog{grid-area:gap;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:#bdb5a5;text-align:left;
@@ -577,6 +572,107 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 @keyframes evFog2{0%{opacity:0;transform:translateX(30%) scale(1.2)}50%{opacity:.9}100%{opacity:0;transform:translateX(-20%) scale(1.2)}}
 .evfx.shine{background:linear-gradient(105deg,transparent 35%,rgba(255,220,120,.45) 50%,transparent 65%);background-size:300% 100%;animation:evShine 1.2s ease-out forwards;mix-blend-mode:screen}
 @keyframes evShine{0%{background-position:100% 0}100%{background-position:0 0;opacity:.2}}
+
+/* ===== v43 main menu ===== */
+#ov-menu{overflow:hidden;align-items:stretch;justify-content:flex-start}
+#menucv{image-rendering:auto;opacity:1}
+#ov-menu::after{background:
+  radial-gradient(120% 70% at 50% 42%,transparent 35%,rgba(3,2,2,.75) 100%),
+  linear-gradient(180deg,rgba(4,3,3,.55) 0%,rgba(4,3,3,0) 26%,rgba(4,3,3,0) 44%,rgba(4,3,3,.82) 62%,rgba(4,3,3,.97) 80%)}
+.mtop{padding:max(30px,env(safe-area-inset-top)) 18px 0;min-height:0;gap:4px}
+.mlogo{position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}
+.memb{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-100px 0 0 -95px;opacity:.38;z-index:-1;filter:drop-shadow(0 0 18px rgba(229,56,59,.25))}
+.memb .cyl{transform-origin:100px 100px;animation:cyl 24s linear infinite}
+@keyframes cyl{0%,14%{transform:rotate(0)}16.6%,31%{transform:rotate(60deg)}33.3%,48%{transform:rotate(120deg)}50%,64%{transform:rotate(180deg)}66.6%,81%{transform:rotate(240deg)}83.3%,98%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+.mtitle{position:relative;font-size:68px!important;line-height:1!important;margin:0;font-weight:900;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff1dc 0%,#ffb38a 28%,#e5383b 55%,#7a0f13 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1px rgba(255,210,170,.25);filter:drop-shadow(0 3px 0 #2a0406) drop-shadow(0 6px 0 #120203) drop-shadow(0 0 22px rgba(229,56,59,.45));animation:flicker 5s infinite}
+.mlogo.lat .mtitle{font-size:58px!important;letter-spacing:.08em}
+.mtitle::before,.mtitle::after{content:attr(data-t);position:absolute;inset:0;background:none;-webkit-text-stroke:0;opacity:0;pointer-events:none}
+.mtitle::before{-webkit-text-fill-color:#ff2a3d}.mtitle::after{-webkit-text-fill-color:#4ee1ff}
+.mtitle.gl::before{animation:glitchA .4s steps(1)}.mtitle.gl::after{animation:glitchB .4s steps(1)}
+@keyframes glitchA{0%{opacity:.85;transform:translate(-4px,1px);clip-path:inset(10% 0 60% 0)}35%{opacity:.85;transform:translate(3px,-1px);clip-path:inset(55% 0 20% 0)}70%{opacity:.7;transform:translate(-2px,0);clip-path:inset(30% 0 50% 0)}100%{opacity:0}}
+@keyframes glitchB{0%{opacity:.6;transform:translate(4px,0);clip-path:inset(40% 0 35% 0)}40%{opacity:.6;transform:translate(-3px,1px);clip-path:inset(5% 0 75% 0)}75%{opacity:.5;transform:translate(2px,-1px);clip-path:inset(70% 0 5% 0)}100%{opacity:0}}
+.msubt{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;letter-spacing:.42em;color:#d9c08a;padding-left:.42em;text-shadow:0 1px 3px #000}
+.msubt i{display:block;width:34px;height:1px;background:linear-gradient(90deg,transparent,#d9c08a)}
+.msubt i:last-child{background:linear-gradient(90deg,#d9c08a,transparent)}
+.mtag{margin:2px 0 0;font-size:13px;color:#cbbfa8!important;letter-spacing:.06em;font-style:italic}
+.mpress{position:absolute;left:0;right:0;bottom:12%;z-index:3;display:none;justify-content:center;cursor:pointer}
+.mpress span{font-size:15px;letter-spacing:.38em;color:#f0e2c4;padding:12px 28px;border-top:1px solid rgba(233,196,106,.4);border-bottom:1px solid rgba(233,196,106,.4);background:linear-gradient(90deg,transparent,rgba(0,0,0,.6),transparent);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+#ov-menu.intro .mpress{display:flex}
+#ov-menu.intro .mpanel,#ov-menu.intro .mplate,#ov-menu.intro .mver{opacity:0;pointer-events:none;visibility:hidden}
+#ov-menu.intro .mtop{transform:translateY(12vh);cursor:pointer}
+#ov-menu .mtop{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+#ov-menu.flashin::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,240,210,.9),rgba(255,120,60,.25) 40%,transparent 75%);animation:mflash .7s ease-out forwards}
+@keyframes mflash{0%{opacity:1}100%{opacity:0}}
+#ov-menu.enter .mitem,#ov-menu.enter .mcats,#ov-menu.enter .mfoot{animation:min .55s cubic-bezier(.2,.8,.2,1) both}
+#ov-menu.enter .mitem:nth-child(1){animation-delay:.15s}#ov-menu.enter .mitem:nth-child(2){animation-delay:.22s}#ov-menu.enter .mitem:nth-child(3){animation-delay:.29s}#ov-menu.enter .mitem:nth-child(4){animation-delay:.36s}
+#ov-menu.enter .mcats{animation-delay:.44s}#ov-menu.enter .mfoot{animation-delay:.52s}
+@keyframes min{0%{opacity:0;transform:translateX(-24px)}100%{opacity:1;transform:none}}
+.mpanel{margin-top:auto;padding:10px 16px max(14px,env(safe-area-inset-bottom));gap:10px;align-items:stretch;max-width:440px;align-self:center}
+.mlist{display:flex;flex-direction:column;gap:6px;width:100%}
+.mitem{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 22px;border-radius:4px;text-align:left;color:#e9e0cc;
+  background:linear-gradient(90deg,rgba(28,24,21,.92),rgba(18,15,13,.78));border:1px solid rgba(255,255,255,.06);border-left:2px solid #3b332b;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.35);transition:transform .18s,border-color .18s,background .18s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.mitem .mic{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid #4a3f2e;color:#d9c08a}
+.mitem svg,.mcats svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mitem .mic svg circle[r="1.7"],.mitem .mic svg circle[r="1.6"]{fill:currentColor}
+.mitem#m-cont .mic svg path,.mitem#m-camp .mic svg path:first-child{fill:currentColor;fill-opacity:.12}
+.mtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mtx b{font-size:17px;letter-spacing:.06em;font-weight:700}
+.mtx small{font-size:12px;color:#9b917f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mch{flex:none;color:#5b5145;transition:transform .18s,color .18s}.mch svg{width:16px;height:16px}
+.mshell{position:absolute;left:7px;top:50%;width:7px;height:18px;margin-top:-9px;border-radius:2px 2px 1px 1px;background:linear-gradient(180deg,#e5383b 0 64%,#c9a24a 64% 100%);opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .18s}
+.mitem:hover,.mitem:focus-visible{outline:none;border-left-color:var(--gold);background:linear-gradient(90deg,rgba(58,44,26,.92),rgba(22,18,15,.82));transform:translateX(4px)}
+.mitem:hover .mshell,.mitem:focus-visible .mshell{opacity:1;transform:none}
+.mitem:hover .mch,.mitem:focus-visible .mch{color:var(--gold);transform:translateX(3px)}
+.mitem:active{transform:translateX(4px) scale(.985)}
+.mitem.main{min-height:66px;border-left-color:var(--live);background:linear-gradient(90deg,rgba(80,16,18,.92),rgba(30,10,10,.82));border-color:rgba(229,56,59,.35)}
+.mitem.main .mic{width:40px;height:40px;border-color:#8a2a2c;color:#ffb3a6;background:radial-gradient(circle,rgba(229,56,59,.35),rgba(0,0,0,.4))}
+.mitem.main .mtx b{font-size:21px;color:#ffe2d6;text-shadow:0 0 12px rgba(229,56,59,.5)}
+.mitem.main .mtx small,#m-camp .msub{color:#e8a8a0;font-size:12px;font-weight:500}
+.mitem.main:hover,.mitem.main:focus-visible{background:linear-gradient(90deg,rgba(120,22,24,.95),rgba(40,12,12,.85));border-left-color:#ff6b6b}
+.mitem.go{border-left-color:var(--good)}.mitem.go .mic{color:#9ff0bf;border-color:#2e6b45}.mitem.go .mtx b{color:#c9f7da}
+.mcats{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}
+.mcats button{min-height:52px;flex-direction:row;gap:7px;border-radius:4px;background:rgba(16,13,11,.85);border:1px solid rgba(255,255,255,.07);color:#cfc5b0;transition:border-color .18s,color .18s}
+.mcats button b{font-size:13px;font-weight:600}.mcats button{position:relative}.mcats button small{position:absolute;top:3px;right:6px;font-size:10px;font-family:Oswald,system-ui,sans-serif}
+.mcats button svg{width:18px;height:18px;color:#a99a7c}
+.mcats button:hover,.mcats button:focus-visible{outline:none;border-color:var(--gold);color:#fff}
+.mfoot{display:flex;flex-direction:column;gap:6px;width:100%}
+.mbadges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.mbadges span{font-size:11px;color:#a59a86;background:rgba(0,0,0,.45);border:1px solid #2f2923;border-radius:3px;padding:2px 8px}
+.mbadges b{color:var(--gold);font-family:Oswald,system-ui,sans-serif;font-weight:500}
+.mtip{min-height:30px;font-size:12px;color:#8f877a;line-height:1.35;opacity:0;transition:opacity .25s;padding:0 6px}
+.mtip.on{opacity:1}.mtip i{font-style:normal;color:#c9a24a;margin-right:6px;font-size:11px;letter-spacing:.1em;border:1px solid #5a4a2a;border-radius:2px;padding:0 4px}
+.mplate{position:absolute;z-index:2;right:14px;top:44%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none;opacity:0;transform:translateX(10px);transition:opacity .4s,transform .4s}
+.mplate.on{opacity:1;transform:none}
+.mplate small{font-size:10px;letter-spacing:.3em;color:#8a7a5a}
+.mplate b{font-size:18px;color:#f1e3c8;letter-spacing:.08em;text-shadow:0 2px 6px #000;border-bottom:1px solid rgba(229,56,59,.6);padding-bottom:2px}
+.mplate i{font-size:11px;color:#c98a7a;font-style:italic;margin-top:2px}
+.mver{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));font-size:11px;color:#5d564c;letter-spacing:.12em}
+@media (max-height:740px){.mtitle{font-size:56px!important}.mlogo.lat .mtitle{font-size:48px!important}.memb{width:160px;height:160px;margin:-85px 0 0 -80px}.mitem{min-height:50px}.mitem.main{min-height:58px}.mtip{display:none}.mplate{top:38%}}
+@media (max-height:640px){.mtag{display:none}.mbadges{display:none}.mcats button{min-height:44px}}
+/* landscape: menu column on the left, the demon stands on the right */
+@media (orientation:landscape) and (min-width:640px){
+  #ov-menu.show{display:flex;flex-direction:column;align-items:flex-start;padding-left:max(4vw,env(safe-area-inset-left))}
+  #ov-menu .mtop{align-items:flex-start;width:min(440px,44vw);padding-left:0;padding-right:0;text-align:left}
+  #ov-menu .mlogo{align-items:flex-start}#ov-menu .memb{left:46%}
+  #ov-menu .mpanel{align-self:flex-start;width:min(440px,44vw);padding-left:0;padding-right:0;margin-top:auto}
+  #ov-menu .mtip{text-align:left}#ov-menu .mbadges{justify-content:flex-start}
+  #ov-menu::after{background:linear-gradient(90deg,rgba(4,3,3,.95) 0%,rgba(4,3,3,.75) 34%,rgba(4,3,3,0) 58%),radial-gradient(120% 90% at 70% 45%,transparent 45%,rgba(3,2,2,.8) 100%)}
+  .mplate{right:max(4vw,env(safe-area-inset-right));top:auto;bottom:10%}
+  #ov-menu .mtitle{font-size:76px!important}#ov-menu .mlogo.lat .mtitle{font-size:64px!important}#ov-menu .memb{width:230px;height:230px;margin:-120px 0 0 -115px}
+  .mver{left:auto;right:max(10px,env(safe-area-inset-right))}
+  #ov-menu.intro .mtop{transform:translate(calc(46vw - 50%),4vh);align-items:center;text-align:center}
+  #ov-menu.intro .mlogo{align-items:center}#ov-menu.intro .memb{left:50%}
+  .mplate b{font-size:24px}.mplate small{font-size:11px}.mplate i{font-size:13px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #ov-menu .mtop{padding-top:6px}#ov-menu .mlogo{padding:4px 0 0}#ov-menu .mtitle{font-size:40px!important}#ov-menu .mlogo.lat .mtitle{font-size:34px!important}#ov-menu .memb{width:110px;height:110px;margin:-55px 0 0 -55px}.mplate b{font-size:17px}.mtag,.mbadges,.mtip{display:none}
+  .mitem{min-height:40px;padding-top:4px;padding-bottom:4px}.mitem.main{min-height:46px}.mitem .mic{width:28px;height:28px}.mtx b{font-size:15px}.mitem.main .mtx b{font-size:17px}.mcats button{min-height:38px}.mpanel{gap:6px;padding-bottom:8px}.mlist{gap:4px}
+}
+@media (prefers-reduced-motion:reduce){.memb .cyl,.mtitle.gl::before,.mtitle.gl::after{animation:none}}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -653,7 +749,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v42';
+const VERSION = 'v43';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -3126,6 +3222,73 @@ Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v41', door_end: 'Behind the doo
 Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v41', door_end: '扉の向こうも……同じ卓だった。', door_true: '扉の向こうも同じ卓。今度は、向かいに誰もいない。'});
 /* ---------- v42 strings ---------- */
 Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v42'}); Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v42'}); Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v42'});
+/* v43 main menu */
+Object.assign(TEXT.zh, {
+  sub: 'v43 · 主界面重做',
+  set_music: '主菜单音乐', mm_press: '点击任意处开始', mm_tonight: '今夜坐庄', mm_tip: '提示',
+  mm_cont_d: '上次停在第 {n} 关', mm_cont_d0: '继续上次的战役',
+  mm_camp_d: '五关，五个恶魔',
+  mm_daily_d: '{d} · 全球同一副牌', mm_daily_try: '{d} · 已尝试 {n} 次', mm_daily_won: '{d} · 今日已通关 ✓',
+  mm_chal_d: '已完成 {n}/{m}',
+  mm_tips: [
+    '放大镜看的是膛里的下一发，不是整副子弹。',
+    '对自己开枪如果是空包弹，你会多一个回合。',
+    '计数：装填时公布了实弹和空包的数量，记住打出去的。',
+    '手锯让下一枪伤害翻倍，配合放大镜最稳。',
+    '手铐让对手跳过一个回合，别浪费在最后一发上。',
+    '战术家会亮出它下回合想用的道具，提前针对它。',
+    '赌徒在装填前和你押第一发，押对有奖励。',
+    '瘟医的毒会让人连续几回合掉血，留一点血量余地。',
+    '恶魔契约永远在，但代价也是真的。',
+    '镜魔会照抄你拿到的道具，囤得越多它越强。',
+    '每日挑战全世界用同一套种子，可以和朋友比。',
+    '设置里可以开省电模式，旧手机会流畅很多。'
+  ]
+});
+Object.assign(TEXT.en, {
+  sub: 'v43 · new main menu',
+  set_music: 'Menu music', mm_press: 'TAP ANYWHERE TO START', mm_tonight: 'Tonight’s house', mm_tip: 'Tip',
+  mm_cont_d: 'Left off at stage {n}', mm_cont_d0: 'Resume your last run',
+  mm_camp_d: 'Five stages, five demons',
+  mm_daily_d: '{d} · same deck for everyone', mm_daily_try: '{d} · {n} tries so far', mm_daily_won: '{d} · cleared today ✓',
+  mm_chal_d: '{n}/{m} done',
+  mm_tips: [
+    'The magnifier shows the next shell in the chamber, not the whole load.',
+    'Shoot yourself with a blank and you keep the turn.',
+    'Count shells: the load is announced, so track what has been fired.',
+    'The saw doubles the next shot. Pair it with the magnifier.',
+    'Handcuffs skip a turn. Don’t waste them on the last shell.',
+    'The Tactician shows the item it plans to use next. Counter it.',
+    'The Gambler bets on the first shell before each load. Guess right for a prize.',
+    'The Plague Doctor’s poison drains health for several turns. Keep a margin.',
+    'The devil’s deal is always there, and so is its price.',
+    'The Mimic copies the items you get. Hoarding makes it stronger.',
+    'The daily run uses one seed worldwide. Compare with friends.',
+    'Low-power mode in Settings makes older phones much smoother.'
+  ]
+});
+Object.assign(TEXT.ja, {
+  sub: 'v43 · メイン画面刷新',
+  set_music: 'メニュー音楽', mm_press: 'タップしてスタート', mm_tonight: '今夜の親', mm_tip: 'ヒント',
+  mm_cont_d: 'ステージ {n} から', mm_cont_d0: '前回のランを再開',
+  mm_camp_d: '5ステージ、5体の悪魔',
+  mm_daily_d: '{d} · 全員同じデッキ', mm_daily_try: '{d} · {n} 回挑戦', mm_daily_won: '{d} · 本日クリア ✓',
+  mm_chal_d: '{n}/{m} 達成',
+  mm_tips: [
+    '虫眼鏡で見えるのは次の一発だけ。',
+    '自分を撃って空砲なら、手番はそのまま。',
+    '装填時に実弾と空砲の数が出る。撃った弾を数えよう。',
+    'ノコギリで次の一発が2倍。虫眼鏡と組み合わせると確実。',
+    '手錠は相手の手番を1回飛ばす。最後の一発には使わないで。',
+    '策士は次に使う道具を見せてくる。先に対策を。',
+    '博徒は装填前に一発目を賭けてくる。当てれば報酬。',
+    '疫病医の毒は数ターン体力を削る。余裕を残そう。',
+    '悪魔の契約はいつでもある。代償も本物。',
+    '鏡魔はあなたの道具を真似る。溜め込むほど強くなる。',
+    'デイリーは全世界共通のシード。友達と比べよう。',
+    '設定の省電力モードで古いスマホも快適に。'
+  ]
+});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -4162,26 +4325,30 @@ function drawScene() {
   c.globalCompositeOperation = 'source-over';
 }
 const MENU = {B: null, id: null, t: 0, idx: 0};
+let MENU_SHIFT = -0.6;
 function drawMenu(dt) {
   const cv = $('menucv'); if (!cv || !FXON()) return;
   const r = cv.getBoundingClientRect(); if (!r.width) return;
-  const W = 300, H = Math.round(300 * r.height / r.width); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const W = LOWPOWER ? 300 : Math.max(300, Math.min(640, Math.round(r.width * Math.min(window.devicePixelRatio || 1, 1.5)))), H = Math.round(W * r.height / r.width); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const wide = r.width > r.height * 1.15, shT = wide && !$('ov-menu').classList.contains('intro') ? MENU_SHIFT : 0;
+  MENU.sh = MENU.sh === undefined ? shT : MENU.sh + (shT - MENU.sh) * Math.min(1, dt * 2.5); const sh = MENU.sh;
   MENU.t += dt;
-  if (!MENU.B || MENU.t > 7) { MENU.t = 0; MENU.idx = (MENU.idx + 1) % BOSS_IDS.length; MENU.id = BOSS_IDS[MENU.idx]; MENU.B = BOSS_BUILD[MENU.id](); }
+  if (!MENU.B || MENU.t > 7) { MENU.t = 0; MENU.idx = (MENU.idx + 1) % BOSS_IDS.length; MENU.id = BOSS_IDS[MENU.idx]; MENU.B = BOSS_BUILD[MENU.id](); if (typeof menuPlate === 'function') menuPlate(MENU.id); }
   const c = cv.getContext('2d'), B = MENU.B, t = SC.t;
   B.head.rot[1] = Math.sin(t * 0.5) * 0.2; B.head.rot[0] = Math.sin(t * 1.2) * 0.03;
   if (B.parts.dice) B.parts.dice.forEach((d, i) => { const a = t * 0.9 + i * Math.PI; d.pos = [Math.cos(a) * 0.46, 1.52, Math.sin(a) * 0.22]; d.rot = [t + i, t * 0.9, 0]; });
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [0, 1.25, -1.2], fov: 0.9};
+  const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};
   const fade = Math.min(1, MENU.t * 1.5, (7 - MENU.t) * 1.5);
   SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false;
   render3D(c, W, H, [SC.table, SC.lamp, SC.gun.g, B.root], cam, {amb: [0.1, 0.09, 0.1], fog: [3, 6.5], fogC: [4, 3, 3], lights: [
     {pos: [0, 2.12, -0.7], c: [1, 0.85, 0.6], i: 2.2 * fade + 0.3, k: 0.2}, {pos: [0, 1.9, -2.7], c: [0.8, 0.25, 0.2], i: 0.9, k: 0.2}]});
   c.globalCompositeOperation = 'lighter';
   const bulb = project(cam, [0, 2.18, -0.7], W, H);
-  if (bulb) { const gg = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], 50); gg.addColorStop(0, 'rgba(255,220,150,.4)'); gg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gg; c.fillRect(bulb[0] - 50, bulb[1] - 50, 100, 100); }
+  if (bulb) { const R = 50 * W / 300, gg = c.createRadialGradient(bulb[0], bulb[1], 0, bulb[0], bulb[1], R); gg.addColorStop(0, 'rgba(255,220,150,.4)'); gg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gg; c.fillRect(bulb[0] - R, bulb[1] - R, R * 2, R * 2); }
   c.globalCompositeOperation = 'source-over';
+  if (typeof menuOverlay === 'function') menuOverlay(c, W, H, t);
 }
 function scLoop(now) {
   requestAnimationFrame(scLoop);
@@ -4190,6 +4357,7 @@ function scLoop(now) {
   const menuOn = $('ov-menu').classList.contains('show');
   if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
+  if (typeof menuMusicTick === 'function') menuMusicTick(menuOn);
   if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();
@@ -4637,25 +4805,7 @@ function renderMenu() {
   { const sv = store.get(SAVE_KEY, null); if (sv && sv.kind === 'endless') store.del(SAVE_KEY); }
   const has = !!store.get(SAVE_KEY, null);
   hide('ov-hub');
-  show('ov-menu', `
-    <canvas id="menucv"></canvas>
-    <div class="mtop">
-      <h1 class="h mtitle">${t('title')}</h1>
-      <div class="ver h">BUCKSHOT REBORN · ${VERSION}</div>
-      <p class="mtag">${t('m_tag')}</p>
-      <div class="mstats">${t('m_stats', {b: stats.best || 0, c: stats.clears || 0, k: stats.kills || 0})} · 🏆 ${ach.length}/${ACH_N}</div>
-    </div>
-    <div class="mpanel">
-      ${has ? `<button class="mbtn go" id="m-cont">${t('cont')}</button>` : ''}
-      <button class="mbtn red big" id="m-camp">${t('m_start')}<small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''}</small></button>
-      <div class="msec">${t('m_more_modes')}</div>
-      <div class="modes"><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
-      <div class="mcats">
-        <button id="m-rules"><span>📖</span><b>${t('m_rules')}</b></button>
-        <button id="m-collect"><span>🏆</span><b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
-        <button id="m-set"><span>⚙️</span><b>${t('m_settings')}</b></button>
-      </div>
-    </div>`);
+  show('ov-menu', menuHTML(has)); bindMenu(has);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
   $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', sys: sysCfg()}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
@@ -6282,6 +6432,7 @@ function showSettings() {
     <div class="setl">
       <div class="msec">🌐 ${t('set_lang')}</div>${seg('s-lang', [['zh', '中文'], ['en', 'English'], ['ja', '日本語']], lang)}
       <div class="msec">🔊 ${t('set_sound')}</div>${seg('s-snd', [['1', t('set_on')], ['0', t('set_off')]], sound ? '1' : '0')}
+      <div class="msec">🎵 ${t('set_music')}</div>${seg('s-music', [['1', t('set_on')], ['0', t('set_off')]], store.get('br_music', true) ? '1' : '0')}
       <div class="msec">🗣 ${t('set_voice')}</div>${seg('s-voice', voices, voiceMode)}
       <div class="msec">⚡ ${t('set_qte')}</div>${seg('s-qte', [['normal', t('qm_normal')], ['easy', t('qm_easy')], ['auto', t('qm_auto')]], qteMode)}<div class="hint">${t('set_qte_d')}</div>
       <div class="msec">🔋 ${t('set_power')}</div>${seg('s-power', [['0', t('set_off')], ['1', t('set_on')]], LOWPOWER ? '1' : '0')}<div class="hint">${t('set_power_d')}</div>
@@ -6296,6 +6447,7 @@ function showSettings() {
     if (voiceMode !== 'off') { const id = BOSS_IDS[Math.floor(Math.random() * 6)], ln = pick(TAUNT[lang][id].intro); if (voiceMode === 'tts') voiceSpeak(id, ln); else [...ln].forEach((ch, i) => setTimeout(() => voiceBlip(id, ch, i), i * 48)); }
   });
   on('s-qte', v => { qteMode = v; store.set('br_qte', qteMode); });
+  on('s-music', v => store.set('br_music', v === '1'));
   on('s-power', v => { LOWPOWER = v === '1'; store.set('br_lowpower', LOWPOWER); });
   bindInstall();
   $('hub-back').onclick = () => renderMenu();
@@ -6353,7 +6505,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     const n = digit(k);
-    if (n) { const cards = [...ov.querySelectorAll('button.card:not([disabled]),.hubg button,.mcats button')]; if (cards[n - 1]) { cards[n - 1].click(); e.preventDefault(); } return; }
+    if (n) { const cards = [...ov.querySelectorAll('button.card:not([disabled]),.hubg button,.mitem,.mcats button')]; if (cards[n - 1]) { cards[n - 1].click(); e.preventDefault(); } return; }
     if (k === 'Enter' || k === 'NumpadEnter') { const b = ov.querySelector('#m-cont,#m-camp,#su-go,#d-go,#enc-go,#e-again,#h-go'); if (b) { b.click(); e.preventDefault(); } }
     return;
   }
@@ -8347,6 +8499,175 @@ function eventFx(ev, L) {
       for (let b = 0; b < 4; b++) setTimeout(() => sparkAt([(Math.random() - 0.5) * 1.4, 0.8, 0.45 + (Math.random() - 0.5) * 0.3], 16, [0, 50, 120, 280][b]), b * 160);
       break;
   }
+}
+/* ---------- v43: the main menu, made to feel like a real game's front end ----------
+   a press-start title card, a logo with an emblem, a proper menu list with line icons, descriptions,
+   focus / hover states, keyboard navigation and sounds, a nameplate for the demon on show, rotating tips,
+   record badges, and quiet menu music */
+const MI = {
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  skull: '<path d="M12 3.2a7.8 7.8 0 0 0-7.8 7.8c0 2.8 1.5 4.8 3.4 5.9v3.1h8.8v-3.1c1.9-1.1 3.4-3.1 3.4-5.9A7.8 7.8 0 0 0 12 3.2z"/><circle cx="9" cy="11" r="1.7"/><circle cx="15" cy="11" r="1.7"/><path d="M10.4 20v-2.4M13.6 20v-2.4M11.2 14.6l.8-1.2.8 1.2"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13h2M12 13h2M16 13h1M8 16.5h2M12 16.5h2"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+  book: '<path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5V20"/>',
+  trophy: '<path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0zM7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13v3.5M8.5 20h7M9.5 16.5h5V20h-5z"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  chev: '<path d="M9 5.5l6.5 6.5L9 18.5"/>'
+};
+const mi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg>`;
+/* the emblem behind the logo: a revolver cylinder with one red chamber */
+const EMBLEM = `<svg class="memb" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="mg1" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#3a3532"/><stop offset="1" stop-color="#121010"/></radialGradient>
+  <radialGradient id="mg2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".6" stop-color="#a0141b"/><stop offset="1" stop-color="#3a0507"/></radialGradient></defs>
+  <g class="cyl"><circle cx="100" cy="100" r="88" fill="url(#mg1)" stroke="#6b5a2c" stroke-width="3"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * Math.PI * 2 - Math.PI / 2, x = 100 + Math.cos(a) * 52, y = 100 + Math.sin(a) * 52; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="21" fill="${i === 0 ? 'url(#mg2)' : '#050404'}" stroke="#8a7440" stroke-width="2.5"/>`; }).join('')}
+  <circle cx="100" cy="100" r="13" fill="#050404" stroke="#8a7440" stroke-width="2.5"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => { const a = (i + 0.5) / 6 * Math.PI * 2 - Math.PI / 2; return `<path d="M${(100 + Math.cos(a) * 78).toFixed(1)} ${(100 + Math.sin(a) * 78).toFixed(1)}L${(100 + Math.cos(a) * 88).toFixed(1)} ${(100 + Math.sin(a) * 88).toFixed(1)}" stroke="#6b5a2c" stroke-width="5"/>`; }).join('')}</g></svg>`;
+const SHELL_IC = '<i class="mshell" aria-hidden="true"></i>';
+
+function menuHTML(has) {
+  const sv = has ? store.get(SAVE_KEY, null) : null, dk = dayKey(), dr = stats.dailies[dk];
+  const chalN = CHALLENGES.filter(c => stats.chal[c.id]).length;
+  const item = (id, ic, label, desc, cls) => `<button class="mitem ${cls || ''}" id="${id}">${SHELL_IC}<span class="mic">${mi(ic)}</span><span class="mtx"><b>${label}</b><small>${desc}</small></span><span class="mch">${mi('chev')}</span></button>`;
+  const ttl = lang === 'zh' ? '恶魔轮盘' : 'BUCKSHOT';
+  const contDesc = sv && sv.stage ? t('mm_cont_d', {n: sv.stage}) : t('mm_cont_d0');
+  return `
+    <canvas id="menucv"></canvas>
+    <div class="mtop">
+      <div class="mlogo ${lang === 'zh' ? 'cjk' : 'lat'}">${EMBLEM}<h1 class="mtitle${lang === 'zh' ? '' : ' h'}" data-t="${ttl}">${ttl}</h1>
+        <div class="msubt h"><i></i>${lang === 'zh' ? 'BUCKSHOT REBORN' : 'REBORN'}<i></i></div></div>
+      <p class="mtag">${t('m_tag')}</p>
+    </div>
+    <div class="mpress" id="m-press"><span class="h">${t('mm_press')}</span></div>
+    <div class="mpanel">
+      <nav class="mlist">
+        ${has ? item('m-cont', 'play', t('cont').replace(/^▶\s*/, ''), contDesc, 'go') : ''}
+        <button class="mitem main" id="m-camp">${SHELL_IC}<span class="mic">${mi('skull')}</span><span class="mtx"><b>${t('m_start').replace(/^💀\s*/, '')}</b><small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''} · ${t('mm_camp_d')}</small></span><span class="mch">${mi('chev')}</span></button>
+        ${item('m-daily', 'cal', t('m_daily'), dr ? (dr.clear ? t('mm_daily_won', {d: dk}) : t('mm_daily_try', {d: dk, n: dr.tries || 0})) : t('mm_daily_d', {d: dk}))}
+        ${item('m-chal', 'target', t('m_chal'), t('mm_chal_d', {n: chalN, m: CHALLENGES.length}))}
+      </nav>
+      <div class="mcats">
+        <button id="m-rules">${mi('book')}<b>${t('m_rules')}</b></button>
+        <button id="m-collect">${mi('trophy')}<b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
+        <button id="m-set">${mi('gear')}<b>${t('m_settings')}</b></button>
+      </div>
+      <div class="mfoot">
+        <div class="mbadges"><span>🏁 <b>${stats.best || 0}</b>/5</span><span>👑 <b>${stats.clears || 0}</b></span><span>💀 <b>${stats.kills || 0}</b></span><span>🏆 <b>${ach.length}</b></span></div>
+        <div class="mtip" id="m-tip"></div>
+      </div>
+    </div>
+    <div class="mplate" id="m-plate"><small>${t('mm_tonight')}</small><b></b><i></i></div>
+    <div class="mver h">${VERSION}</div>`;
+}
+
+/* rotating tips */
+let MTIP = {i: 0, timer: null};
+function menuTips() {
+  clearInterval(MTIP.timer);
+  const el = $('m-tip'); if (!el) return;
+  const list = (TEXT[lang].mm_tips || TEXT.zh.mm_tips), show1 = () => { const e = $('m-tip'); if (!e) return clearInterval(MTIP.timer); e.classList.remove('on'); setTimeout(() => { e.innerHTML = `<i>${t('mm_tip')}</i>${list[MTIP.i++ % list.length]}`; e.classList.add('on'); }, 260); };
+  const glitch = () => { const ti = document.querySelector('#ov-menu .mtitle'); if (!ti) return; ti.classList.remove('gl'); void ti.offsetWidth; ti.classList.add('gl'); setTimeout(() => ti.classList.remove('gl'), 420); if (actx && actx.state === 'running' && MM.on) sfx('m_glitch'); };
+  MTIP.i = rnd(list.length); show1(); MTIP.timer = setInterval(() => { show1(); if (Math.random() < 0.6) setTimeout(glitch, 2500); }, 6500);
+}
+/* the demon on show changes every few seconds: show its name and epithet */
+function menuPlate(id) {
+  const el = $('m-plate'); if (!el || !id) return;
+  el.classList.remove('on');
+  setTimeout(() => { const e = $('m-plate'); if (!e) return; e.querySelector('b').textContent = t('b_' + id); e.querySelector('i').textContent = t('ep_' + id) !== 'ep_' + id ? t('ep_' + id) : ''; e.classList.add('on'); }, 350);
+}
+/* press-start title card: once per visit (skipped for automated browsers so tests can click straight through) */
+let MINTRO = !!navigator.webdriver;
+function bindMenu(has) {
+  const ov = $('ov-menu');
+  const hoverSnd = () => { if (actx && actx.state === 'running') sfx('m_hover'); };
+  ov.querySelectorAll('.mitem,.mcats button').forEach(b => { b.addEventListener('pointerenter', hoverSnd); b.addEventListener('focus', hoverSnd); });
+  if (!MINTRO) {
+    ov.classList.add('intro');
+    const go = e => {
+      if (!ov.classList.contains('intro')) return;
+      e && e.preventDefault && e.preventDefault(); e && e.stopPropagation && e.stopPropagation();
+      MINTRO = true; audioInit(); ov.classList.remove('intro'); ov.classList.add('enter'); sfx('m_start'); retrigger(ov, 'flashin');
+      setTimeout(() => ov.classList.remove('enter'), 1400);
+      document.removeEventListener('keydown', key, true);
+      const f = ov.querySelector('.mitem'); if (f && matchMedia('(hover:hover)').matches) f.focus({preventScroll: true});
+    };
+    const key = e => { if (ov.classList.contains('show') && ov.classList.contains('intro')) go(e); };
+    $('m-press').addEventListener('pointerdown', go); ov.querySelector('.mtop').addEventListener('pointerdown', go);
+    document.addEventListener('keydown', key, true);
+  }
+  menuTips(); if (MENU.id) menuPlate(MENU.id);
+}
+/* arrow keys move between menu items; Enter activates the focused one */
+document.addEventListener('keydown', e => {
+  const ov = $('ov-menu'); if (!ov || !ov.classList.contains('show') || ov.classList.contains('intro')) return;
+  if (typeof topOverlay === 'function' && topOverlay() !== ov) return;
+  const items = [...ov.querySelectorAll('.mitem,.mcats button')], i = items.indexOf(document.activeElement);
+  if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+    const n = i < 0 ? 0 : (i + (e.code === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[n].focus(); e.preventDefault(); e.stopPropagation();
+  } else if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && i >= 0) { items[i].click(); e.preventDefault(); e.stopPropagation(); }
+}, true);
+
+/* ===== menu music: a low drone and a sparse music box in a minor key, only while the menu is up ===== */
+const MM = {on: false, timer: null, nodes: [], master: null};
+function mmNote(t, f, v) {
+  const g = actx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4); g.connect(MM.master);
+  for (const [ty, m, k] of [['sine', 1, 1], ['triangle', 2.003, 0.35], ['sine', 3.01, 0.12]]) { const o = actx.createOscillator(), og = actx.createGain(); o.type = ty; o.frequency.value = f * m; og.gain.value = k; o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.5); }
+}
+function menuMusicStart() {
+  if (MM.on || !sound || !actx || actx.state !== 'running' || SPEED < 0.5) return;
+  try {
+    MM.on = true; const B = sfxBus(), t0 = actx.currentTime;
+    const master = MM.master = actx.createGain(); master.gain.setValueAtTime(0.0001, t0); master.gain.exponentialRampToValueAtTime(0.55, t0 + 3); master.connect(B.dry);
+    const rv = actx.createGain(); rv.gain.value = 0.8; master.connect(rv); rv.connect(B.conv);
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 3;
+    const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 0.06; lg.gain.value = 110; lfo.connect(lg); lg.connect(lp.frequency);
+    const dg = actx.createGain(); dg.gain.value = 0.05; lp.connect(dg); dg.connect(master);
+    for (const f of [55, 55.35, 82.41]) { const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); o.start(t0); MM.nodes.push(o); }
+    lfo.start(t0); MM.nodes.push(lfo);
+    const sc = [220, 246.94, 261.63, 293.66, 329.63, 349.23, 415.3, 440, 493.88, 523.25, 587.33, 659.25];
+    let k = 7, beat = 0;
+    MM.timer = setInterval(() => {
+      if (!MM.on || !actx) return; const t = actx.currentTime + 0.05; beat++;
+      k = Math.max(0, Math.min(sc.length - 1, k + [-2, -1, -1, 0, 1, 1, 2][rnd(7)]));
+      if (Math.random() < 0.78) mmNote(t, sc[k] * 2, 0.05);
+      if (beat % 4 === 1) mmNote(t, sc[Math.max(0, k - 7)], 0.035);
+      if (beat % 8 === 0) { const g = actx.createGain(); g.connect(master); for (let i = 0; i < 2; i++) { const o = actx.createOscillator(), og = actx.createGain(); o.frequency.setValueAtTime(62, t + i * 0.22); o.frequency.exponentialRampToValueAtTime(38, t + i * 0.22 + 0.16); og.gain.setValueAtTime(0.0001, t + i * 0.22); og.gain.exponentialRampToValueAtTime(0.16 - i * 0.05, t + i * 0.22 + 0.01); og.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.22 + 0.2); o.connect(og); og.connect(g); o.start(t + i * 0.22); o.stop(t + i * 0.22 + 0.25); } }
+    }, 1150);
+  } catch (e) { MM.on = false; }
+}
+function menuMusicStop() {
+  if (!MM.on) return; MM.on = false; clearInterval(MM.timer);
+  try { const t = actx.currentTime, g = MM.master.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001, g.value), t); g.exponentialRampToValueAtTime(0.0001, t + 0.9); } catch (e) {}
+  const ns = MM.nodes, m = MM.master; MM.nodes = [];
+  setTimeout(() => { ns.forEach(n => { try { n.stop(); } catch (e) {} }); try { m.disconnect(); } catch (e) {} }, 1000);
+}
+/* called from the scene loop every frame */
+function menuMusicTick(menuOn) {
+  const want = menuOn && MINTRO && sound && !$('ov-menu').classList.contains('intro') && store.get('br_music', true);
+  if (want && !MM.on) menuMusicStart(); else if (!want && MM.on) menuMusicStop();
+}
+Object.assign(SFX2, {
+  m_glitch: t => { sN(t, 0.05, 'highpass', 3000, 6000, 0.12); sO(t, 'square', 140, 90, 0.08, 0.05); sN(t + 0.1, 0.04, 'bandpass', 4000, 2000, 0.08, {q: 5}); },
+  m_hover: t => { sO(t, 'square', 1900, 1500, 0.025, 0.14); sN(t, 0.02, 'highpass', 5000, 5000, 0.05); },
+  m_start: t => { sN(t, 0.09, 'bandpass', 1500, 800, 0.5, {q: 3}); sO(t, 'square', 700, 380, 0.06, 0.18); sN(t + 0.16, 0.09, 'bandpass', 2300, 1200, 0.45, {q: 3}); sO(t + 0.17, 'square', 900, 600, 0.05, 0.18); sO(t + 0.2, 'sine', 70, 40, 0.6, 0.6, {rev: 0.5}); }
+});
+SFX_TRIM.m_hover = 1; SFX_TRIM.m_start = 0.8;
+
+/* drifting smoke and film grain, drawn into the menu canvas (cheaper than animated CSS layers) */
+let MGRAIN = null;
+function menuOverlay(c, W, H, t) {
+  if (!MGRAIN) {
+    const g = document.createElement('canvas'); g.width = g.height = 128; const x = g.getContext('2d'), d = x.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 22; }
+    x.putImageData(d, 0, 0); MGRAIN = c.createPattern(g, 'repeat');
+  }
+  c.save();
+  for (let i = 0; i < 4; i++) {
+    const x = ((t * (0.012 + i * 0.006) + i * 0.29) % 1.4 - 0.2) * W, y = H * (0.42 + 0.12 * Math.sin(t * 0.07 + i * 1.7) + i * 0.05), r = W * (0.35 + 0.1 * i);
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(150,128,112,${0.07 - i * 0.01})`); g.addColorStop(1, 'rgba(150,128,112,0)');
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  if (!LOWPOWER) { c.globalCompositeOperation = 'overlay'; c.translate(Math.random() * 128 | 0, Math.random() * 128 | 0); c.fillStyle = MGRAIN; c.fillRect(-128, -128, W + 128, H + 128); }
+  c.restore();
 }
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};

@@ -181,25 +181,7 @@ function renderMenu() {
   { const sv = store.get(SAVE_KEY, null); if (sv && sv.kind === 'endless') store.del(SAVE_KEY); }
   const has = !!store.get(SAVE_KEY, null);
   hide('ov-hub');
-  show('ov-menu', `
-    <canvas id="menucv"></canvas>
-    <div class="mtop">
-      <h1 class="h mtitle">${t('title')}</h1>
-      <div class="ver h">BUCKSHOT REBORN · ${VERSION}</div>
-      <p class="mtag">${t('m_tag')}</p>
-      <div class="mstats">${t('m_stats', {b: stats.best || 0, c: stats.clears || 0, k: stats.kills || 0})} · 🏆 ${ach.length}/${ACH_N}</div>
-    </div>
-    <div class="mpanel">
-      ${has ? `<button class="mbtn go" id="m-cont">${t('cont')}</button>` : ''}
-      <button class="mbtn red big" id="m-camp">${t('m_start')}<small class="msub">${t('diff_' + menuDiff)}${menuTwisted ? ' · ☣ ' + t('twisted') : ''}</small></button>
-      <div class="msec">${t('m_more_modes')}</div>
-      <div class="modes"><button id="m-daily"><span>📅</span>${t('m_daily')}</button><button id="m-chal"><span>🎯</span>${t('m_chal')}</button></div>
-      <div class="mcats">
-        <button id="m-rules"><span>📖</span><b>${t('m_rules')}</b></button>
-        <button id="m-collect"><span>🏆</span><b>${t('m_collect')}</b><small>${ach.length}/${ACH_N}</small></button>
-        <button id="m-set"><span>⚙️</span><b>${t('m_settings')}</b></button>
-      </div>
-    </div>`);
+  show('ov-menu', menuHTML(has)); bindMenu(has);
   if (has) $('m-cont').onclick = () => { audioInit(); cont(); };
   $('m-camp').onclick = () => { audioInit(); showSetup('camp', () => { store.del(SAVE_KEY); runCfg = {kind: 'camp', sys: sysCfg()}; showTalents(); }); };
   $('m-daily').onclick = () => { audioInit(); showDaily(); };
