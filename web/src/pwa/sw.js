@@ -1,6 +1,6 @@
 /* Buckshot Reborn service worker: cache the single-file game so it runs offline.
    index.html is network-first (so updates arrive), everything else cache-first. Bump VERSION on release. */
-const VERSION = 'br-v41';
+const VERSION = 'br-v42';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

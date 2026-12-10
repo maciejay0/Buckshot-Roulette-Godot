@@ -551,3 +551,24 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 #doorcine .dcap{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#e8d9b8;font-size:clamp(18px,5.4vw,30px);letter-spacing:.18em;text-shadow:0 0 18px rgba(0,0,0,.9),0 2px 4px #000;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s;padding:0 8%}
 #doorcine .dcap.on{opacity:1;transform:none}
 #doorcine .dskip{position:absolute;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));color:rgba(255,255,255,.35);font-size:12px}
+/* v42: rendered item icons, event effects */
+.it .ic .ico3{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}
+@media (max-height:690px){.it .ic .ico3{width:24px;height:24px}}
+.evfx{position:absolute;inset:0;pointer-events:none;z-index:0}
+.evban{z-index:2}
+.evfx.heat{background:radial-gradient(ellipse at 60% 80%,rgba(255,110,30,.38),transparent 60%);animation:evHeat 1.6s ease-in-out forwards}
+@keyframes evHeat{0%{opacity:0}25%{opacity:1}50%{opacity:.6}70%{opacity:1}100%{opacity:0}}
+.evfx.blood{background:radial-gradient(ellipse at center,transparent 35%,rgba(150,0,10,.55) 100%);animation:evPulse 1.5s ease-in-out forwards}
+@keyframes evPulse{0%,100%{opacity:0}15%{opacity:1}35%{opacity:.35}55%{opacity:1}}
+.evfx.drip{inset:auto;top:0;width:4px;height:0;border-radius:0 0 4px 4px;background:linear-gradient(#5a0008,#b0101c);animation:evDrip 1.8s ease-in forwards}
+@keyframes evDrip{0%{height:0;opacity:1}70%{height:38%;opacity:1}100%{height:44%;opacity:0}}
+.evfx.drop{inset:auto;font-size:44px;line-height:1;transform:translate(-50%,-50%);animation:evDrop .95s cubic-bezier(.3,0,.6,1) forwards;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+@keyframes evDrop{0%{transform:translate(-50%,-420px) rotate(-12deg);opacity:1}70%{transform:translate(-50%,-50%) rotate(4deg)}80%{transform:translate(-50%,-62%) scaleY(.9)}90%{transform:translate(-50%,-50%)}100%{transform:translate(-50%,-50%);opacity:1}}
+.evfx.scan{background:linear-gradient(180deg,transparent 0,rgba(90,255,170,.0) 45%,rgba(120,255,190,.55) 50%,rgba(90,255,170,0) 55%,transparent 100%);background-size:100% 220%;animation:evScan 1.3s linear forwards;mix-blend-mode:screen}
+@keyframes evScan{0%{background-position:0 100%;opacity:1}90%{opacity:1}100%{background-position:0 0;opacity:0}}
+.evfx.fog{background:radial-gradient(ellipse 60% 40% at 30% 50%,rgba(200,205,215,.45),transparent 70%),radial-gradient(ellipse 50% 35% at 75% 40%,rgba(190,195,210,.4),transparent 70%);filter:blur(6px);animation:evFog 2.4s ease-in-out forwards}
+.evfx.fog.f2{animation-name:evFog2;opacity:0}
+@keyframes evFog{0%{opacity:0;transform:translateX(-30%)}40%{opacity:1}100%{opacity:0;transform:translateX(25%)}}
+@keyframes evFog2{0%{opacity:0;transform:translateX(30%) scale(1.2)}50%{opacity:.9}100%{opacity:0;transform:translateX(-20%) scale(1.2)}}
+.evfx.shine{background:linear-gradient(105deg,transparent 35%,rgba(255,220,120,.45) 50%,transparent 65%);background-size:300% 100%;animation:evShine 1.2s ease-out forwards;mix-blend-mode:screen}
+@keyframes evShine{0%{background-position:100% 0}100%{background-position:0 0;opacity:.2}}

@@ -35,6 +35,7 @@ function applyCos() {
   const g = GUN_SKIN[COSSEL.gun]; for (const k of ['wood', 'woodDark', 'metal', 'steel']) for (let i = 0; i < 3; i++) GUNC[k][i] = g[k][i];
   const f = FELT_SKIN[COSSEL.felt]; for (let i = 0; i < 3; i++) { COL.felt[i] = f[0][i]; COL.feltDark[i] = f[1][i]; SHADOW[i] = Math.round(f[0][i] * 0.45); }
   try { SC.cuffs.mesh = propMesh('cuffs').mesh; } catch (e) {}
+  if (typeof iconsReset === 'function') iconsReset(); if (typeof SC !== 'undefined' && SC) SC.tbKey = null;
   const fl = FLASH_SKIN[COSSEL.flash]; for (let i = 0; i < 3; i++) SC.flashC[i] = fl.c[i]; FLASH_HUE = fl.hue.slice();
 }
 
@@ -376,7 +377,7 @@ function loadCine(live, blank, done) {
     if (S.event !== 'normal') {
       const evs = [S.event, S.event2].filter(Boolean);
       L.insertAdjacentHTML('beforeend', `<div class="evban">${evs.length > 1 ? `<small class="dbl">${t('st_double')}</small>` : ''}<i class="evi">${evs.map(e => EV_ICON[e]).join('')}</i><b class="h">${evs.map(e => t('ev_' + e)).join(' + ')}</b>${evs.map(e => `<span>${t('evd_' + e)}</span>`).join('')}</div>`);
-      const ban = L.querySelector('.evban'); sfx('thud');
+      const ban = L.querySelector('.evban'); evs.forEach((e, i) => setTimeout(() => { sfx('e_' + e); eventFx(e, L); }, i * 300));
       anim(ban, [{transform: 'translate(-110%,-50%)'}, {transform: 'translate(0,-50%)'}], 380, {easing: 'cubic-bezier(.2,1.2,.3,1)'});
       if (!await step(tok, evs.length > 1 ? 3000 : 2100)) return;
       anim(ban, [{transform: 'translate(0,-50%)', opacity: 1}, {transform: 'translate(110%,-50%)', opacity: 0}], 300, {easing: 'ease-in'});
@@ -869,7 +870,7 @@ function useItem(name, pid) {
   if (name === 'jammer' && S.jam[op]) { if (hum) addLog('log_jam_on', {p: Math.round(S.jam[op] * 100)}, pid); render(); return {st: 'invalid'}; }
   const free = pid === 1 && pve() && set4('ctrl') && Math.random() < 0.25;
   if (!free) inv[name]--; else addLog('log_free', {it: '#' + name});
-  sfx('item'); if (hum) countUse(name);
+  if (hum) countUse(name);
   hl(['I', pid, name]);
   if (pid === 1 && S.mem) { const mk = {magnifier: 'mag', phone: 'mag', saw: 'saw', smoke: 'heal', pills: 'heal'}[name]; if (mk) S.mem[mk]++; }
   if (pid === 1 && dRule('armorfeed') && S.armor[2] < 3) { S.armor[2]++; addLog('log_rule_armorfeed'); }
@@ -1554,7 +1555,7 @@ function render() {
     const before = prevHand ? prevHand.inv : null;
     const cells = owned.map(x => {
       const isNew = before && (before[x] || 0) < inv[x], fsel = forgeSel.filter(y => y === x).length;
-      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${ICON[x]}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}${sel === x && selN > 1 ? `<span class="fs mn">×${selN}</span>` : ''}</button>`;
+      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${itemIco(x)}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}${sel === x && selN > 1 ? `<span class="fs mn">×${selN}</span>` : ''}</button>`;
     });
     if (owned.length) cells.push(`<button class="it forge ${sel === 'forge' ? 'sel' : ''}" id="forgebtn"><span class="ic">🔥</span><span class="nm">${t('forge')} ${forgeLeft()}</span></button>`);
     $('hand').innerHTML = cells.length ? cells.join('') : `<div class="empty">${esc(t('empty_hand'))}</div>`;

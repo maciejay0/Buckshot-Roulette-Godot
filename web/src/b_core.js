@@ -119,6 +119,7 @@ function sfx(kind) {
       case 'forge': noise(0.5, 'lowpass', 600, 0.6, 1.5, t0); tone(t0 + 0.25, 880, 0.3, 'triangle', 0.18, 1320); return;
       case 'coin': tone(t0, 1568, 0.08, 'square', 0.12); tone(t0 + 0.08, 2093, 0.2, 'square', 0.12); return;
       case 'shimmer': for (let i = 0; i < 5; i++) tone(t0 + i * 0.06, 1200 + i * 300, 0.25, 'sine', 0.08); return;
+      default: if (typeof sfx2 === 'function') sfx2(kind, t0);
     }
   } catch (e) {}
 }
