@@ -151,7 +151,6 @@ function dailyCfg(key) {
   return {key, diff, hpd, fate, talent, rules};
 }
 function showDaily() {
-  hide('ov-menu');
   const key = dayKey(), c = dailyCfg(key), rec = stats.dailies[key] || {tries: 0}, tal = TALENTS.find(x => x.id === c.talent);
   let i = 0;
   show('ov-mode', `<div class="ver h" style="--i:${i++}">📅 ${key}</div><h2 class="h" style="color:var(--gold);--i:${i++}">${t('daily_title')}</h2><p style="--i:${i++}">${t('daily_sub')}</p>
@@ -172,7 +171,6 @@ function showDaily() {
   $('d-back').onclick = () => { hide('ov-mode'); renderMenu(); };
 }
 function showChallenges() {
-  hide('ov-menu');
   const done = CHALLENGES.filter(c => stats.chal[c.id]).length;
   let i = 0;
   show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})}</p>
@@ -233,7 +231,6 @@ function replayLines(e) {
   return out.join('');
 }
 function showStats(view) {
-  hide('ov-menu');
   const tab = tabSel.stats || 'ov', h = store.get(HIST_KEY, []);
   let body = '';
   if (view !== undefined && h[view]) {

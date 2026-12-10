@@ -1,7 +1,6 @@
 /* ---------- v31: main menu split into play / collection / settings; difficulty picked when you start a run ---------- */
 /* run setup: difficulty + twisted, shown before the talent pick for campaign and rule challenges */
 function showSetup(kind, go, chal) {
-  hide('ov-menu');
   const diffs = ['easy', 'normal', 'hard'];
   const head = kind === 'chal' ? `${chal.icon} ${t('ch_' + chal.id)}` : t('m_start');
   const sub = kind === 'chal' ? t('chd_' + chal.id) : t('setup_camp_d');

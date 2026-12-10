@@ -232,6 +232,8 @@ function drawMenu(dt) {
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};
+  MENU.zm = (MENU.zm || 0) + (($('ov-menu').classList.contains('under') ? 1 : 0) - (MENU.zm || 0)) * Math.min(1, dt * 2);
+  if (MENU.zm > 0.001) { const k = 0.24 * MENU.zm * (MENU.zm * (3 - 2 * MENU.zm)); for (let i = 0; i < 3; i++) cam.pos[i] += (cam.tgt[i] - cam.pos[i]) * k; }
   const fade = Math.min(1, MENU.t * 1.5, (7 - MENU.t) * 1.5);
   SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false;
   render3D(c, W, H, [SC.table, SC.lamp, SC.gun.g, B.root], cam, {amb: [0.1, 0.09, 0.1], fog: [3, 6.5], fogC: [4, 3, 3], lights: [
@@ -250,6 +252,7 @@ function scLoop(now) {
   if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
   if (typeof menuMusicTick === 'function') menuMusicTick(menuOn);
+  if (typeof feTick === 'function') feTick();
   if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();
