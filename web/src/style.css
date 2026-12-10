@@ -903,3 +903,17 @@ body.vet .act{min-height:0}
 #info{transition:opacity .8s}
 #info.stale{opacity:.0}
 #boss #hp2{display:none}
+/* v48: QTE panel — tighter header, short description, a framed play area and a glowing timer */
+.qte .qbox{background:linear-gradient(180deg,#1b1613,#110e0c);border-color:#5a4a3c;box-shadow:0 14px 50px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+.qte .qhd{gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.qte .qhd .qi{width:46px;height:46px;display:grid;place-items:center;font-size:28px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#3a2e25,#14100d);border:1px solid #4a3c30}
+.qte .qhd b{font-size:16px;letter-spacing:.04em}
+.qte .qhd small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#b9ae9b;cursor:pointer}
+.qte .qhd small.open{-webkit-line-clamp:unset}
+.qte .qins{font-size:13.5px;padding:6px 10px;border-radius:8px;background:rgba(255,211,107,.07);border:1px solid rgba(255,211,107,.18);color:#ffe6ad}
+.qte.atk .qins{background:rgba(229,56,59,.08);border-color:rgba(229,56,59,.25);color:#ffc4c4}
+.qte .qkb{font-size:11px;opacity:.75}
+.qte .qcv{border:1px solid #4a3c30;box-shadow:0 0 0 3px #0c0a09,0 0 0 4px #2c241e,inset 0 0 20px #000}
+.qte .qtime{height:7px;background:#1d1815;border:1px solid #2e2620;border-radius:4px}
+.qte .qtime i{background:linear-gradient(90deg,#b8862e,#ffd36b);box-shadow:0 0 10px rgba(255,211,107,.6);border-radius:3px}
+.qte.atk .qtime i{background:linear-gradient(90deg,#8e1f22,#ff5a5d);box-shadow:0 0 10px rgba(229,56,59,.6)}

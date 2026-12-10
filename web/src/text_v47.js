@@ -23,3 +23,6 @@ Object.assign(TEXT.ja, {sub: 'v47 · ステージごとのイベント・新イ�
 TEXT.zh.rb_ev_note = '每一关（每场对决）只抽一次事件，这一关的每次装填都按它来，换下一只恶魔时重新抽。第 1 关，以及还没通关过或简单难度的前 2 关，只会出现平静、补给空投、全息瞄准、黄金子弹、回声、以牙还牙这些直观事件。庄家暴走后，这一关同时有两个事件。';
 TEXT.en.rb_ev_note = ' Each stage (duel) rolls one event and every load of that duel uses it; the next demon rolls again. Stage 1 — and stages 1–2 until you clear once, or on Easy — only uses gentle events (Calm, Supply Drop, Holo-Sight, Golden Shell, Echo, Payback). Once the Dealer enrages, the stage has two events at once.';
 TEXT.ja.rb_ev_note = ' イベントはステージ（対戦）ごとに1回抽選され、その対戦の装填すべてに適用。次の悪魔で抽き直し。ステージ1（初クリア前・イージーはステージ1〜2）は分かりやすいイベントのみ。ディーラー暴走後はそのステージに2つのイベント。';
+Object.assign(TEXT.zh, {sub: 'v48 · 恶魔各自的声音、QTE 细化', mg_go: '开始!', mg_ok2: '成功', mg_fail2: '失败', vo_blip: '恶魔语音'});
+Object.assign(TEXT.en, {sub: 'v48 · a voice for each demon, finer QTEs', mg_go: 'GO!', mg_ok2: 'Success', mg_fail2: 'Failed', vo_blip: 'Demon voice'});
+Object.assign(TEXT.ja, {sub: 'v48 · 悪魔ごとの声・QTEの作り込み', mg_go: 'スタート!', mg_ok2: '成功', mg_fail2: '失敗', vo_blip: '悪魔の声'});

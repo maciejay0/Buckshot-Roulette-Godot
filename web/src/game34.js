@@ -11,7 +11,7 @@ const GRID6 = {KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6};
 const key6 = c => digit(c) || GRID6[c] || 0;
 function mgTone(f, d, ty, v) { if (!sound || !actx || SPEED < 0.5) return; try { tone(actx.currentTime, f, d || 0.08, ty || 'triangle', v || 0.2); } catch (e) {} }
 let mgReact = null;
-const mgOk = n => { mgTone(700 + n * 140, 0.07, 'triangle', 0.2); if (mgReact) mgReact(true); }, mgBad = () => { mgTone(150, 0.18, 'sawtooth', 0.18); if (mgReact) mgReact(false); };
+const mgOk = n => { mgTone(700 + n * 140, 0.07, 'triangle', 0.2); if (typeof mgJuice === 'function') mgJuice(true); if (mgReact) mgReact(true); }, mgBad = () => { mgTone(150, 0.18, 'sawtooth', 0.18); if (typeof mgJuice === 'function') mgJuice(false); if (mgReact) mgReact(false); };
 
 /* drawing helpers (logical 300×200) */
 function mgBg(c, a, b) { const g = c.createLinearGradient(0, 0, 0, MGH); g.addColorStop(0, a || '#1f1915'); g.addColorStop(1, b || '#0b0908'); c.fillStyle = g; c.fillRect(0, 0, MGW, MGH); }
@@ -59,8 +59,11 @@ function mgRun(id, h) {
     if (live()) { if (G.step) G.step(g, dt); if (!g.ended && g.e >= g.T) g.end(G.timeout ? G.timeout(g) : 'fail'); }
     bar.style.width = (100 * clampN(1 - Math.max(0, g.ended ? g.endE : g.e) / g.T, 0, 1)) + '%';
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, MGW, MGH);
+    const sk = typeof mgShake === 'function' ? mgShake(g) : null; if (sk) c.setTransform(2, 0, 0, 2, sk[0] * 2, sk[1] * 2);
     G.draw(g, c); mgPops(g, c);
-    if (g.e < 0) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, MGW, MGH); mgTx(c, t('mg_ready'), 150, 100, 30, '#ffd36b', 'center', 900); }
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    if (typeof mgPost === 'function') mgPost(g, c, dt);
+    else if (g.e < 0) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, MGW, MGH); mgTx(c, t('mg_ready'), 150, 100, 30, '#ffd36b', 'center', 900); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -235,7 +238,7 @@ MG.dodge = {
       if (dt <= 0 && dt > -320) { const k = -dt / 320; c.fillStyle = `rgba(207,232,255,${1 - k})`; for (let j = 0; j < 7; j++) { const a = j * 0.9; c.fillRect(x + Math.cos(a) * 30 * k, 184 - Math.abs(Math.sin(a)) * 26 * k, 3, 3); } }
     }
     const hurt = g.e - g.hurt < 300;
-    mgEm(c, hurt ? '😣' : '🧍', g.px, 168, 34);
+    if (typeof mgPerson === 'function') mgPerson(c, g.px, 186, 40, {hurt, look: -1}); else mgEm(c, hurt ? '😣' : '🧍', g.px, 168, 34);
     if (hurt) { c.fillStyle = 'rgba(229,56,59,.25)'; c.fillRect(0, 0, MGW, MGH); }
     mgTx(c, '💔 ' + g.hits, 12, 14, 13, '#ff9a9a', 'left');
   }
@@ -338,10 +341,8 @@ MG.knives = {
     const air = this.air(g), duck = !air && this.ducking(g), hy = air ? Math.sin(Math.PI * (g.e - g.jump) / 540) * 50 : 0, X = 62, foot = 178 - hy, hurt = g.e - g.hurt < 300;
     c.strokeStyle = hurt ? '#ff6b6b' : '#eadfca'; c.lineWidth = 4; c.lineCap = 'round';
     const H = duck ? 30 : 56, head = foot - H;
-    c.beginPath(); c.arc(X, head + 7, 7, 0, 7); c.stroke();
-    c.beginPath(); c.moveTo(X, head + 14); c.lineTo(X, foot - (duck ? 10 : 22)); c.stroke();
-    c.beginPath(); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X - 8, foot); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X + 8, foot); c.stroke();
-    c.beginPath(); c.moveTo(X - 10, head + 22); c.lineTo(X + 10, head + 22); c.stroke();
+    if (typeof mgPerson === 'function') mgPerson(c, X, foot, H, {duck, hurt: g.e - (g.hurt || -1e9) < 300, face: 1});
+    else { c.beginPath(); c.arc(X, head + 7, 7, 0, 7); c.stroke(); }
     for (const n of g.kn) {
       const p = (g.e - n.t0) / g.fly, y = n.hi ? 128 : 166;
       if (p < 0 && p > -0.35) { c.globalAlpha = 0.5 + 0.5 * Math.sin(g.e / 40); mgTx(c, '!', 290, y, 16, '#ff6b6b'); c.globalAlpha = 1; }
@@ -554,8 +555,8 @@ MG.slap = {
       let [x, y] = this.hpos(g, h); const [vx, vy] = this.V[h.d];
       if (h.st === 1) { const k = (g.e - h.at) / 220; x += vx * k * 80; y += vy * k * 60; }
       const ex = 150 + vx * 170, ey = 100 + vy * 120;
-      c.strokeStyle = '#3b2f45'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke();
-      mgEm(c, '🖐', x, y, 26, [Math.PI / 2, Math.PI, -Math.PI / 2, 0][h.d]);
+      if (typeof mgClaw === 'function') mgClaw(c, ex, ey, x, y, h.st === 1);
+      else { c.strokeStyle = '#3b2f45'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); mgEm(c, '🖐', x, y, 26, [Math.PI / 2, Math.PI, -Math.PI / 2, 0][h.d]); }
     }
     mgTx(c, '✗ ' + g.miss, 288, 14, 13, '#ff9a9a', 'right');
   }
