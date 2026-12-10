@@ -673,6 +673,95 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
   .mitem{min-height:40px;padding-top:4px;padding-bottom:4px}.mitem.main{min-height:46px}.mitem .mic{width:28px;height:28px}.mtx b{font-size:15px}.mitem.main .mtx b{font-size:17px}.mcats button{min-height:38px}.mpanel{gap:6px;padding-bottom:8px}.mlist{gap:4px}
 }
 @media (prefers-reduced-motion:reduce){.memb .cyl,.mtitle.gl::before,.mtitle.gl::after{animation:none}}
+
+/* ===== v44: screens after "start" share the menu's look ===== */
+#ov-menu.under .mtop,#ov-menu.under .mpanel,#ov-menu.under .mplate,#ov-menu.under .mver,#ov-menu.under .mpress{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#ov-menu .mpanel,#ov-menu .mplate,#ov-menu .mver{transition:opacity .35s}
+body.feon .ov.show:not(#ov-menu):not(.fetop){opacity:0;pointer-events:none}
+body.feon .ov.show:not(#ov-menu){background:linear-gradient(180deg,rgba(4,3,3,.5) 0%,rgba(4,3,3,.78) 30%,rgba(4,3,3,.9) 100%);animation:fade .35s}
+.ov.fe{gap:10px}
+.festeps{display:flex;align-items:center;gap:6px;font-size:11px;color:#6f675b;letter-spacing:.08em;margin:2px 0 4px;flex-wrap:nowrap}
+.festeps span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.festeps i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1px solid #4a4238;font-size:10px;font-family:Oswald,system-ui,sans-serif}
+.festeps b{display:block;width:14px;height:1px;background:#3f382f}
+.festeps .done{color:#a8956a}.festeps .done i{border-color:#8a7440;color:#e9c46a;background:rgba(233,196,106,.1)}
+.festeps .cur{color:#f1e3c8}.festeps .cur i{border-color:var(--live);background:var(--live);color:#fff;box-shadow:0 0 10px rgba(229,56,59,.6)}
+.ov h2.fetitle::before,.ov h2.fetitle::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#b8822e)}.ov h2.fetitle::after{background:linear-gradient(90deg,#b8822e,transparent)}
+.ov h2.fetitle,.ov.fe h2{font-size:30px;font-weight:900;letter-spacing:.08em;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#fff1dc 0%,#f0c98a 45%,#b8822e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #1a1005) drop-shadow(0 0 14px rgba(233,196,106,.25))}
+.ov.fe h2::before,.ov.fe h2::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#b8822e)}
+.ov.fe h2::after{background:linear-gradient(90deg,#b8822e,transparent)}
+#ov-fate.fe h2{background-image:linear-gradient(180deg,#f6eaff 0%,#d6b4ff 50%,#7d4fbf 100%);filter:drop-shadow(0 2px 0 #12061f) drop-shadow(0 0 14px rgba(177,92,255,.3))}
+.ov.fe>p{font-size:13px;color:#a89f8e;letter-spacing:.02em}
+.ov.fe .msec{letter-spacing:.24em;color:#8a7a5a;font-size:11px;display:flex;align-items:center;gap:8px}
+.ov.fe .msec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#3a3229,transparent)}
+.feback{align-self:flex-start;order:-1;border:0!important;background:none!important;color:#8f877a!important;font-size:13px;padding:4px 2px!important;min-height:30px!important;letter-spacing:.08em}
+.feback::before{content:"‹ ";font-size:16px}
+.feback:hover,.feback:focus-visible{color:var(--gold)!important;outline:none}
+
+/* cards everywhere: dark plates, round medallion, gold accent on focus */
+.card{border-radius:4px;border:1px solid rgba(255,255,255,.07);border-left:2px solid #4a3f2e;background:linear-gradient(90deg,rgba(32,27,23,.95),rgba(17,14,12,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 16px rgba(0,0,0,.35);transition:transform .16s,border-color .16s,background .16s,opacity .2s;padding:12px 14px 12px 12px}
+.card .ci{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.06),rgba(0,0,0,.45));border:1px solid #4a3f2e;box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+.card b{letter-spacing:.04em}
+.card:hover,.card:focus-visible{outline:none;border-color:rgba(233,196,106,.35);border-left-color:var(--gold);background:linear-gradient(90deg,rgba(58,44,26,.95),rgba(22,18,15,.92));transform:translateX(3px)}
+.card:active{transform:translateX(3px) scale(.985)}
+.card.r2{border-left-color:#8a63c9;background:linear-gradient(90deg,rgba(38,28,54,.95),rgba(18,15,20,.92))}.card.r2 .ci{border-color:#6a4f9a}
+.card.r3{border-left-color:var(--gold);border-color:rgba(212,167,44,.45);background:linear-gradient(90deg,rgba(56,42,12,.96),rgba(20,17,12,.92))}.card.r3 .ci{border-color:#d4a72c;box-shadow:0 0 12px rgba(233,196,106,.35)}
+.card.fate{border-left-color:#9a6ad6;background:linear-gradient(90deg,rgba(34,22,46,.95),rgba(16,13,18,.92))}.card.fate .ci{border-color:#5d3f85;background:radial-gradient(circle,rgba(177,92,255,.18),rgba(0,0,0,.5))}
+.card.curse{border-left-color:#c23a4a;background:linear-gradient(90deg,rgba(50,16,20,.95),rgba(18,13,14,.92))}.card.curse .ci{border-color:#7a2430}
+.card.node.n-elite{border-left-color:#c23a3a}.card.node.n-battle{border-left-color:#b8822e}.card.node.n-mystery{border-left-color:#7d4fbf}
+.card.done{border-left-color:var(--good)}
+.card:disabled:hover{transform:none}
+/* pick: the chosen card locks in, the others fall away */
+.ov.fepick .card:not(.picked){animation:none!important;opacity:.18;transform:translateX(-10px);pointer-events:none}
+.card.picked{border-color:rgba(233,196,106,.8)!important;border-left-color:var(--gold)!important;animation:pickp .33s ease-out;box-shadow:0 0 0 1px rgba(233,196,106,.5),0 0 26px rgba(233,196,106,.35)}
+.card.picked .ci{border-color:var(--gold);box-shadow:0 0 14px rgba(233,196,106,.6)}
+@keyframes pickp{0%{transform:translateX(3px) scale(1)}30%{transform:translateX(6px) scale(1.03)}100%{transform:translateX(6px) scale(1.01)}}
+.ov.fe.show .card{animation:min .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 70ms + .12s)}
+.ov.fe.show .card.picked{animation:pickp .33s ease-out}
+
+/* setup screen */
+#ov-mode.fe .seg{border:0;gap:6px;border-radius:0;overflow:visible}
+#ov-mode.fe .seg button{border:1px solid rgba(255,255,255,.08)!important;border-radius:4px;background:rgba(18,15,13,.85);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:62px;color:#9b917f;letter-spacing:.1em}
+#ov-mode.fe .seg button.on{background:linear-gradient(180deg,rgba(90,18,20,.9),rgba(34,10,10,.9));border-color:rgba(229,56,59,.6)!important;color:#ffe2d6;box-shadow:0 0 16px rgba(229,56,59,.25)}
+.dpip{display:flex;gap:2px}.dpip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dpip svg circle{fill:currentColor}
+.dpip svg.o{opacity:.2}
+#ov-mode.fe .seg button.on .dpip svg:not(.o){color:#ff6b6b}
+#ov-mode.fe .tog{width:min(100%,380px);border-radius:4px;border:1px solid rgba(255,255,255,.07);border-left:2px solid #3b332b;background:rgba(18,15,13,.85);color:#cfc5b0;padding:9px 12px;min-height:0;flex-direction:row-reverse}
+#ov-mode.fe .tog b{font-size:14px;color:#e9e0cc}
+#ov-mode.fe .tog small{font-size:11.5px;line-height:1.4}
+#ov-mode.fe .tog .bx{width:38px;height:22px;border-radius:11px;border:1px solid #4a4238;background:#0d0b0a;position:relative;font-size:0;flex:none}
+#ov-mode.fe .tog .bx::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#5d554b;transition:transform .18s,background .18s}
+#ov-mode.fe .tog.on{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(48,38,22,.9),rgba(18,15,13,.85))}
+#ov-mode.fe .tog.on .bx{border-color:#8a7440;background:rgba(233,196,106,.18)}
+#ov-mode.fe .tog.on .bx::after{transform:translateX(16px);background:var(--gold)}
+#ov-mode.fe #m-tw.on{border-left-color:#c23a4a;background:linear-gradient(90deg,rgba(60,16,22,.9),rgba(18,13,14,.85))}
+#ov-mode.fe #m-tw.on .bx{border-color:#8a2a2c;background:rgba(229,56,59,.2)}#ov-mode.fe #m-tw.on .bx::after{background:#ff6b6b}
+#ov-mode.fe .sysp .chip{border-radius:4px}
+.fego{position:sticky;bottom:0;z-index:3;width:min(100%,380px);min-height:64px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:4px;border:1px solid rgba(229,56,59,.5);background:linear-gradient(180deg,rgba(120,22,24,.97),rgba(44,10,10,.97));color:#ffe2d6;box-shadow:0 -12px 24px rgba(4,3,3,.9),0 0 22px rgba(229,56,59,.25);margin-top:6px}
+.fego{font-size:19px;font-weight:800;letter-spacing:.12em}
+.fego span{font-size:20px;font-weight:800;letter-spacing:.14em;text-shadow:0 0 12px rgba(229,56,59,.6)}
+.fego small{font-size:11px;color:#e8a8a0;letter-spacing:.08em}
+.fego:hover,.fego:focus-visible{outline:none;border-color:#ff8a8a;background:linear-gradient(180deg,rgba(150,26,28,.98),rgba(54,12,12,.98))}
+.fego:active{transform:scale(.985)}
+
+/* curtain from the last pick to the table */
+#fewipe{position:fixed;inset:0;z-index:300;pointer-events:none;display:none}
+#fewipe.show{display:block;pointer-events:auto}
+#fewipe i{position:absolute;left:0;right:0;height:50.5%;background:#050404;transition:transform .5s cubic-bezier(.7,0,.3,1)}
+#fewipe i:first-child{top:0;transform:translateY(-100%);border-bottom:1px solid #3a1214;box-shadow:0 2px 30px rgba(229,56,59,.25)}
+#fewipe i:nth-child(2){bottom:0;transform:translateY(100%);border-top:1px solid #3a1214;box-shadow:0 -2px 30px rgba(229,56,59,.25)}
+#fewipe.show i{transform:none}
+#fewipe.show.open i:first-child{transform:translateY(-100%)}#fewipe.show.open i:nth-child(2){transform:translateY(100%)}
+#fewipe b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#d9c08a;letter-spacing:.5em;font-size:14px;opacity:0;transition:opacity .2s .25s}
+#fewipe.show b{opacity:1}#fewipe.show.open b{opacity:0;transition-delay:0s}
+
+/* landscape: screens over the menu keep the left column, the demon stays on the right */
+@media (orientation:landscape) and (min-width:640px){
+  body.feon .ov.show:not(#ov-menu){align-items:flex-start;padding-left:max(4vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(4,3,3,.95) 0%,rgba(4,3,3,.88) 38%,rgba(4,3,3,.35) 62%,rgba(4,3,3,.15) 100%)}
+  body.feon .ov.show:not(#ov-menu)>*{max-width:min(460px,46vw)}
+  body.feon .ov.show:not(#ov-menu) .card,body.feon .ov.show:not(#ov-menu) .fego,body.feon .ov.show:not(#ov-menu) .tog,body.feon .ov.show:not(#ov-menu) .seg,body.feon .ov.show:not(#ov-menu) .msec,body.feon .ov.show:not(#ov-menu) .hint{width:min(460px,46vw)}
+  body.feon .ov.show:not(#ov-menu)>p,body.feon .ov.show:not(#ov-menu) .hint{text-align:left}
+}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -749,7 +838,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v43';
+const VERSION = 'v44';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -3289,6 +3378,22 @@ Object.assign(TEXT.ja, {
     '設定の省電力モードで古いスマホも快適に。'
   ]
 });
+/* v44 run-setup screens */
+Object.assign(TEXT.zh, {
+  sub: 'v44 · 开局界面统一',
+  fe_step: '第 {n}/{m} 步', fe_s_diff: '难度', fe_s_talent: '天赋', fe_s_fate: '命运', fe_s_gun: '改装',
+  fe_next_camp: '下一步：选择天赋', fe_next_chal: '下一步：选择天赋', fe_table: '入 座'
+});
+Object.assign(TEXT.en, {
+  sub: 'v44 · run setup restyled',
+  fe_step: 'Step {n} of {m}', fe_s_diff: 'Difficulty', fe_s_talent: 'Talent', fe_s_fate: 'Fate', fe_s_gun: 'Gun',
+  fe_next_camp: 'Next: pick a talent', fe_next_chal: 'Next: pick a talent', fe_table: 'TAKE YOUR SEAT'
+});
+Object.assign(TEXT.ja, {
+  sub: 'v44 · 開始画面を統一',
+  fe_step: 'ステップ {n}/{m}', fe_s_diff: '難易度', fe_s_talent: '才能', fe_s_fate: '運命', fe_s_gun: '改造',
+  fe_next_camp: '次：才能を選ぶ', fe_next_chal: '次：才能を選ぶ', fe_table: '着 席'
+});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -4340,6 +4445,8 @@ function drawMenu(dt) {
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};
+  MENU.zm = (MENU.zm || 0) + (($('ov-menu').classList.contains('under') ? 1 : 0) - (MENU.zm || 0)) * Math.min(1, dt * 2);
+  if (MENU.zm > 0.001) { const k = 0.24 * MENU.zm * (MENU.zm * (3 - 2 * MENU.zm)); for (let i = 0; i < 3; i++) cam.pos[i] += (cam.tgt[i] - cam.pos[i]) * k; }
   const fade = Math.min(1, MENU.t * 1.5, (7 - MENU.t) * 1.5);
   SC.gun.g.pos = GUN_REST.pos.slice(); SC.gun.g.rot = GUN_REST.rot.slice(); SC.gun.hands.vis = false;
   render3D(c, W, H, [SC.table, SC.lamp, SC.gun.g, B.root], cam, {amb: [0.1, 0.09, 0.1], fog: [3, 6.5], fogC: [4, 3, 3], lights: [
@@ -4358,6 +4465,7 @@ function scLoop(now) {
   if (now - SC.last < (LOWPOWER ? (menuOn ? 100 : 33) : 28)) return;
   const dt = Math.min(0.05, (now - SC.last) / 1000); SC.last = now; SC.t += dt;
   if (typeof menuMusicTick === 'function') menuMusicTick(menuOn);
+  if (typeof feTick === 'function') feTick();
   if (menuOn) { drawMenu(dt); return; }
   if (!S || $('cine').classList.contains('show')) return;
   updateScene(dt); drawScene();
@@ -4886,7 +4994,6 @@ function showCos() {
   bindClose('ov-cos');
 }
 function showTalents() {
-  hide('ov-menu');
   show('ov-talent', `<h2 class="h">${t('talent_title')}</h2><p>${t('talent_sub')}</p>
     ${TALENTS.map(x => `<button class="card" data-t="${x.id}"><span class="ci">${x.icon}</span><span><b>${t('t_' + x.id)}</b><span>${t('td_' + x.id)}</span><br>${tagChip(TALENT_TAG[x.id], ' +1')}</span></button>`).join('')}
     <button class="chip" id="t-back">${t('menu')}</button>`);
@@ -6384,7 +6491,6 @@ function qteRules() {
 /* ---------- v31: main menu split into play / collection / settings; difficulty picked when you start a run ---------- */
 /* run setup: difficulty + twisted, shown before the talent pick for campaign and rule challenges */
 function showSetup(kind, go, chal) {
-  hide('ov-menu');
   const diffs = ['easy', 'normal', 'hard'];
   const head = kind === 'chal' ? `${chal.icon} ${t('ch_' + chal.id)}` : t('m_start');
   const sub = kind === 'chal' ? t('chd_' + chal.id) : t('setup_camp_d');
@@ -8669,6 +8775,102 @@ function menuOverlay(c, W, H, t) {
   if (!LOWPOWER) { c.globalCompositeOperation = 'overlay'; c.translate(Math.random() * 128 | 0, Math.random() * 128 | 0); c.fillStyle = MGRAIN; c.fillRect(-128, -128, W + 128, H + 128); }
   c.restore();
 }
+/* ---------- v44: the screens after "start" keep the main menu's look ----------
+   the 3D scene stays behind the pre-run screens (menu panel fades out, camera eases in), a step bar shows where you are
+   in run setup, cards share the menu's plates / medallions / focus states, picking a card plays a short "lock-in"
+   animation and sound, and a curtain wipe carries you from the last pick to the table */
+const FE_ANIM = !navigator.webdriver && !BOT;
+
+function feOn() { return $('ov-menu').classList.contains('show'); }
+/* called every frame from the scene loop: dim the menu when something sits on top of it */
+let FE_LAST = null;
+function feTick() {
+  const m = $('ov-menu'), on = m.classList.contains('show');
+  if (!on) { const o = [...document.querySelectorAll('.ov.show')].pop(); if (o && o.querySelector('h2:not(.fetitle)')) feDecorate(o.id, null, null, true); }
+  const top = on ? [...document.querySelectorAll('.ov.show')].filter(o => o !== m).pop() || null : null;
+  if (top && top.querySelector('h2:not(.fetitle)')) feDecorate(top.id);
+  if (top === FE_LAST) return;
+  if (FE_LAST) FE_LAST.classList.remove('fetop'); if (top) top.classList.add('fetop'); FE_LAST = top;
+  m.classList.toggle('under', !!top);
+  document.body.classList.toggle('feon', !!top);
+}
+
+/* step bar for run setup */
+function feSteps(cur, kind) {
+  if (!feOn() || !cur) return '';
+  let st;
+  if (kind === 'camp') { const c = sysCfg(); st = ['diff', 'talent'].concat(c.fate ? ['fate'] : [], c.gun ? ['gun'] : []); }
+  else if (kind === 'chal') st = ['diff', 'talent', 'fate', 'gun'];
+  else return '';
+  const i = st.indexOf(cur); if (i < 0) return '';
+  return `<div class="festeps" aria-label="${t('fe_step', {n: i + 1, m: st.length})}">${st.map((s, j) => `<span class="${j < i ? 'done' : j === i ? 'cur' : ''}"><i>${j < i ? '✓' : j + 1}</i>${t('fe_s_' + s)}</span>`).join('<b></b>')}</div>`;
+}
+function feDecorate(id, step, kind, inRun) {
+  const ov = $(id); if (!ov || (!inRun && !feOn())) return;
+  if (!inRun) ov.classList.add('fe');
+  const h = ov.querySelector('h2'); if (h && !ov.querySelector('.festeps')) h.insertAdjacentHTML('beforebegin', feSteps(step, kind));
+  if (h) { h.removeAttribute('style'); h.classList.add('fetitle'); h.textContent = h.textContent.replace(/^[^\p{L}\p{N}]+/u, ''); }
+  ov.querySelectorAll(':scope>#d-go').forEach(b => b.classList.add('fego'));
+  ov.querySelectorAll(':scope>#hub-back,:scope>#d-back,:scope>#c-back,:scope>#st-back,:scope>#t-back,:scope>#su-back').forEach(b => b.classList.add('feback'));
+  ov.querySelectorAll('.card').forEach((c, n) => c.style.setProperty('--n', n));
+}
+/* keep the dimming in step with overlays opening and closing (not a frame late) */
+const _feShow = show, _feHide = hide;
+show = function (id, html) { _feShow(id, html); feTick(); };
+hide = function (id) { _feHide(id); feTick(); };
+const runKind = () => (runCfg && runCfg.kind) || 'camp';
+
+/* the setup screen: difficulty plates with skull pips, a sticky start button, back as a top-left link */
+const _showSetup = showSetup;
+showSetup = function (kind, go, chal) {
+  _showSetup(kind, go, chal);
+  if (!feOn()) return;
+  const ov = $('ov-mode'); feDecorate('ov-mode', 'diff', kind);
+  ov.querySelectorAll('[data-diff]').forEach(b => { const n = {easy: 1, normal: 2, hard: 3}[b.dataset.diff]; const sk = o => `<svg viewBox="0 0 24 24" class="${o}" aria-hidden="true">${MI.skull}</svg>`; b.innerHTML = `<span class="dpip">${sk('').repeat(n)}${sk('o').repeat(3 - n)}</span>${b.innerHTML}`; });
+  const go1 = $('su-go'); go1.classList.add('fego'); go1.innerHTML = `<span>${go1.textContent.replace(/^[^\p{L}\p{N}]+/u, '')}</span><small>${t('fe_next_' + (kind === 'camp' ? 'camp' : 'chal'))}</small>`;
+  $('su-back').classList.add('feback');
+};
+const _showTalents = showTalents;
+showTalents = function () { _showTalents(); feDecorate('ov-talent', 'talent', runKind()); const b = $('t-back'); if (b && feOn()) b.classList.add('feback'); };
+const _showFates = showFates;
+showFates = function (talent, cb) { _showFates(talent, cb); if (!cb) feDecorate('ov-fate', 'fate', runKind()); };
+const _showGunMods = showGunMods;
+showGunMods = function (cb) { _showGunMods(cb); feDecorate('ov-gun', 'gun', runKind()); };
+
+/* hover / focus tick on cards, like the menu */
+let FE_HOV = null;
+document.addEventListener('pointerover', e => {
+  const c = e.target.closest && e.target.closest('.ov.show .card:not([disabled]),.ov.show .fego');
+  if (c === FE_HOV) return; FE_HOV = c;
+  if (c && matchMedia('(hover:hover)').matches && actx && actx.state === 'running') sfx('m_hover');
+});
+
+/* picking a card: the chosen one locks in, the rest fall away, then its own handler runs */
+document.addEventListener('click', e => {
+  if (!FE_ANIM || SPEED < 0.5) return;
+  const c = e.target.closest && e.target.closest('.ov.show button.card');
+  if (!c || c.disabled || c.__fePass) return;
+  const ov = c.closest('.ov'); if (!ov || ov.classList.contains('fepick') || !c.onclick) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  ov.classList.add('fepick'); c.classList.add('picked'); sfx('m_pick');
+  setTimeout(() => { ov.classList.remove('fepick'); c.classList.remove('picked'); c.__fePass = true; c.click(); c.__fePass = false; }, 330);
+}, true);
+
+/* curtain wipe from the last setup pick into the run */
+const _newRun = newRun;
+newRun = function (...a) {
+  if (!FE_ANIM || !feOn()) return _newRun(...a);
+  const w = $('fewipe') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'fewipe', innerHTML: '<i></i><i></i><b class="h"></b>'}));
+  w.querySelector('b').textContent = t('fe_table');
+  w.classList.remove('open'); w.classList.add('show'); sfx('m_wipe');
+  setTimeout(() => { _newRun(...a); w.classList.add('open'); setTimeout(() => w.classList.remove('show', 'open'), 700); }, 520);
+};
+
+Object.assign(SFX2, {
+  m_pick: t => { sN(t, 0.05, 'lowpass', 2500, 900, 0.5); sO(t, 'sine', 160, 60, 0.18, 0.5); sO(t + 0.02, 'triangle', 1320, 1320, 0.12, 0.12, {rev: 0.4}); sO(t + 0.07, 'triangle', 1760, 1760, 0.14, 0.09, {rev: 0.5}); },
+  m_wipe: t => { sN(t, 0.45, 'bandpass', 400, 1800, 0.35, {q: 1.5}); sO(t + 0.42, 'sine', 90, 38, 0.5, 0.7, {rev: 0.4}); sN(t + 0.42, 0.08, 'lowpass', 1200, 300, 0.5); }
+});
+SFX_TRIM.m_pick = 1; SFX_TRIM.m_wipe = 1;
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));
@@ -8822,7 +9024,6 @@ function dailyCfg(key) {
   return {key, diff, hpd, fate, talent, rules};
 }
 function showDaily() {
-  hide('ov-menu');
   const key = dayKey(), c = dailyCfg(key), rec = stats.dailies[key] || {tries: 0}, tal = TALENTS.find(x => x.id === c.talent);
   let i = 0;
   show('ov-mode', `<div class="ver h" style="--i:${i++}">📅 ${key}</div><h2 class="h" style="color:var(--gold);--i:${i++}">${t('daily_title')}</h2><p style="--i:${i++}">${t('daily_sub')}</p>
@@ -8843,7 +9044,6 @@ function showDaily() {
   $('d-back').onclick = () => { hide('ov-mode'); renderMenu(); };
 }
 function showChallenges() {
-  hide('ov-menu');
   const done = CHALLENGES.filter(c => stats.chal[c.id]).length;
   let i = 0;
   show('ov-mode', `<h2 class="h" style="color:var(--gold);--i:${i++}">🎯 ${t('chal_title')}</h2><p style="--i:${i++}">${t('chal_sub')}</p><p class="stats" style="--i:${i++}">${t('chal_prog', {n: done, m: CHALLENGES.length})}</p>
@@ -8904,7 +9104,6 @@ function replayLines(e) {
   return out.join('');
 }
 function showStats(view) {
-  hide('ov-menu');
   const tab = tabSel.stats || 'ov', h = store.get(HIST_KEY, []);
   let body = '';
   if (view !== undefined && h[view]) {

@@ -262,7 +262,6 @@ function showCos() {
   bindClose('ov-cos');
 }
 function showTalents() {
-  hide('ov-menu');
   show('ov-talent', `<h2 class="h">${t('talent_title')}</h2><p>${t('talent_sub')}</p>
     ${TALENTS.map(x => `<button class="card" data-t="${x.id}"><span class="ci">${x.icon}</span><span><b>${t('t_' + x.id)}</b><span>${t('td_' + x.id)}</span><br>${tagChip(TALENT_TAG[x.id], ' +1')}</span></button>`).join('')}
     <button class="chip" id="t-back">${t('menu')}</button>`);
