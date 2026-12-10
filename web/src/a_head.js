@@ -9,7 +9,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v46';
+const VERSION = 'v47';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -36,8 +36,9 @@ const BOSSES = {
 };
 const BOSS_IDS = ['butcher','gambler','doctor','tactician','digger','collector','dealer','mimic','pale'];
 const BOSS_POOL = ['butcher','gambler','doctor','tactician','digger','collector'];
-const EVENTS = [['normal',30],['overheat',8],['blood',8],['supply',8],['vision',8],['fog',6],['golden',9],['swap',6],['stakes',7],['misfire',7],['echo',8],['ammo',7]];
-const EV_ICON = {ammo:'💥',normal:'🌙',overheat:'🔥',blood:'🩸',supply:'📦',vision:'👁️',fog:'🌫️',golden:'⭐',swap:'🎁',stakes:'💰',misfire:'⚙️',echo:'🔔'};
+/* v47: fog retired (it only hid a number); bomb, thieves and payback added */
+const EVENTS = [['normal',24],['overheat',8],['blood',6],['supply',8],['vision',8],['golden',9],['swap',6],['stakes',5],['misfire',7],['echo',8],['ammo',7],['bomb',8],['thieves',8],['payback',8]];
+const EV_ICON = {bomb:'💣',thieves:'🦝',payback:'🩹',ammo:'💥',normal:'🌙',overheat:'🔥',blood:'🩸',supply:'📦',vision:'👁️',fog:'🌫️',golden:'⭐',swap:'🎁',stakes:'💰',misfire:'⚙️',echo:'🔔'};
 const ITEM_SKIN_NEED = 12;
 /* ---------- v29 data ---------- */
 const AMMO = {burst: '💥', pierce: '🗡️', freeze: '❄️', poison: '☠️', hex: '🕸️'};
@@ -57,8 +58,8 @@ const CHALLENGES = [
   {id: 'feast', icon: '🍖', rules: {bossItem: 1}}
 ];
 const DAILY_RULES = ['noheal', 'nointel', 'double', 'cursed', 'feast', 'ban'];
-const GENTLE_EV = ['normal','supply','vision','golden','echo'];
-const EV_COMBOS = [['stakes','fog'],['overheat','blood'],['golden','stakes'],['echo','misfire'],['vision','stakes'],['overheat','fog']];
+const GENTLE_EV = ['normal','supply','vision','golden','echo','payback'];
+const EV_COMBOS = [['stakes','bomb'],['overheat','blood'],['golden','stakes'],['echo','misfire'],['vision','stakes'],['thieves','payback'],['overheat','bomb']];
 
 /* ---------- relics: r 1 common(blue) · 2 rare(purple) · 4 hybrid(gold) · 3 legendary(red) ---------- */
 const TAGS = {fire:{icon:'🔥',col:'#ff7a52'}, intel:{icon:'👁',col:'#5fb6ee'}, luck:{icon:'🎲',col:'#c38bff'}, tank:{icon:'🛡',col:'#5fd38a'}, ctrl:{icon:'🧰',col:'#e9c46a'}};
