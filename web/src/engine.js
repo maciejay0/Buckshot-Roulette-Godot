@@ -62,6 +62,92 @@ function gDisc(rx, ry, n, rings) {
 }
 function gQuad(w, h) { return {v: [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], t: [[0, 1, 2], [0, 2, 3]], ref: 'two'}; }
 const mesh = () => ({v: [], t: []});
+/* v41: a flat grid in the XZ plane (two-sided), for big surfaces that need lighting falloff and a texture without distortion */
+function gGrid(w, d, nx, nz) {
+  const v = [], t = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) v.push([-w / 2 + w * i / nx, 0, -d / 2 + d * j / nz]);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 2, e = a + nx + 1; t.push([a, e, c], [a, c, b]); }
+  return {v, t, ref: 'two'};
+}
+/* ---- v41: detail textures ----
+   grey-centred procedural images (128 = no change), blended over the already lit colour with soft-light,
+   so lighting, fog and tints stay exactly as before and the texture only adds grain. A textured triangle carries
+   t[7] = {k: texture, s: px per unit, o: [u, v] offset, a: strength}; uv is a planar projection of its mesh-space
+   vertices onto the plane its normal faces most. */
+const TEXDEF = {}, TEXC = {}, TEXPAT = new WeakMap();
+/* the grey image becomes white/black specks with alpha, drawn source-over: much cheaper than a blend mode */
+function texAlpha(cv) {
+  const c = cv.getContext('2d'), im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const v = d[i] - 128; d[i] = d[i + 1] = d[i + 2] = v > 0 ? 255 : 0; d[i + 3] = Math.min(255, Math.abs(v) * 2.2); }
+  c.putImageData(im, 0, 0); return cv;
+}
+const texImg = k => TEXC[k] || (TEXC[k] = texAlpha(TEXDEF[k]()));
+function texPat(ctx, k) { let m = TEXPAT.get(ctx); if (!m) TEXPAT.set(ctx, m = {}); return m[k] || (m[k] = ctx.createPattern(texImg(k), 'repeat')); }
+function texFrom(m, from, spec) { for (let i = from; i < m.t.length; i++) m.t[i][7] = spec; return m; }
+function addT(m, g, xf, col, spec, em) { const i0 = m.t.length; add(m, g, xf, col, em); return texFrom(m, i0, spec); }
+/* texture-only triangles: no colour of their own, just the texture laid over whatever was drawn beneath (keep few of these: each costs a clip) */
+function addTexOnly(m, g, xf, spec) { return addT(m, g, xf, [0, 0, 0], Object.assign({only: true}, spec)); }
+function texUV(t, mv) {
+  const P = mv[t[0]], Q = mv[t[1]], R = mv[t[2]], n = V3.cross(V3.sub(Q, P), V3.sub(R, P));
+  const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+  const [i, j] = ay >= ax && ay >= az ? [0, 2] : ax >= az ? [2, 1] : [0, 1];
+  const sp = t[7], s = sp.s, o = sp.o || [0, 0], sj = j === 1 ? -s : s;
+  if (sp.rot) return [P[j] * sj + o[0], P[i] * s + o[1], Q[j] * sj + o[0], Q[i] * s + o[1], R[j] * sj + o[0], R[i] * s + o[1]];
+  if (sp.sw && i === 0 && j === 2) return [P[2] * s + o[0], P[0] * s + o[1], Q[2] * s + o[0], Q[0] * s + o[1], R[2] * s + o[0], R[0] * s + o[1]];
+  return [P[i] * s + o[0], P[j] * sj + o[1], Q[i] * s + o[0], Q[j] * sj + o[1], R[i] * s + o[0], R[j] * sj + o[1]];
+}
+function drawTex(ctx, p, x) {
+  const q = x.uv, du1 = q[2] - q[0], dv1 = q[3] - q[1], du2 = q[4] - q[0], dv2 = q[5] - q[1], det = du1 * dv2 - du2 * dv1;
+  if (Math.abs(det) < 1e-6) return;
+  const dx1 = p[2] - p[0], dy1 = p[3] - p[1], dx2 = p[4] - p[0], dy2 = p[5] - p[1];
+  const a = (dx1 * dv2 - dx2 * dv1) / det, c = (du1 * dx2 - du2 * dx1) / det, b = (dy1 * dv2 - dy2 * dv1) / det, d = (du1 * dy2 - du2 * dy1) / det;
+  const e = p[0] - a * q[0] - c * q[1], f = p[1] - b * q[0] - d * q[1];
+  ctx.save(); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.closePath(); ctx.clip();
+  ctx.transform(a, b, c, d, e, f); ctx.globalAlpha = x.a; ctx.fillStyle = texPat(ctx, x.k);
+  const um = Math.min(q[0], q[2], q[4]), vm = Math.min(q[1], q[3], q[5]);
+  ctx.fillRect(um - 1, vm - 1, Math.max(q[0], q[2], q[4]) - um + 2, Math.max(q[1], q[3], q[5]) - vm + 2);
+  ctx.restore();
+}
+/* procedural textures; deterministic so every device draws the same table */
+function texRng(seed) { let x = seed >>> 0 || 1; return () => ((x ^= x << 13, x ^= x >>> 17, x ^= x << 5) >>> 0) / 4294967296; }
+function texCanvas(w, h, paint, noise, seed) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+  c.fillStyle = 'rgb(128,128,128)'; c.fillRect(0, 0, w, h); paint(c, texRng(seed));
+  if (noise) { const im = c.getImageData(0, 0, w, h), d = im.data, r = texRng(seed + 7); for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * noise; d[i] += n; d[i + 1] += n; d[i + 2] += n; } c.putImageData(im, 0, 0); }
+  return cv;
+}
+TEXDEF.felt = () => texCanvas(512, 448, (c, r) => {
+  /* fibres */
+  c.lineWidth = 1; for (let i = 0; i < 2600; i++) { const x = r() * 512, y = r() * 448, a = r() * 6.28, l = 3 + r() * 8, g = 96 + r() * 68 | 0; c.strokeStyle = `rgba(${g},${g},${g},.55)`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  /* worn, slightly lighter patches where the two players lean */
+  for (const [x, y, rr] of [[256, 400, 150], [256, 70, 120]]) { const g = c.createRadialGradient(x, y, 10, x, y, rr); g.addColorStop(0, 'rgba(178,178,178,.6)'); g.addColorStop(1, 'rgba(128,128,128,0)'); c.fillStyle = g; c.fillRect(0, 0, 512, 448); }
+  /* a faded ring and star printed in the middle */
+  c.strokeStyle = 'rgba(92,92,92,.55)'; c.lineWidth = 3; c.beginPath(); c.arc(256, 236, 112, 0, 7); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(256, 236, 100, 0, 7); c.stroke();
+  c.beginPath(); for (let k = 0; k <= 5; k++) { const a = -Math.PI / 2 + k * 4 * Math.PI / 5; c[k ? 'lineTo' : 'moveTo'](256 + Math.cos(a) * 100, 236 + Math.sin(a) * 100); } c.stroke();
+  /* chalk lines for where the shells and items sit */
+  c.strokeStyle = 'rgba(160,160,160,.35)'; c.lineWidth = 2; c.setLineDash([10, 7]); c.strokeRect(40, 300, 432, 80); c.strokeRect(40, 96, 432, 70); c.setLineDash([]);
+  /* stains and a few cigarette burns */
+  for (let i = 0; i < 9; i++) { const x = 30 + r() * 452, y = 30 + r() * 388, rr = 10 + r() * 26, g = c.createRadialGradient(x, y, 1, x, y, rr); g.addColorStop(0, 'rgba(96,96,96,.5)'); g.addColorStop(0.7, 'rgba(110,110,110,.35)'); g.addColorStop(1, 'rgba(128,128,128,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rr, rr * (0.6 + r() * 0.4), r() * 3, 0, 7); c.fill(); }
+  for (let i = 0; i < 5; i++) { const x = 40 + r() * 432, y = 40 + r() * 368; c.fillStyle = 'rgba(30,30,30,.8)'; c.beginPath(); c.ellipse(x, y, 3 + r() * 3, 2 + r() * 2, r() * 3, 0, 7); c.fill(); c.strokeStyle = 'rgba(70,70,70,.5)'; c.lineWidth = 2; c.stroke(); }
+}, 26, 11);
+TEXDEF.wood = () => texCanvas(256, 64, (c, r) => {
+  const im = c.getImageData(0, 0, 256, 64), d = im.data, ph = [r() * 6, r() * 6, r() * 6];
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 256; x++) {
+    const u = x / 256 * Math.PI * 2, w = y / 64 * Math.PI * 2 * 5 + 0.9 * Math.sin(u * 2 + ph[0]) + 0.35 * Math.sin(u * 7 + ph[1]) + 0.25 * Math.sin(y * 0.7 + ph[2]);
+    const v = 128 + 26 * Math.sin(w) + 14 * Math.sin(w * 3.1) * Math.sin(u * 3), i = (y * 256 + x) * 4; d[i] = d[i + 1] = d[i + 2] = v;
+  }
+  c.putImageData(im, 0, 0);
+  for (let i = 0; i < 3; i++) { const x = r() * 256, y = 8 + r() * 48; c.strokeStyle = 'rgba(70,70,70,.6)'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(x, y, 6 + k * 4, 2.5 + k * 1.6, 0, 0, 7); c.stroke(); } }
+}, 14, 23);
+TEXDEF.plaster = () => texCanvas(256, 256, (c, r) => {
+  for (let i = 0; i < 90; i++) { const x = r() * 256, y = r() * 256, rr = 8 + r() * 40, g = 128 + (r() - 0.5) * 34 | 0; for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { const gr = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rr); gr.addColorStop(0, `rgba(${g},${g},${g},.5)`); gr.addColorStop(1, `rgba(${g},${g},${g},0)`); c.fillStyle = gr; c.fillRect(x + dx - rr, y + dy - rr, rr * 2, rr * 2); } }
+  c.strokeStyle = 'rgba(80,80,80,.45)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { let x = r() * 256, y = r() * 256; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (r() - 0.5) * 22; y += 4 + r() * 10; c.lineTo(x, y); } c.stroke(); }
+  const g = c.createLinearGradient(0, 200, 0, 256); g.addColorStop(0, 'rgba(128,128,128,0)'); g.addColorStop(1, 'rgba(104,104,104,.35)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+}, 22, 37);
+TEXDEF.metal = () => texCanvas(128, 64, (c, r) => {
+  for (let i = 0; i < 260; i++) { const y = r() * 64, g = 110 + r() * 40 | 0; c.strokeStyle = `rgba(${g},${g},${g},.5)`; c.lineWidth = 0.6 + r(); c.beginPath(); c.moveTo(-10, y); c.lineTo(138, y + (r() - 0.5) * 2); c.stroke(); }
+  for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(80,72,64,.35)'; c.beginPath(); c.arc(r() * 128, r() * 64, 2 + r() * 5, 0, 7); c.fill(); }
+}, 10, 41);
 function add(m, g, xf, col, em, bias) {
   const base = m.v.length, two = g.ref === 'two';
   for (const p of g.v) m.v.push(mApply(xf || IDM, p));
@@ -129,14 +215,15 @@ function render3D(ctx, W, H, roots, cam, env) {
       if (o.tw) { const T = o.tw; R += (T[0] - R) * T[3]; G += (T[1] - G) * T[3]; B2 += (T[2] - B2) * T[3]; }
       /* decals (screens) sit a hair above their surface: nudge them toward the viewer from the front, away from it from behind */
       const depth = -(A[2] + B[2] + C[2]) / 3 + (t[6] ? (facing > 0 ? t[6] : -t[6]) : 0);
-      if (env.fog) { const k = Math.min(1, Math.max(0, (depth - env.fog[0]) / (env.fog[1] - env.fog[0]))); R += (env.fogC[0] - R) * k; G += (env.fogC[1] - G) * k; B2 += (env.fogC[2] - B2) * k; }
-      tris.push({l: o.layer, z: depth, p: [cx + foc * A[0] / -A[2], cy - foc * A[1] / -A[2], cx + foc * B[0] / -B[2], cy - foc * B[1] / -B[2], cx + foc * C[0] / -C[2], cy - foc * C[1] / -C[2]],
+      let fk = 0; if (env.fog) { const k = fk = Math.min(1, Math.max(0, (depth - env.fog[0]) / (env.fog[1] - env.fog[0]))); R += (env.fogC[0] - R) * k; G += (env.fogC[1] - G) * k; B2 += (env.fogC[2] - B2) * k; }
+      const tx = t[7] && !env.noTex && fk < 0.95 ? {k: t[7].k, a: t[7].a * (1 - fk) * (o.tw ? 1 - o.tw[3] : 1), uv: texUV(t, mv)} : null;
+      tris.push({tx, only: t[7] && t[7].only, l: o.layer, z: depth, p: [cx + foc * A[0] / -A[2], cy - foc * A[1] / -A[2], cx + foc * B[0] / -B[2], cy - foc * B[1] / -B[2], cx + foc * C[0] / -C[2], cy - foc * C[1] / -C[2]],
         c: 'rgb(' + (R > 255 ? 255 : R | 0) + ',' + (G > 255 ? 255 : G | 0) + ',' + (B2 > 255 ? 255 : B2 | 0) + ')'});
     }
   }
   tris.sort((a, b) => a.l - b.l || b.z - a.z);
   ctx.lineJoin = 'round'; ctx.lineWidth = 0.6;
-  for (const T of tris) { const p = T.p; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.closePath(); ctx.fillStyle = T.c; ctx.strokeStyle = T.c; ctx.fill(); ctx.stroke(); }
+  for (const T of tris) { const p = T.p; if (!T.only) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.closePath(); ctx.fillStyle = T.c; ctx.strokeStyle = T.c; ctx.fill(); ctx.stroke(); } if (T.tx) drawTex(ctx, p, T.tx); }
   return tris.length;
 }
 
@@ -147,13 +234,16 @@ const COL = {
 };
 function buildTable() {
   const root = O(null, null, 0), m = mesh();
-  add(m, gBox(2.7, 0.06, 2.3), mT(0, 0.72, -0.2), COL.felt);
-  add(m, gBox(2.86, 0.1, 0.1), mT(0, 0.73, 0.98), COL.wood);
+  /* v41: the felt is a 12x10 grid (the lamp's pool of light now falls off across it) carrying one table-sized texture */
+  const TS = 512 / 2.7;
+  add(m, gGrid(2.7, 2.3, 8, 6), mT(0, 0.75, -0.2), COL.felt);
+  addT(m, gBox(2.86, 0.1, 0.1), mT(0, 0.73, 0.98), COL.wood, {k: 'wood', s: 260, a: 0.9});
   add(m, gBox(2.86, 0.1, 0.1), mT(0, 0.73, -1.38), COL.wood);
   add(m, gBox(0.1, 0.1, 2.46), mT(-1.4, 0.73, -0.2), COL.wood);
   add(m, gBox(0.1, 0.1, 2.46), mT(1.4, 0.73, -0.2), COL.wood);
-  add(m, gBox(2.5, 0.002, 0.012), mT(0, 0.752, 0.35), COL.feltDark);
-  add(m, gBox(2.5, 0.002, 0.012), mT(0, 0.752, -0.75), COL.feltDark);
+  /* the felt texture: a coarse overlay just inside the rim, drawn after the table and before shadows / boss / props */
+  const ov = mesh(); addTexOnly(ov, gGrid(2.58, 2.18, 4, 3), mT(0, 0.7502, -0.2), {k: 'felt', s: TS, o: [256, 1.35 * TS], a: 1});
+  O(ov, root, 0.25);
   O(m, root, 0);
   return root;
 }
@@ -169,12 +259,12 @@ function buildLamp() {
 const GUNC = {wood: [92, 58, 34], woodDark: [58, 36, 22], metal: [62, 64, 70], steel: [120, 124, 132]};
 function buildGun() {
   const g = O(null), m = mesh(), rz = mRZ(-Math.PI / 2);
-  add(m, gBox(0.27, 0.075, 0.046), mT(0, 0, 0), GUNC.metal);
+  addT(m, gBox(0.27, 0.075, 0.046), mT(0, 0, 0), GUNC.metal, {k: 'metal', s: 500, a: 0.5});
   add(m, gBox(0.06, 0.03, 0.002), mT(0.02, 0.008, 0.024), COL.black);
   add(m, gBox(0.07, 0.11, 0.04), X(mT(-0.11, -0.07, 0), mRZ(0.35)), GUNC.woodDark);
   add(m, gTorus(0.03, 0.005, 10, 4), X(mT(-0.02, -0.05, 0), mRX(Math.PI / 2)), GUNC.metal);
   add(m, gBox(0.006, 0.03, 0.006), mT(-0.02, -0.045, 0), COL.black);
-  add(m, gBox(0.44, 0.075, 0.042), X(mT(-0.34, -0.035, 0), mRZ(0.1)), GUNC.wood);
+  addT(m, gBox(0.44, 0.075, 0.042), X(mT(-0.34, -0.035, 0), mRZ(0.1)), GUNC.wood, {k: 'wood', s: 520, a: 0.5});
   add(m, gBox(0.02, 0.1, 0.046), X(mT(-0.56, -0.058, 0), mRZ(0.1)), COL.black);
   O(m, g);
   const bar = O(mesh(), g); bar.pos = [0.135, 0.012, 0];
@@ -211,6 +301,19 @@ function bodyParts(m, c) {
     limb(m, sh, el, 0.08 * W, 0.07 * W, c.coat); limb(m, el, wr, 0.065 * W, 0.055 * W, c.sleeve || c.coat);
     add(m, gBox(0.1, 0.045, 0.13), mT(wr[0], 0.79, wr[2] + 0.07), c.hand || c.skin);
   }
+}
+/* v41: bake soft shading into a demon once when it is built — darker toward the table, a little variation per facet —
+   so the low-poly bodies read as painted rather than flat; costs nothing per frame */
+function bakeShade(o, lo, hi, dark) {
+  const visit = (n, depth) => {
+    if (n.mesh) { const v = n.mesh.v; n.mesh.t.forEach((t, k) => {
+      if (t[4] > 0 || t[8]) return;
+      const y = (v[t[0]][1] + v[t[1]][1] + v[t[2]][1]) / 3, g = Math.min(1, Math.max(0, (y - lo) / (hi - lo)));
+      const j = 1 + (((k * 2654435761) >>> 0) % 1000 / 1000 - 0.5) * 0.07, f = (1 - dark + dark * g) * j;
+      t[3] = [t[3][0] * f, t[3][1] * f, t[3][2] * f]; t[8] = 1; }); }
+    for (const kid of n.kids) visit(kid, depth + 1);
+  };
+  visit(o, 0);
 }
 function bossShell(c) { const root = O(null); root.pos = [0, 0, -1.45]; const body = O(mesh(), root); bodyParts(body.mesh, c); const head = O(mesh(), root); head.pos = [0, 1.4, 0]; return {root, body, head, eye: c.eye.slice(), eyeBase: c.eye.slice(), parts: {}}; }
 function eyes(m, eye, x, y, z, r) { for (const s of [-1, 1]) add(m, gSphere(r, 8, 5), mT(s * x, y, z), eye, 1.25); }

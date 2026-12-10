@@ -75,13 +75,17 @@ function resolveOverflow(next) {
 }
 
 /* ---- backdrops: each demon's room behind it (wall on layer -2, set dressing on -1, so neither can cover the table or the demon) ---- */
-const bgB = (m, x, y, z, w, h, d, col, em, rz, ry) => add(m, gBox(w, h, d), X(mT(x, y, z), mRY(ry || 0), mRZ(rz || 0)), col, em || 0);
+/* v41: big backdrop boxes get a detail texture (wood for brown ones, plaster otherwise); the backdrop is cached, so this only costs when the camera settles */
+const bgTex = (w, h, d, col) => { if (Math.max(w * h, w * d, h * d) < 0.12 || Math.min(w, h, d) > 0.6) return null; const wood = col[0] > col[2] + 18 && col[1] >= col[2]; return wood ? {k: 'wood', s: 220, a: 0.55, rot: h > w * 2} : {k: 'plaster', s: 160, a: 0.45}; };
+const bgB = (m, x, y, z, w, h, d, col, em, rz, ry) => { const tx = !em && bgTex(w, h, d, col); return tx ? addT(m, gBox(w, h, d), X(mT(x, y, z), mRY(ry || 0), mRZ(rz || 0)), col, tx) : add(m, gBox(w, h, d), X(mT(x, y, z), mRY(ry || 0), mRZ(rz || 0)), col, em || 0); };
 const bgC = (m, x, y, z, r1, r2, h, col, em, n, rz) => add(m, gCyl(r1, r2, h, n || 8), X(mT(x, y, z), mRZ(rz || 0)), col, em || 0);
 const bgS = (m, x, y, z, r, col, em, sx, sy, sz) => add(m, gSphere(r, 8, 6), X(mT(x, y, z), mS(sx || 1, sy || 1, sz || 1)), col, em || 0);
 const bgR = (m, x, y, z, R, r, col, em, n) => add(m, gTorus(R, r, n || 20, 4), X(mT(x, y, z), mRX(Math.PI / 2)), col, em || 0);
 const WALL_Z = -3.0;
+let BG_PAPER = null; /* v41: the wall itself is a textured grid on its own layer behind everything painted on it */
 function bgWall(m, col, trim) {
-  bgB(m, 0, 1.6, WALL_Z, 7.2, 3.6, 0.05, col);
+  if (BG_PAPER) { add(BG_PAPER.m, gGrid(7.2, 3.6, 9, 5), X(mT(0, 1.6, WALL_Z + 0.025), mRX(Math.PI / 2)), col); addTexOnly(BG_PAPER.t, gGrid(7.2, 3.6, 3, 2), X(mT(0, 1.6, WALL_Z + 0.026), mRX(Math.PI / 2)), {k: 'plaster', s: 150, a: 0.7}); }
+  else bgB(m, 0, 1.6, WALL_Z, 7.2, 3.6, 0.05, col);
   if (trim) { bgB(m, 0, 0.78, WALL_Z + 0.03, 7.2, 0.06, 0.02, trim); bgB(m, 0, 2.95, WALL_Z + 0.03, 7.2, 0.06, 0.02, trim); }
 }
 const BG = {
@@ -216,10 +220,10 @@ const BG = {
 };
 function buildBg(id) {
   const f = BG[id]; if (!f) return null;
-  const stat = O(null), wall = O(mesh(), stat), dress = O(mesh(), stat), dyn = O(null), anim = [];
-  f(wall.mesh, dress.mesh, anim);
+  const stat = O(null), paper = O(mesh(), stat), grain = O(mesh(), stat), wall = O(mesh(), stat), dress = O(mesh(), stat), dyn = O(null), anim = [];
+  BG_PAPER = {m: paper.mesh, t: grain.mesh}; f(wall.mesh, dress.mesh, anim); BG_PAPER = null;
   for (const a of anim) { dyn.kids.push(a); a.parent = dyn; }
-  setLayer(stat, -1); setLayer(wall, -2); setLayer(dyn, -1);
+  setLayer(stat, -1); setLayer(wall, -2); setLayer(paper, -2.5); setLayer(grain, -2.4); setLayer(dyn, -1);
   return {stat, dyn, anim};
 }
 function bgTick(t) {
