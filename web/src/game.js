@@ -61,7 +61,7 @@ function give(pid, it) {
 function rollItem(pid) {
   const boost = pid === 1 && pve() && tagCount('fire') >= 2, ban = (pid === 1 && S.rules && S.rules.ban) || [];
   const pool = ITEMS.filter(k => !ban.includes(k));
-  return weighted(pool.map(k => [k, TIER_W[ITEM_TIER[k]] * (boost && k === 'saw' ? 3 : 1)]));
+  return weighted(pool.map(k => [k, ITEM_W[k] * (boost && k === 'saw' ? 3 : 1)]));
 }
 function deal(pid, n) { for (let i = 0; i < n; i++) give(pid, rollItem(pid)); }
 function tagCount(tag) {
@@ -205,7 +205,7 @@ function showRules() {
       ${Object.keys(DIFF).map(d => { const x = DIFF[d]; return `<tr><td>${t('diff_' + d)}</td><td>${x.php}</td><td>${x.boss.join('/')}</td><td>${x.heal >= 99 ? t('reward_full') : '+' + x.heal}</td><td>${x.pItems} / ${x.bItems[0]}${x.bItems[4] !== x.bItems[0] ? '→' + x.bItems[4] : ''}</td><td>${pct(x.mist[0])}→${pct(x.mist[4])}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
-  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: TIER_W[ITEM_TIER[k]]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
+  if (tab === 'items') body = `<p class="stats">${t('rb_items_lead')} ${t('weight_note')}</p><div class="list">${ITEMS.slice().sort((a, b) => ITEM_TIER[b] - ITEM_TIER[a]).map(k => `<div class="row2 tierbg" style="--tc:${tierCol(ITEM_TIER[k])}"><span class="ri">${ICON[k]}</span><div><b>${t('i_' + k)}</b> ${tierBadge(ITEM_TIER[k])} <span class="pc">${pct1(ITEM_CHANCE[k])} · ${t('weight_n', {n: ITEM_W[k]})}</span><span class="d">${t('d_' + k)}</span></div></div>`).join('')}</div>`;
   if (tab === 'boss') body = `<div class="list">${BOSS_IDS.map((b, i) => b === 'pale' && !seen.boss.includes('pale') ? `<div class="row2 unk"><span class="ri">❔</span><div><b>${t('cx_unknown')}</b><span class="d">${t('pale_hint')}</span></div></div>` : `<div class="row2"><span class="ri">${BOSSES[b].icon}</span><div><b>${t('b_' + b)}</b> <span class="pc">${b === 'dealer' ? t('lb_final') : b === 'pale' ? t('lb_hidden') : t('lb_stage14')}</span><span class="d">${t('lb_passive')}：${t('p_' + b)}</span><span class="d">${t('en_' + b)}</span><span class="d">${t('lb_style')}：${t('ai_' + BOSSES[b].style)}</span></div></div>`).join('')}</div>`;
   if (tab === 'ev') { const tot = EVENTS.reduce((s, e) => s + e[1], 0); body = `<div class="list">${EVENTS.map(([id, w]) => `<div class="row2"><span class="ri">${EV_ICON[id]}</span><div><b>${t('ev_' + id)}</b> <span class="pc">${pct1(w / tot)} · ${t('weight_n', {n: w})}</span><span class="d">${t('evd_' + id)}</span></div></div>`).join('')}</div><p class="stats">${t('weight_note')} ${t('rb_ev_note')}</p>`; }
   if (tab === 'build') body = `<p class="stats">${t('rb_build_lead')}</p>
@@ -656,6 +656,8 @@ function dmgCalc(pid, target, real) {
     if (curse('cblood')) adds.push(['cblood', 1]);
     if (S.gunmod === 'longbarrel') adds.push(['longbarrel', 1]);
     if (S.gunmod === 'trigger' && !S.trigUsed) adds.push(['trigger', 1]);
+    if (R('flip') && S.flipAt === i + 1) adds.push(['flip', 1]);
+    if (R('combo') && S.comboArmed) adds.push(['combo', 1]);
   }
   if (isAI(pid) && S.boss.id === 'pale' && S.boss.phase2) adds.push(['pale', 1]);
   if (mod === 'burst') adds.push(['burst', 2]);
@@ -915,7 +917,7 @@ function useItem(name, pid) {
       break;
     case 'pills':
       curePoison(pid);
-      if (Math.random() < 0.5) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
+      if (Math.random() < (pid === 1 && pve() && R('pharma') ? 0.75 : 0.6)) { fx.good = true; heal(pid, 2); addLog('log_pills_good', {who}); if (hum) unlock(15); }
       else {
         hurt(pid, 1); addLog('log_pills_bad', {who}); sfx('hurt');
         if (pid === 1 && curse('cblood')) { hurt(1, 1); addLog('log_cblood'); }
@@ -1134,9 +1136,10 @@ function endDuel() {
   S.learned = learnFrom(S.mem);
   /* v36: chips were 1 per leftover item (+2 at full HP) — hoarding gave 8–10 a fight. Now: 1 for the win, 1 per 3 leftover items (max 2), 1 at full HP */
   /* v36b: + 1 per 3 damage the demon took this duel (max 4); hard difficulty adds 3 more per win */
-  const left = Math.min(2, Math.floor(count(1) / 3)), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
+  /* v46: leftover items are worth points by rarity (common 1, uncommon 2, rare 3); every 4 points is a chip, up to 3 (pawnshop doubles it) */
+  const lp = ITEMS.reduce((a, k) => a + (S.items[1][k] || 0) * [1, 2, 3, 3][ITEM_TIER[k]], 0), left = Math.min(3, Math.floor(lp / 4)) * (R('pawn') ? 2 : 1), full = S.hp[1] === S.maxHp[1] ? 1 : 0, dmg = Math.min(4, Math.floor((S.dmgDuel || 0) / 3)), hard = S.diff === 'hard' ? 3 : 0;
   const gain = 1 + left + full + dmg + hard + (S.soul && S.soul.greed ? 1 : 0);
-  S.lastGain = {n: gain, i: left, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
+  S.lastGain = {n: gain, i: left, lp, f: full, d: dmg, h: hard, dd: S.dmgDuel || 0}; S.chips += gain; S.dmgDuel = 0; if (S.chips >= 10) unlock(18);
   // the duel is over: clear per-duel state (overtime, heat, saw, cuffs, event, shells) so nothing carries into the next demon
   S.loadNo = 0; S.heat = 0; S.saw = 0; S.sawKeep = false; S.cuffed = 0; S.stagger = false; S.jam = {1: 0, 2: 0}; S.deal = false; S.sharedDeal = false;
   S.mag = []; S.gold = []; S.know = {1: [], 2: []}; S.tray = []; S.event = 'normal'; S.event2 = null; S.doubleEv = false; S.hint = null; S.alert = 0; S.noItems = 0; S.trap = false;
@@ -1156,7 +1159,7 @@ function showReward() {
     ? `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('win')}</h2><p style="--i:${i++}">${t('reward_title', {who: t('b_' + S.boss.id)})}</p>
        <p class="stats" style="--i:${i++}">${t('reward_sub', {hp: S.hp[1], max: S.maxHp[1], heal: h >= 99 ? t('reward_full') : '+' + h})}</p>
        ${S.dieLine ? `<p class="bline" style="--i:${i++}">${esc(t('b_' + S.boss.id))}：「${esc(S.dieLine)}」</p>` : ''}
-       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, f: S.lastGain.f, d: S.lastGain.d || 0, dd: S.lastGain.dd || 0})}${S.lastGain.h ? t('chips_hard') : t('chips_close')} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
+       ${S.lastGain ? `<p class="chipgain" style="--i:${i++}">${t('chips_gain', {n: S.lastGain.n, i: S.lastGain.i, lp: S.lastGain.lp || 0, f: S.lastGain.f, d: S.lastGain.d || 0, dd: S.lastGain.dd || 0})}${S.lastGain.h ? t('chips_hard') : t('chips_close')} · ${t('chips_total', {n: S.chips})}</p>` : ''}`
     : `<h2 class="h" style="color:var(--gold);--i:${i++}">${t('relics_lbl')}</h2><p class="stats" style="--i:${i++}">${t('chips_total', {n: S.chips})}</p>`;
   show('ov-reward', `${head}${S.picks > 1 ? `<p class="stats" style="--i:${i++}">${t('pick_more', {n: S.picks})}</p>` : ''}
     ${S.rewards.map(id => relicCard(id, i++)).join('')}

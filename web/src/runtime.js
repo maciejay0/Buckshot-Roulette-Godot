@@ -229,6 +229,7 @@ function drawMenu(dt) {
   const c = cv.getContext('2d'), B = MENU.B, t = SC.t;
   B.head.rot[1] = Math.sin(t * 0.5) * 0.2; B.head.rot[0] = Math.sin(t * 1.2) * 0.03;
   if (B.parts.dice) B.parts.dice.forEach((d, i) => { const a = t * 0.9 + i * Math.PI; d.pos = [Math.cos(a) * 0.46, 1.52, Math.sin(a) * 0.22]; d.rot = [t + i, t * 0.9, 0]; });
+  if (typeof armTick === 'function') armTick(B, dt, MENU.id);
   const g = c.createRadialGradient(W / 2, H * 0.1, 4, W / 2, H * 0.45, H); g.addColorStop(0, '#2a2117'); g.addColorStop(0.5, '#0e0b09'); g.addColorStop(1, '#030202');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const a = Math.sin(t * 0.15) * 0.35, cam = {pos: [Math.sin(a) * 2.2 + sh, 1.55, -0.35 + Math.cos(a) * 2.2], tgt: [sh, 1.25, -1.2], fov: wide ? 0.8 : 0.9};

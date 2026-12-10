@@ -9,15 +9,17 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v45';
+const VERSION = 'v46';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
 const ICON = {magnifier:'🔍',beer:'🍺',saw:'🪚',smoke:'🚬',cuffs:'🔗',inverter:'🔄',phone:'📱',pills:'💊',jammer:'🚫',mirror:'🔮'};
 const ITEM_TIER = {smoke: 0, beer: 0, pills: 0, phone: 1, jammer: 1, mirror: 1, magnifier: 2, inverter: 2, saw: 3, cuffs: 3};
 const TIER_W = [16, 10, 7, 5];
+/* v46: per-item weights (magnifier and cuffs a little rarer than their tier) */
+const ITEM_W = {smoke: 16, beer: 16, pills: 16, phone: 10, jammer: 10, mirror: 10, inverter: 7, magnifier: 6, saw: 5, cuffs: 4};
 const TIERS = [{id: 'white', col: '#cfcac0'}, {id: 'blue', col: '#4ea8de'}, {id: 'purple', col: '#b77bff'}, {id: 'gold', col: '#f0c14b'}, {id: 'red', col: '#ff4d4f'}];
-const ITEM_CHANCE = (() => { const tot = ITEMS.reduce((s, k) => s + TIER_W[ITEM_TIER[k]], 0); return Object.fromEntries(ITEMS.map(k => [k, TIER_W[ITEM_TIER[k]] / tot])); })();
+const ITEM_CHANCE = (() => { const tot = ITEMS.reduce((s, k) => s + ITEM_W[k], 0); return Object.fromEntries(ITEMS.map(k => [k, ITEM_W[k] / tot])); })();
 
 /* ---------- difficulty table (also printed in the rules) ---------- */
 const DIFF = {
@@ -69,6 +71,8 @@ const REL = {
   bag:{icon:'🎒',tag:'ctrl',r:2,max:2}, keys:{icon:'🗝️',tag:'ctrl',r:1}, thief:{icon:'🧤',tag:'ctrl',r:2}, stock:{icon:'📦',tag:'ctrl',r:1}, jamsteal:{icon:'📡',tag:'ctrl',r:1},
   mark:{icon:'🩸',tags:['intel','fire'],r:4}, gunsmith:{icon:'🔧',tags:['ctrl','intel'],r:4}, warhead:{icon:'🧨',tag:'fire',r:2}, gshield:{icon:'🛡️',tags:['luck','tank'],r:4}, recycler:{icon:'♻️',tags:['ctrl','tank'],r:4},
   coldshot:{icon:'❄️',tags:['fire','ctrl'],r:4}, readbet:{icon:'🎴',tags:['intel','luck'],r:4}, reactive:{icon:'⚡',tags:['tank','fire'],r:4},
+  bartender:{icon:'🍺',tag:'tank',r:1}, flip:{icon:'🔄',tag:'fire',r:1}, pharma:{icon:'⚗️',tag:'tank',r:1}, funhouse:{icon:'🪞',tag:'ctrl',r:1}, redial:{icon:'📞',tag:'intel',r:1},
+  detective:{icon:'🕵️',tag:'intel',r:2}, ashtray:{icon:'🫙',tag:'tank',r:1}, pawn:{icon:'🏦',tag:'luck',r:1}, signal:{icon:'📶',tags:['ctrl','tank'],r:4}, combo:{icon:'🃏',tags:['ctrl','fire'],r:4},
   golden:{icon:'🌟',tag:'fire',r:3}, horn:{icon:'😈',tag:'luck',r:3}, thirdeye:{icon:'🧿',tag:'intel',r:3}, phoenix:{icon:'🪶',tag:'tank',r:3}, puppet:{icon:'🪆',tag:'ctrl',r:3}
 };
 const relTags = id => REL[id].tags || [REL[id].tag];

@@ -41,25 +41,13 @@ const _showEnd45 = showEnd; showEnd = function (...a) { _showEnd45(...a); irDeco
 
 /* ===== v45: demon models get finer detail (hands with fingers, faces, clothing, props that tie into each one's mechanic) ===== */
 /* fingers in front of the existing hand blocks: four curled fingers and a thumb per hand */
-function dHands(bm, col, o = {}) {
-  const fl = o.len || 0.055, fw = o.w || 0.019;
-  for (const s of [-1, 1]) {
-    const hx = s * 0.25, hz = 0.63;
-    for (let i = 0; i < 4; i++) {
-      const x = hx + (-0.036 + i * 0.024) * (o.spread || 1), l = fl * [0.88, 1, 0.96, 0.78][i];
-      add(bm, gBox(fw, fw * 1.05, l), X(mT(x, 0.783, hz + 0.06 + l * 0.42), mRX(0.38)), col);
-      if (o.nail) add(bm, gCyl(0, fw * 0.42, o.nail, 4), X(mT(x, 0.77, hz + 0.06 + l * 0.86 + o.nail * 0.3), mRX(Math.PI / 2 + 0.55)), o.nailCol || [232, 228, 216]);
-      if (o.rings && o.rings.includes(s * (i + 1))) add(bm, gTorus(fw * 0.62, 0.0045, 8, 3), X(mT(x, 0.785, hz + 0.075), mRX(Math.PI / 2)), o.ringCol || COL.brass, 0.3);
-    }
-    add(bm, gBox(fw * 1.15, fw * 1.1, fl * 0.75), X(mT(hx - s * 0.06, 0.788, hz + 0.035), mRY(-s * 0.75), mRX(0.25)), col);
-  }
-}
+function dHands(B, col, o = {}) { if (B.arm) { B.arm.opt = Object.assign({col}, o); armBuild(B); } }
 const dot = (m, x, y, z, r, col, em, b) => add(m, gDisc(r, r, 6, 1), mT(x, y, z), col, em || 0, b === undefined ? 0.02 : b);
 const stitch = (m, x0, y0, x1, y1, z, col, n) => { for (let i = 0; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; add(m, gQuad(0.005, 0.022), X(mT(x, y, z), mRZ(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2)), col, 0, 0.02); } };
 const DETAIL = {
   butcher(B) {
     const bm = B.body.mesh, hm = B.head.mesh, skin = [178, 140, 126], dk = [150, 112, 100];
-    dHands(bm, skin, {len: 0.06, w: 0.026, spread: 1.15, knuckle: [190, 150, 132]});
+    dHands(B, skin, {len: 0.06, w: 0.026, spread: 1.15, knuckle: [190, 150, 132]});
     add(bm, gTorus(0.1, 0.03, 10, 4), mT(0, 1.335, 0), skin);
     for (const s of [-1, 1]) add(bm, gTorus(0.085, 0.022, 10, 4), X(mT(s * 0.554, 0.9, 0.2), mRZ(s * 0.9), mRX(0.4)), [96, 84, 76]);
     add(bm, gBox(0.2, 0.12, 0.012), mT(0.1, 0.9, 0.315), [104, 26, 22]); add(bm, gBox(0.2, 0.01, 0.014), mT(0.1, 0.955, 0.317), [70, 14, 12]);
@@ -81,7 +69,7 @@ const DETAIL = {
   },
   gambler(B) {
     const bm = B.body.mesh, hm = B.head.mesh, skin = [216, 206, 192];
-    dHands(bm, skin, {len: 0.07, w: 0.015, spread: 0.95, rings: [1, -2, 3], ringCol: [220, 180, 60]});
+    dHands(B, skin, {len: 0.07, w: 0.015, spread: 0.95, rings: [1, -2, 3], ringCol: [220, 180, 60]});
     for (const s of [-1, 1]) add(bm, gBox(0.07, 0.26, 0.012), X(mT(s * 0.1, 1.17, 0.2), mRZ(s * 0.22)), [52, 18, 66]);
     for (let i = 0; i < 3; i++) dot(bm, 0, 1.2 - i * 0.07, 0.212, 0.009, [30, 20, 30]);
     add(bm, gSphere(0.03, 8, 5), mT(-0.13, 1.24, 0.21), [200, 24, 40]); for (let i = 0; i < 5; i++) dot(bm, -0.13 + Math.cos(i * 1.26) * 0.022, 1.24 + Math.sin(i * 1.26) * 0.022, 0.235, 0.014, [150, 10, 26]);
@@ -96,7 +84,7 @@ const DETAIL = {
   },
   doctor(B) {
     const bm = B.body.mesh, hm = B.head.mesh, glove = [40, 36, 32];
-    dHands(bm, glove, {len: 0.065, w: 0.018, knuckle: [52, 46, 40]});
+    dHands(B, glove, {len: 0.065, w: 0.018, knuckle: [52, 46, 40]});
     /* bandolier of glowing vials */
     add(bm, gBox(0.06, 0.62, 0.014), X(mT(0, 1.08, 0.235), mRZ(0.72)), [70, 52, 34]);
     for (let i = 0; i < 4; i++) { const k = -0.18 + i * 0.12, px = -Math.sin(0.72) * k, py = 1.08 + Math.cos(0.72) * k;
@@ -112,7 +100,7 @@ const DETAIL = {
   },
   tactician(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [230, 230, 234], {len: 0.06, w: 0.017, knuckle: [244, 244, 246]});
+    dHands(B, [230, 230, 234], {len: 0.06, w: 0.017, knuckle: [244, 244, 246]});
     for (let r = 0; r < 4; r++) for (const s of [-1, 1]) dot(bm, s * 0.075, 1.22 - r * 0.09, 0.24, 0.012, [196, 158, 60], 0.2);
     add(bm, gBox(0.07, 0.7, 0.012), X(mT(0.02, 1.02, 0.25), mRZ(-0.62)), [150, 30, 36]);
     for (let i = 0; i < 3; i++) add(bm, gTorus(0.04 + i * 0.012, 0.005, 10, 3), X(mT(0.3, 1.14 - i * 0.02, 0.14), mRY(0.4), mRX(0.3)), [196, 158, 60]);
@@ -130,8 +118,7 @@ const DETAIL = {
   },
   digger(B) {
     const bm = B.body.mesh, hm = B.head.mesh, hand = [112, 98, 78];
-    dHands(bm, hand, {len: 0.07, w: 0.017, nail: 0.022, nailCol: [70, 60, 40]});
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(bm, gBox(0.105, 0.012, 0.14), X(mT(s * 0.25, 0.79 + (i - 1) * 0.014, 0.63 - i * 0.03), mRZ(s * 0.1 * i)), [180, 168, 140]);
+    dHands(B, hand, {len: 0.07, w: 0.017, nail: 0.022, nailCol: [70, 60, 40], wrap: true});
     /* the grave bell on its rope at the belt, rope coil, dirt on the shoulders */
     add(bm, gCyl(0.004, 0.004, 0.1, 4), mT(0.22, 0.93, 0.25), [150, 120, 70]);
     add(bm, gLathe([[0.045, 0.82], [0.04, 0.84], [0.028, 0.88], [0.012, 0.9], [0, 0.905]], 10), mT(0.22, 0, 0.25), [176, 140, 60], 0.15); add(bm, gSphere(0.01, 5, 3), mT(0.22, 0.815, 0.25), [60, 50, 30]);
@@ -146,7 +133,7 @@ const DETAIL = {
   },
   collector(B) {
     const bm = B.body.mesh, hm = B.head.mesh, hand = [150, 120, 96];
-    dHands(bm, hand, {len: 0.078, w: 0.014, spread: 0.92, rings: [1, 2, -1, -3, 4], ringCol: [210, 170, 70]});
+    dHands(B, hand, {len: 0.078, w: 0.014, spread: 0.92, rings: [1, 2, -1, -3, 4], ringCol: [210, 170, 70]});
     for (let i = 0; i < 6; i++) { const x = -0.27 + (i % 3) * 0.27, y = 0.92 + Math.floor(i / 3) * 0.2; dot(bm, x, y, 0.237, 0.008, [210, 170, 70]); add(bm, gQuad(0.07, 0.018), mT(x, y + 0.025, 0.236), [236, 226, 200], 0, 0.02); }
     for (const s of [-1, 1]) add(bm, gCyl(0, 0.035, 0.07, 5), X(mT(s * 0.035, 1.33, 0.2), mRZ(s * Math.PI / 2)), [110, 40, 90]); add(bm, gSphere(0.014, 6, 4), mT(0, 1.33, 0.21), [90, 30, 74]);
     /* a loupe pushed up on the brow, sunken cheeks, a tag on a string */
@@ -161,7 +148,7 @@ const DETAIL = {
   },
   dealer(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [226, 220, 208], {len: 0.066, w: 0.016});
+    dHands(B, [226, 220, 208], {len: 0.066, w: 0.016});
     for (const s of [-1, 1]) add(bm, gBox(0.08, 0.36, 0.012), X(mT(s * 0.1, 1.08, 0.205), mRZ(s * 0.1)), [30, 30, 34]);
     for (let i = 0; i < 4; i++) dot(bm, -0.06, 1.2 - i * 0.07, 0.218, 0.008, [196, 158, 60]);
     add(bm, gBox(0.06, 0.035, 0.006), mT(0.13, 1.16, 0.214), [170, 30, 36]);
@@ -177,13 +164,13 @@ const DETAIL = {
   },
   mimic(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [206, 210, 222], {len: 0.08, w: 0.014, nail: 0.03, nailCol: [210, 220, 236]});
+    dHands(B, [206, 210, 222], {len: 0.08, w: 0.014, nail: 0.03, nailCol: [210, 220, 236]});
     for (const [x, y, z, r] of [[-0.3, 1.75, 0.0, 0.4], [0.32, 1.68, 0.05, -0.6], [-0.24, 1.48, 0.1, 1.1], [0.27, 1.9, -0.05, 0.9]]) add(bm, gQuad(0.04, 0.07), X(mT(x, y, z), mRZ(r), mRY(r)), [210, 220, 236], 0.5);
     for (let i = 0; i < 6; i++) add(hm, gDisc(0.012, 0.012, 6, 1), X(mT(0, 0.24, 0.045), mRZ(i / 6 * Math.PI * 2), mT(0, 0.225, 0)), [186, 152, 70], 0.3, 0.02);
   },
   pale(B) {
     const bm = B.body.mesh, hm = B.head.mesh;
-    dHands(bm, [228, 228, 234], {len: 0.095, w: 0.013, spread: 0.9, nail: 0.04, nailCol: [250, 250, 255]});
+    dHands(B, [228, 228, 234], {len: 0.095, w: 0.013, spread: 0.9, nail: 0.04, nailCol: [250, 250, 255]});
     for (let i = 0; i < 9; i++) add(bm, gBox(0.07, 0.012, 0.018), X(mT(-0.32 + i * 0.08, 0.78, 0.25 + Math.sin(i) * 0.02), mRZ(Math.sin(i * 2) * 0.2)), [240, 240, 246]);
     for (const [x, y, l, r] of [[0.05, 0.3, 0.12, 0.3], [0.08, 0.36, 0.07, -0.4], [-0.07, 0.12, 0.1, -0.2], [-0.04, 0.32, 0.06, 0.8]]) add(hm, gBox(0.005, l, 0.004), X(mT(x, y, 0.145), mRZ(r)), [120, 124, 150], 0, 0.02);
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(bm, gCyl(0, 0.02, 0.07, 4), X(mT(Math.cos(a) * 0.42, 1.55 + Math.sin(i * 1.7) * 0.1, Math.sin(a) * 0.2 - 0.05), mRZ(a)), [250, 248, 255], 0.4); }
