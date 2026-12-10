@@ -556,6 +556,27 @@ body{-webkit-touch-callout:none;touch-action:manipulation}
 #doorcine .dcap{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#e8d9b8;font-size:clamp(18px,5.4vw,30px);letter-spacing:.18em;text-shadow:0 0 18px rgba(0,0,0,.9),0 2px 4px #000;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s;padding:0 8%}
 #doorcine .dcap.on{opacity:1;transform:none}
 #doorcine .dskip{position:absolute;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));color:rgba(255,255,255,.35);font-size:12px}
+/* v42: rendered item icons, event effects */
+.it .ic .ico3{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}
+@media (max-height:690px){.it .ic .ico3{width:24px;height:24px}}
+.evfx{position:absolute;inset:0;pointer-events:none;z-index:0}
+.evban{z-index:2}
+.evfx.heat{background:radial-gradient(ellipse at 60% 80%,rgba(255,110,30,.38),transparent 60%);animation:evHeat 1.6s ease-in-out forwards}
+@keyframes evHeat{0%{opacity:0}25%{opacity:1}50%{opacity:.6}70%{opacity:1}100%{opacity:0}}
+.evfx.blood{background:radial-gradient(ellipse at center,transparent 35%,rgba(150,0,10,.55) 100%);animation:evPulse 1.5s ease-in-out forwards}
+@keyframes evPulse{0%,100%{opacity:0}15%{opacity:1}35%{opacity:.35}55%{opacity:1}}
+.evfx.drip{inset:auto;top:0;width:4px;height:0;border-radius:0 0 4px 4px;background:linear-gradient(#5a0008,#b0101c);animation:evDrip 1.8s ease-in forwards}
+@keyframes evDrip{0%{height:0;opacity:1}70%{height:38%;opacity:1}100%{height:44%;opacity:0}}
+.evfx.drop{inset:auto;font-size:44px;line-height:1;transform:translate(-50%,-50%);animation:evDrop .95s cubic-bezier(.3,0,.6,1) forwards;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+@keyframes evDrop{0%{transform:translate(-50%,-420px) rotate(-12deg);opacity:1}70%{transform:translate(-50%,-50%) rotate(4deg)}80%{transform:translate(-50%,-62%) scaleY(.9)}90%{transform:translate(-50%,-50%)}100%{transform:translate(-50%,-50%);opacity:1}}
+.evfx.scan{background:linear-gradient(180deg,transparent 0,rgba(90,255,170,.0) 45%,rgba(120,255,190,.55) 50%,rgba(90,255,170,0) 55%,transparent 100%);background-size:100% 220%;animation:evScan 1.3s linear forwards;mix-blend-mode:screen}
+@keyframes evScan{0%{background-position:0 100%;opacity:1}90%{opacity:1}100%{background-position:0 0;opacity:0}}
+.evfx.fog{background:radial-gradient(ellipse 60% 40% at 30% 50%,rgba(200,205,215,.45),transparent 70%),radial-gradient(ellipse 50% 35% at 75% 40%,rgba(190,195,210,.4),transparent 70%);filter:blur(6px);animation:evFog 2.4s ease-in-out forwards}
+.evfx.fog.f2{animation-name:evFog2;opacity:0}
+@keyframes evFog{0%{opacity:0;transform:translateX(-30%)}40%{opacity:1}100%{opacity:0;transform:translateX(25%)}}
+@keyframes evFog2{0%{opacity:0;transform:translateX(30%) scale(1.2)}50%{opacity:.9}100%{opacity:0;transform:translateX(-20%) scale(1.2)}}
+.evfx.shine{background:linear-gradient(105deg,transparent 35%,rgba(255,220,120,.45) 50%,transparent 65%);background-size:300% 100%;animation:evShine 1.2s ease-out forwards;mix-blend-mode:screen}
+@keyframes evShine{0%{background-position:100% 0}100%{background-position:0 0;opacity:.2}}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -632,7 +653,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v41';
+const VERSION = 'v42';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -3103,6 +3124,8 @@ for (const L of ['zh', 'en', 'ja']) for (const b of ['butcher', 'gambler', 'doct
 Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v41', door_end: '门后……还是这张牌桌。', door_true: '门后还是这张牌桌。这一次，对面没有人。'});
 Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v41', door_end: 'Behind the door… the same table.', door_true: 'Behind the door, the same table. This time, no one sits across from you.'});
 Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v41', door_end: '扉の向こうも……同じ卓だった。', door_true: '扉の向こうも同じ卓。今度は、向かいに誰もいない。'});
+/* ---------- v42 strings ---------- */
+Object.assign(TEXT.zh, {sub: 'BUCKSHOT REBORN · v42'}); Object.assign(TEXT.en, {sub: 'BUCKSHOT REBORN · v42'}); Object.assign(TEXT.ja, {sub: 'BUCKSHOT REBORN · v42'});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -3224,6 +3247,7 @@ function sfx(kind) {
       case 'forge': noise(0.5, 'lowpass', 600, 0.6, 1.5, t0); tone(t0 + 0.25, 880, 0.3, 'triangle', 0.18, 1320); return;
       case 'coin': tone(t0, 1568, 0.08, 'square', 0.12); tone(t0 + 0.08, 2093, 0.2, 'square', 0.12); return;
       case 'shimmer': for (let i = 0; i < 5; i++) tone(t0 + i * 0.06, 1200 + i * 300, 0.25, 'sine', 0.08); return;
+      default: if (typeof sfx2 === 'function') sfx2(kind, t0);
     }
   } catch (e) {}
 }
@@ -3503,6 +3527,16 @@ TEXDEF.plaster = () => texCanvas(256, 256, (c, r) => {
   c.strokeStyle = 'rgba(80,80,80,.45)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { let x = r() * 256, y = r() * 256; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (r() - 0.5) * 22; y += 4 + r() * 10; c.lineTo(x, y); } c.stroke(); }
   const g = c.createLinearGradient(0, 200, 0, 256); g.addColorStop(0, 'rgba(128,128,128,0)'); g.addColorStop(1, 'rgba(104,104,104,.35)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
 }, 22, 37);
+TEXDEF.plastic = () => texCanvas(64, 64, (c, r) => { for (let i = 0; i < 40; i++) { const g = 118 + r() * 20 | 0; c.fillStyle = `rgba(${g},${g},${g},.6)`; c.fillRect(r() * 64, r() * 64, 2, 2); } }, 12, 53);
+TEXDEF.can = () => texCanvas(256, 128, (c, r) => {
+  c.fillStyle = 'rgba(200,200,200,.6)'; c.fillRect(0, 40, 256, 6); c.fillRect(0, 86, 256, 3);
+  c.fillStyle = 'rgba(60,60,60,.5)'; c.fillRect(120, 0, 2, 128); for (let i = 0; i < 6; i++) c.fillRect(20 + i * 38, 96, 22, 2);
+}, 14, 61);
+TEXDEF.label = () => texCanvas(256, 96, (c, r) => {
+  c.fillStyle = 'rgba(220,220,220,.5)'; c.fillRect(0, 0, 256, 96); c.fillStyle = 'rgba(40,40,40,.8)'; c.font = 'bold 20px sans-serif'; c.fillText('Rx', 14, 34); c.fillText('Rx', 142, 34);
+  c.fillStyle = 'rgba(70,70,70,.6)'; for (let i = 0; i < 5; i++) { c.fillRect(14, 46 + i * 9, 70 + r() * 30, 3); c.fillRect(142, 46 + i * 9, 70 + r() * 30, 3); }
+  c.fillStyle = 'rgba(90,40,40,.5)'; c.fillRect(0, 0, 256, 6); c.fillRect(0, 90, 256, 6);
+}, 10, 67);
 TEXDEF.metal = () => texCanvas(128, 64, (c, r) => {
   for (let i = 0; i < 260; i++) { const y = r() * 64, g = 110 + r() * 40 | 0; c.strokeStyle = `rgba(${g},${g},${g},.5)`; c.lineWidth = 0.6 + r(); c.beginPath(); c.moveTo(-10, y); c.lineTo(138, y + (r() - 0.5) * 2); c.stroke(); }
   for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(80,72,64,.35)'; c.beginPath(); c.arc(r() * 128, r() * 64, 2 + r() * 5, 0, 7); c.fill(); }
@@ -3849,18 +3883,61 @@ const PROP_PAL = {
   mirror: [{f: [180, 150, 70], g: [200, 220, 235], e: 0.85}, {f: [204, 208, 218], g: [120, 64, 180], e: 0.3}]
 };
 function propMesh(name) {
+  /* v42: more detailed props (rims, tabs, rivets, links, grilles) with detail textures; same sizes and pivots as before so the item animations line up */
   const m = mesh(), alt = (typeof itemAlt === 'function' && itemAlt(name)) ? 1 : 0, P = PROP_PAL[name] ? PROP_PAL[name][alt] : null;
+  const MET = {k: 'metal', s: 900, a: 0.55}, WD = {k: 'wood', s: 1400, a: 0.6, rot: true}, PL = {k: 'plastic', s: 1200, a: 0.5};
+  const glint = (x, y, z, w, h) => add(m, gQuad(w, h), X(mT(x, y, z), mRZ(0.6)), [255, 255, 255], 1.2, 0.03);
   switch (name) {
-    case 'magnifier': add(m, gTorus(0.07, alt ? 0.016 : 0.012, 16, 5), mRX(Math.PI / 2), P.r); add(m, gDisc(0.063, 0.063, 16, 3), IDM, P.l, P.e); add(m, gCyl(0.014, 0.012, 0.13, 6), mT(0, -0.14, 0), P.h); if (alt) add(m, gSphere(0.016, 6, 4), mT(0, -0.21, 0), P.r); break;
-    case 'beer': add(m, gCyl(0.04, 0.04, 0.13, 12), IDM, P.c); add(m, gCyl(0.041, 0.041, 0.03, 12), mT(0, 0.02, 0), P.b); add(m, gCyl(0.034, 0.04, 0.012, 12), mT(0, 0.07, 0), P.t); break;
-    case 'saw': add(m, gBox(0.36, 0.07, 0.004), IDM, P.b); for (let i = 0; i < 12; i++) add(m, gBox(0.014, 0.014, 0.004), X(mT(-0.165 + i * 0.03, -0.04, 0), mRZ(Math.PI / 4)), P.t, P.e); add(m, gBox(0.1, 0.09, 0.03), mT(0.22, 0.01, 0), P.h); break;
-    case 'smoke': add(m, gCyl(P.w, P.w, 0.07, 6), mT(0, 0.01, 0), P.p); add(m, gCyl(P.w + 0.0005, P.w + 0.0005, alt ? 0.012 : 0.03, 6), mT(0, alt ? -0.01 : -0.04, 0), P.f); add(m, gCyl(P.w, P.w, 0.008, 6), mT(0, 0.05, 0), P.tip, 1.3); break;
-    case 'cuffs': for (const s of [-1, 1]) add(m, gTorus(0.045, 0.009, 14, 4), mT(s * 0.07, 0, 0), P.r, alt ? 0.25 : 0); add(m, gBox(0.05, 0.012, 0.012), IDM, P.c); break;
-    case 'inverter': add(m, gCyl(0.05, 0.05, 0.04, 12), mT(0, 0.02, 0), P.a); add(m, gCyl(0.05, 0.05, 0.04, 12), mT(0, -0.02, 0), P.b); add(m, gTorus(0.052, 0.006, 14, 4), IDM, P.r); if (alt) for (const s of [-1, 1]) add(m, gSphere(0.012, 6, 4), mT(s * 0.025, s * 0.02, 0.05), s > 0 ? P.b : P.a); break;
-    case 'phone': add(m, gBox(0.06, 0.1, 0.016), mT(0, -0.05, 0), P.c); add(m, gBox(0.06, 0.1, 0.016), mT(0, 0.05, -0.004), P.c); add(m, gQuad(0.045, 0.06), mT(0, 0.055, 0.0045), P.s, 0.9, 0.03); for (let i = 0; i < 6; i++) add(m, gBox(0.012, 0.008, 0.004), mT(-0.014 + (i % 3) * 0.014, -0.04 - Math.floor(i / 3) * 0.016, 0.009), P.k); if (alt) add(m, gCyl(0.004, 0.004, 0.06, 4), mT(0.022, 0.13, -0.004), P.k); break;
-    case 'pills': add(m, gCyl(0.032, 0.032, 0.08, 10), IDM, P.a); add(m, gCyl(0.035, 0.035, 0.025, 10), mT(0, 0.052, 0), P.c); add(m, gBox(0.05, 0.035, 0.002), mT(0, 0, 0.033), P.l); break;
-    case 'jammer': add(m, gBox(0.09, 0.06, 0.03), IDM, P.c); add(m, gCyl(0.004, 0.004, 0.12, 4), mT(0.03, 0.09, 0), P.a); add(m, gSphere(0.009, 6, 4), mT(0.03, 0.155, 0), P.led, 1.4); add(m, gQuad(0.05, 0.025), mT(-0.01, 0, 0.0155), P.s, 0.8, 0.03); if (alt) { add(m, gCyl(0.004, 0.004, 0.09, 4), mT(-0.03, 0.075, 0), P.a); add(m, gSphere(0.008, 6, 4), mT(-0.03, 0.125, 0), P.led, 1.4); } break;
-    case 'mirror': add(m, gTorus(0.08, 0.01, 18, 4), X(mRX(Math.PI / 2), mS(1, 1, 1.3)), P.f); add(m, gDisc(0.073, 0.097, 18, 3), IDM, P.g, P.e); add(m, gCyl(0.012, 0.012, 0.12, 6), mT(0, -0.17, 0), P.f); break;
+    case 'magnifier':
+      add(m, gTorus(0.07, alt ? 0.016 : 0.012, 20, 6), mRX(Math.PI / 2), P.r); add(m, gTorus(0.064, 0.004, 20, 4), X(mT(0, 0, 0.006), mRX(Math.PI / 2)), P.r.map(v => Math.min(255, v + 40)));
+      add(m, gDisc(0.063, 0.063, 18, 3), IDM, P.l, P.e); glint(-0.022, 0.022, 0.004, 0.012, 0.05); glint(0.018, -0.026, 0.004, 0.006, 0.02);
+      add(m, gCyl(0.017, 0.017, 0.02, 8), mT(0, -0.075, 0), P.r); addT(m, gCyl(0.014, 0.012, 0.13, 8), mT(0, -0.15, 0), P.h, WD);
+      add(m, gCyl(0.015, 0.015, 0.006, 8), mT(0, -0.2, 0), P.r); if (alt) add(m, gSphere(0.016, 6, 4), mT(0, -0.215, 0), P.r); break;
+    case 'beer':
+      add(m, gCyl(0.04, 0.04, 0.13, 16), IDM, P.c); add(m, gCyl(0.0418, 0.0418, 0.03, 16), mT(0, 0.02, 0), P.b, 0, 0.03); add(m, gCyl(0.0422, 0.0422, 0.004, 16), mT(0, 0.037, 0), P.t, 0, 0.04); add(m, gCyl(0.0422, 0.0422, 0.004, 16), mT(0, 0.003, 0), P.t, 0, 0.04);
+      add(m, gCyl(0.034, 0.04, 0.012, 16), mT(0, 0.071, 0), P.t); add(m, gTorus(0.034, 0.003, 16, 4), mT(0, 0.077, 0), P.t); add(m, gCyl(0.036, 0.04, 0.01, 16), mT(0, -0.07, 0), P.t);
+      add(m, gBox(0.016, 0.003, 0.026), mT(0.006, 0.079, 0.004), P.t.map(v => Math.min(255, v + 30))); add(m, gBox(0.012, 0.004, 0.008), mT(-0.012, 0.0785, -0.006), [30, 30, 32]);
+      break;
+    case 'saw':
+      addT(m, gBox(0.36, 0.07, 0.004), IDM, P.b, MET); for (let i = 0; i < 12; i++) add(m, gBox(0.014, 0.014, 0.004), X(mT(-0.165 + i * 0.03, -0.04, 0), mRZ(Math.PI / 4)), P.t, P.e);
+      add(m, gBox(0.34, 0.006, 0.0045), mT(-0.005, 0.028, 0), P.b.map(v => Math.min(255, v + 30)));
+      addT(m, gBox(0.1, 0.09, 0.03), mT(0.22, 0.01, 0), P.h, WD); add(m, gBox(0.05, 0.03, 0.032), mT(0.23, 0.012, 0), [20, 14, 10]);
+      for (const y of [0.04, -0.025]) add(m, gCyl(0.006, 0.006, 0.034, 6), X(mT(0.18, y, 0), mRX(Math.PI / 2)), [210, 190, 120]); break;
+    case 'smoke':
+      addT(m, gCyl(P.w, P.w, 0.07, 8), mT(0, 0.01, 0), P.p, PL); add(m, gCyl(P.w + 0.0005, P.w + 0.0005, alt ? 0.012 : 0.03, 8), mT(0, alt ? -0.01 : -0.04, 0), P.f);
+      add(m, gCyl(P.w + 0.0006, P.w + 0.0006, 0.003, 8), mT(0, alt ? -0.003 : -0.024, 0), [220, 200, 120]);
+      add(m, gCyl(P.w * 0.95, P.w, 0.006, 8), mT(0, 0.047, 0), [110, 106, 100]); add(m, gCyl(P.w, P.w * 0.9, 0.006, 8), mT(0, 0.053, 0), P.tip, 1.3); break;
+    case 'cuffs':
+      for (const s of [-1, 1]) { addT(m, gTorus(0.045, 0.01, 16, 5), mT(s * 0.07, 0, 0), P.r, MET); add(m, gBox(0.026, 0.02, 0.014), mT(s * 0.07, -0.043, 0), P.c); add(m, gCyl(0.004, 0.004, 0.016, 6), X(mT(s * 0.07, -0.043, 0.008), mRX(Math.PI / 2)), [30, 30, 34]); }
+      for (let i = 0; i < 3; i++) add(m, gTorus(0.008, 0.0028, 8, 4), X(mT(-0.017 + i * 0.017, 0, 0), i % 2 ? mRX(Math.PI / 2) : IDM), P.c, alt ? 0.25 : 0); break;
+    case 'inverter':
+      addT(m, gCyl(0.05, 0.05, 0.04, 16), mT(0, 0.02, 0), P.a, PL); addT(m, gCyl(0.05, 0.05, 0.04, 16), mT(0, -0.02, 0), P.b, PL); add(m, gTorus(0.052, 0.006, 16, 4), IDM, P.r);
+      add(m, gBox(0.026, 0.006, 0.003), mT(0, 0.022, 0.051), [255, 255, 255], 0.9); add(m, gBox(0.006, 0.026, 0.003), mT(0, 0.022, 0.0512), [255, 255, 255], 0.9);
+      add(m, gBox(0.026, 0.006, 0.003), mT(0, -0.02, 0.051), [255, 255, 255], 0.9); add(m, gCyl(0.012, 0.014, 0.012, 10), mT(0, 0.046, 0), P.r);
+      if (alt) for (const s of [-1, 1]) add(m, gSphere(0.012, 6, 4), mT(s * 0.025, s * 0.02, 0.05), s > 0 ? P.b : P.a); break;
+    case 'phone':
+      addT(m, gBox(0.06, 0.1, 0.016), mT(0, -0.05, 0), P.c, PL); addT(m, gBox(0.06, 0.1, 0.016), mT(0, 0.05, -0.004), P.c, PL); add(m, gCyl(0.006, 0.006, 0.058, 8), X(mT(0, 0, -0.002), mRZ(Math.PI / 2)), P.k);
+      add(m, gQuad(0.048, 0.064), mT(0, 0.055, 0.0042), [10, 12, 12], 0, 0.02); add(m, gQuad(0.045, 0.06), mT(0, 0.055, 0.0045), P.s, 0.9, 0.03);
+      for (let i = 0; i < 4; i++) add(m, gBox(0.02, 0.0015, 0.002), mT(0, 0.087 + i * 0.0035, 0.004), [20, 20, 22]);
+      for (let i = 0; i < 9; i++) add(m, gBox(0.012, 0.008, 0.004), mT(-0.016 + (i % 3) * 0.016, -0.03 - Math.floor(i / 3) * 0.014, 0.009), P.k);
+      add(m, gBox(0.03, 0.01, 0.004), mT(0, -0.012, 0.009), P.k.map(v => Math.min(255, v + 40)));
+      add(m, gCyl(0.004, 0.004, alt ? 0.06 : 0.03, 6), mT(0.022, alt ? 0.13 : 0.115, -0.004), P.k); break;
+    case 'pills':
+      add(m, gCyl(0.032, 0.032, 0.08, 14), IDM, P.a); add(m, gCyl(0.035, 0.035, 0.025, 14), mT(0, 0.052, 0), P.c);
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; add(m, gBox(0.003, 0.022, 0.003), X(mT(Math.cos(a) * 0.0355, 0.052, Math.sin(a) * 0.0355), mRY(-a)), P.c.map(v => v * 0.85)); }
+      add(m, gCyl(0.0335, 0.0335, 0.05, 14), mT(0, -0.005, 0), P.l, 0, 0.03);
+      add(m, gBox(0.03, 0.004, 0.002), mT(0, -0.005, 0.0345), [200, 40, 40], 0, 0.05); add(m, gBox(0.004, 0.02, 0.002), mT(0, -0.005, 0.0347), [200, 40, 40], 0, 0.05); break;
+    case 'jammer':
+      addT(m, gBox(0.09, 0.06, 0.03), IDM, P.c, PL); add(m, gQuad(0.05, 0.025), mT(-0.01, 0.006, 0.0155), P.s, 0.8, 0.03);
+      for (let i = 0; i < 5; i++) add(m, gBox(0.026, 0.002, 0.002), mT(0.025, -0.012 - i * 0.004, 0.0155), [10, 10, 12]);
+      for (let i = 0; i < 3; i++) add(m, gCyl(0.004, 0.004, 0.004, 8), X(mT(-0.03 + i * 0.012, -0.018, 0.016), mRX(Math.PI / 2)), i ? [80, 80, 84] : P.led, i ? 0 : 1);
+      add(m, gCyl(0.005, 0.005, 0.03, 6), mT(0.03, 0.045, 0), P.a); add(m, gCyl(0.003, 0.003, 0.1, 4), mT(0.03, 0.1, 0), P.a); add(m, gSphere(0.009, 6, 4), mT(0.03, 0.155, 0), P.led, 1.4);
+      if (alt) { add(m, gCyl(0.004, 0.004, 0.09, 4), mT(-0.03, 0.075, 0), P.a); add(m, gSphere(0.008, 6, 4), mT(-0.03, 0.125, 0), P.led, 1.4); } break;
+    case 'mirror':
+      add(m, gTorus(0.08, 0.011, 22, 5), X(mRX(Math.PI / 2), mS(1, 1, 1.3)), P.f); add(m, gDisc(0.073, 0.097, 20, 3), IDM, P.g, P.e);
+      glint(-0.028, 0.035, 0.004, 0.01, 0.07); glint(-0.01, 0.05, 0.004, 0.005, 0.035);
+      for (const [x, y] of [[0, 0.112], [0.085, 0], [-0.085, 0]]) add(m, gSphere(0.011, 8, 6), mT(x, y, 0.004), P.f, 0.15);
+      add(m, gCyl(0.012, 0.012, 0.12, 8), mT(0, -0.17, 0), P.f); for (let i = 0; i < 3; i++) add(m, gTorus(0.014, 0.003, 10, 4), mT(0, -0.14 - i * 0.03, 0), P.f.map(v => v * 0.8)); break;
     case 'pill': add(m, gSphere(0.012, 6, 4), mT(0, 0.01, 0), [220, 40, 40]); add(m, gSphere(0.012, 6, 4), mT(0, -0.01, 0), COL.white); break;
   }
   return O(m);
@@ -4242,7 +4319,7 @@ async function itemFxCore(fx) {
     case 'magnifier': {
       const ch = CHAMBER(), at = V3.add(ch, [0, 0.13, 0.02]);
       await popIn(o, A); faceCam(o); o.rot[0] = -0.9;
-      await flyTo(o, at, 420); sfx('tick');
+      sfx('u_magnifier'); await flyTo(o, at, 420);
       if (fx.reveal !== undefined) SC.temp = {pos: V3.add(ch, [0, 0.05, 0.03]), c: fx.reveal ? [1, 0.15, 0.1] : [0.2, 0.5, 1], i: 2.5, k: 6, glow: true};
       else SC.temp = {pos: V3.add(ch, [0, 0.05, 0.03]), c: [1, 0.9, 0.6], i: 1.2, k: 6, glow: true};
       await tween(650, k => { o.pos = V3.add(at, [Math.sin(k * 9) * 0.012, Math.sin(k * 6) * 0.008, 0]); });
@@ -4250,10 +4327,10 @@ async function itemFxCore(fx) {
     }
     case 'beer': {
       const m = mouthOf(pid); await flyTo(o, V3.add(m, [0.06, -0.04, 0.02]), 300);
-      sfx('gulp');
+      sfx('u_beer');
       await tween(520, k => { o.rot = [0, o.rot[1], (topSeat(pid) ? 1 : -1) * 1.9 * Math.sin(Math.min(1, k * 1.4) * Math.PI / 2)]; });
       const p = SC.gun.pump; await tween(110, k => { p.pos = [0.36 - 0.1 * k, -0.03, 0]; });
-      sfx('cock');
+      sfx('u_rack');
       const port = mApply(gunMat(), [0.02, 0.03, 0.03]);
       spawnSpent(!!fx.live, port, [0.6 * (Math.random() < 0.5 ? -1 : 1), 2.4, 0.4]);
       await tween(120, k => { p.pos = [0.26 + 0.1 * k, -0.03, 0]; });
@@ -4266,7 +4343,7 @@ async function itemFxCore(fx) {
       let p = V3.norm(V3.cross([0, 1, 0], axis)); if ((p[2] > 0) === !!topSeat(pid)) p = V3.mul(p, -1);
       const at = V3.add(V3.add(cutP, [0, 0.074, 0]), V3.mul(p, 0.06));
       o.rot = [0, Math.atan2(-p[2], p[0]), 0]; await popIn(o, at);
-      sfx('saw');
+      sfx('u_saw');
       await tween(800, k => { o.pos = V3.add(at, V3.mul(p, Math.sin(k * Math.PI * 6) * 0.07)); if (Math.random() < 0.6) sparkAt(mid, 3, 30); });
       const cut = buildShell(true); cut.mesh = mesh(); add(cut.mesh, gCyl(0.023, 0.023, 0.26, 8), mRZ(-Math.PI / 2), COL.steel);
       cut.pos = mApply(m, [0.66, 0.012, 0]); cut.rot = SC.gun.g.rot.slice(); cut.v = [0.3, 0.6, 0.6]; cut.spin = [0, 2, 6]; cut.rest = false; SC.spent.push(cut);
@@ -4275,7 +4352,7 @@ async function itemFxCore(fx) {
     }
     case 'smoke': {
       const m = mouthOf(pid); await flyTo(o, m, 320); o.rot = [0, o.rot[1], topSeat(pid) ? 1.35 : -1.2];
-      sfx('inhale');
+      sfx('u_smoke');
       const tip = () => V3.add(o.pos, [topSeat(pid) ? 0.05 : -0.05, 0.02, 0]);
       SC.temp = {pos: tip(), c: [1, 0.45, 0.1], i: 1.4, k: 10, glow: true};
       for (let i = 0; i < 6; i++) { smokeAt(tip(), 2); await wait(140); }
@@ -4284,24 +4361,24 @@ async function itemFxCore(fx) {
     case 'cuffs': {
       SC.cuffsAnim = true; SC.cuffs.vis = false;
       const to = topSeat(3 - pid) ? [0, 0.83, -0.84] : [0, 1.12, 0.95];
-      await flyTo(o, to, 480, 8); sfx('clank'); sparkAt(to, 8, 50);
+      sfx('u_cuffs'); await flyTo(o, to, 480, 8); sparkAt(to, 8, 50);
       SC.cuffsAnim = false; killProp(o); break;
     }
     case 'inverter': {
       const ch = CHAMBER(), at = V3.add(ch, [0, 0.14, 0]);
-      await popIn(o, A); await flyTo(o, at, 380); sfx('zap');
+      await popIn(o, A); sfx('u_inverter'); await flyTo(o, at, 380);
       await tween(760, k => { o.rot = [0.4, k * 30, 0]; const red = Math.floor(k * 12) % 2 === 0; SC.temp = {pos: V3.add(ch, [0, 0.06, 0]), c: red ? [1, 0.15, 0.1] : [0.2, 0.45, 1], i: 2.2, k: 6, glow: true}; }, ease.lin);
       SC.temp = null; sparkAt(at, 10, 200); await popOut(o); break;
     }
     case 'phone': {
-      sfx('ring');
+      sfx('u_phone');
       SC.temp = {pos: V3.add(o.pos, [0, 0.06, 0.05]), c: [0.4, 1, 0.6], i: 1, k: 12, glow: true};
       const p = o.pos.slice();
-      await tween(950, k => { o.pos = V3.add(p, [(Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.008, 0]); if (k > 0.5 && !o.r2) { o.r2 = 1; sfx('ring'); } }, ease.lin);
+      await tween(950, k => { o.pos = V3.add(p, [(Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.008, 0]); if (k > 0.5 && !o.r2) { o.r2 = 1; sfx('u_phone2'); } }, ease.lin);
       SC.temp = null; await popOut(o); break;
     }
     case 'pills': {
-      sfx('rattle'); const p = o.pos.slice();
+      sfx('u_pills'); const p = o.pos.slice();
       await tween(450, k => { o.rot = [0, o.rot[1], Math.sin(k * 30) * 0.4]; o.pos = V3.add(p, [0, Math.abs(Math.sin(k * 15)) * 0.02, 0]); }, ease.lin);
       const pill = spawnProp('pill'); pill.pos = V3.add(p, [0, 0.06, 0]);
       await flyTo(pill, mouthOf(pid), 380, 10); killProp(pill);
@@ -4310,7 +4387,7 @@ async function itemFxCore(fx) {
       await popOut(o); break;
     }
     case 'jammer': {
-      sfx('static');
+      sfx('u_jammer');
       const tgtTop = topSeat(3 - pid);
       if (tgtTop) SC.noise = {pos: [0, 1.55, -1.4], w: 70, h: 80}; else retrigger($('hand'), 'static');
       const p = o.pos.slice();
@@ -4319,7 +4396,7 @@ async function itemFxCore(fx) {
     }
     case 'mirror': {
       await flyTo(o, [0, 1.2, -0.2], 360);
-      sfx('shimmer');
+      sfx('u_mirror');
       await tween(500, k => { o.rot = [0, Math.PI * 2 * k, 0]; o.tint = [255, 255, 255, Math.sin(k * Math.PI) * 0.8]; });
       o.tint = null;
       if (fx.stolen) flyIcon(fx.stolen, topSeat(pid));
@@ -4414,6 +4491,7 @@ function applyCos() {
   const g = GUN_SKIN[COSSEL.gun]; for (const k of ['wood', 'woodDark', 'metal', 'steel']) for (let i = 0; i < 3; i++) GUNC[k][i] = g[k][i];
   const f = FELT_SKIN[COSSEL.felt]; for (let i = 0; i < 3; i++) { COL.felt[i] = f[0][i]; COL.feltDark[i] = f[1][i]; SHADOW[i] = Math.round(f[0][i] * 0.45); }
   try { SC.cuffs.mesh = propMesh('cuffs').mesh; } catch (e) {}
+  if (typeof iconsReset === 'function') iconsReset(); if (typeof SC !== 'undefined' && SC) SC.tbKey = null;
   const fl = FLASH_SKIN[COSSEL.flash]; for (let i = 0; i < 3; i++) SC.flashC[i] = fl.c[i]; FLASH_HUE = fl.hue.slice();
 }
 
@@ -4755,7 +4833,7 @@ function loadCine(live, blank, done) {
     if (S.event !== 'normal') {
       const evs = [S.event, S.event2].filter(Boolean);
       L.insertAdjacentHTML('beforeend', `<div class="evban">${evs.length > 1 ? `<small class="dbl">${t('st_double')}</small>` : ''}<i class="evi">${evs.map(e => EV_ICON[e]).join('')}</i><b class="h">${evs.map(e => t('ev_' + e)).join(' + ')}</b>${evs.map(e => `<span>${t('evd_' + e)}</span>`).join('')}</div>`);
-      const ban = L.querySelector('.evban'); sfx('thud');
+      const ban = L.querySelector('.evban'); evs.forEach((e, i) => setTimeout(() => { sfx('e_' + e); eventFx(e, L); }, i * 300));
       anim(ban, [{transform: 'translate(-110%,-50%)'}, {transform: 'translate(0,-50%)'}], 380, {easing: 'cubic-bezier(.2,1.2,.3,1)'});
       if (!await step(tok, evs.length > 1 ? 3000 : 2100)) return;
       anim(ban, [{transform: 'translate(0,-50%)', opacity: 1}, {transform: 'translate(110%,-50%)', opacity: 0}], 300, {easing: 'ease-in'});
@@ -5248,7 +5326,7 @@ function useItem(name, pid) {
   if (name === 'jammer' && S.jam[op]) { if (hum) addLog('log_jam_on', {p: Math.round(S.jam[op] * 100)}, pid); render(); return {st: 'invalid'}; }
   const free = pid === 1 && pve() && set4('ctrl') && Math.random() < 0.25;
   if (!free) inv[name]--; else addLog('log_free', {it: '#' + name});
-  sfx('item'); if (hum) countUse(name);
+  if (hum) countUse(name);
   hl(['I', pid, name]);
   if (pid === 1 && S.mem) { const mk = {magnifier: 'mag', phone: 'mag', saw: 'saw', smoke: 'heal', pills: 'heal'}[name]; if (mk) S.mem[mk]++; }
   if (pid === 1 && dRule('armorfeed') && S.armor[2] < 3) { S.armor[2]++; addLog('log_rule_armorfeed'); }
@@ -5933,7 +6011,7 @@ function render() {
     const before = prevHand ? prevHand.inv : null;
     const cells = owned.map(x => {
       const isNew = before && (before[x] || 0) < inv[x], fsel = forgeSel.filter(y => y === x).length;
-      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${ICON[x]}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}${sel === x && selN > 1 ? `<span class="fs mn">×${selN}</span>` : ''}</button>`;
+      return `<button class="it ${sel === x ? 'sel' : ''} ${isNew ? 'new' : ''} ${fsel ? 'fsel' : ''}" style="--tc:${tierCol(ITEM_TIER[x])}" data-k="${x}"><span class="ic">${itemIco(x)}</span><span class="nm">${esc(t('i_' + x))}</span>${itemAlt(x) ? '<span class="alt">✦</span>' : ''}${inv[x] > 1 ? `<span class="ct">${inv[x]}</span>` : ''}${fsel ? `<span class="fs">${fsel > 1 ? '×2' : '✓'}</span>` : ''}${sel === x && selN > 1 ? `<span class="fs mn">×${selN}</span>` : ''}</button>`;
     });
     if (owned.length) cells.push(`<button class="it forge ${sel === 'forge' ? 'sel' : ''}" id="forgebtn"><span class="ic">🔥</span><span class="nm">${t('forge')} ${forgeLeft()}</span></button>`);
     $('hand').innerHTML = cells.length ? cells.join('') : `<div class="empty">${esc(t('empty_hand'))}</div>`;
@@ -8120,6 +8198,155 @@ function doorCine(kind) {
     };
     requestAnimationFrame(frame);
   });
+}
+/* ---------- v42: item icons rendered from the 3D props, a sound for every item, and a sound + animation for every event ---------- */
+
+/* ===== item icons: each item's 3D prop rendered once (per skin) to a small image, used in the hand instead of the emoji ===== */
+const ICON_ROT = {magnifier: [0.25, -0.55, 0.35], beer: [0.42, 0.5, 0], saw: [0.5, -0.3, 0.42], smoke: [0.3, 0.2, 1.05], cuffs: [0.7, 0.25, 0.15], inverter: [0.62, 0.5, 0],
+  phone: [0.2, -0.45, 0.12], pills: [0.42, 0.45, 0], jammer: [0.28, -0.5, 0], mirror: [0.12, -0.45, 0.28]};
+const ICONC = {};
+function itemIconURL(k) {
+  const alt = typeof itemAlt === 'function' && itemAlt(k) ? 1 : 0, key = k + alt;
+  if (ICONC[key] !== undefined) return ICONC[key];
+  try {
+    const S2 = 112, cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
+    const pm = propMesh(k), v = pm.mesh.v, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (const p of v) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); }
+    const ctr = lo.map((a, i) => (a + hi[i]) / 2), size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+    const root = O(null), body = O(pm.mesh, root); body.pos = ctr.map(a => -a); root.rot = ICON_ROT[k] || [0.3, 0.4, 0];
+    const fov = 0.5, d = size * 0.56 / Math.tan(fov / 2);
+    render3D(c, S2, S2, [root], {pos: [0, 0, d], tgt: [0, 0, 0], fov},
+      {amb: [0.34, 0.32, 0.34], lights: [{pos: [-d * 0.7, d * 0.9, d * 0.9], c: [1, 0.93, 0.82], i: 1.5, k: 0.05}, {pos: [d, -d * 0.2, -d * 0.6], c: [0.55, 0.7, 1], i: 0.9, k: 0.05}]});
+    ICONC[key] = cv.toDataURL();
+  } catch (e) { ICONC[key] = null; }
+  return ICONC[key];
+}
+function itemIco(k) { const u = itemIconURL(k); return u ? `<img class="ico3" src="${u}" alt="${ICON[k]}" draggable="false">` : ICON[k]; }
+function iconsReset() { for (const k in ICONC) delete ICONC[k]; }
+
+/* ===== a small sound engine: compressor + short room reverb, panning, filtered noise sweeps ===== */
+let SFXB = null;
+function sfxBus() {
+  if (SFXB && SFXB.ctx === actx) return SFXB;
+  const comp = actx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2; comp.connect(actx.destination);
+  const dry = actx.createGain(); dry.connect(comp);
+  const conv = actx.createConvolver(), len = Math.floor(actx.sampleRate * 1.3), ir = actx.createBuffer(2, len, actx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  conv.buffer = ir; const wet = actx.createGain(); wet.gain.value = 0.35; conv.connect(wet); wet.connect(comp);
+  const nb = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  return SFXB = {ctx: actx, dry, conv, nb};
+}
+function sOut(node, o) {
+  const B = sfxBus(); let n = node;
+  if (o.pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = o.pan; n.connect(p); n = p; }
+  n.connect(B.dry); if (o.rev) { const g = actx.createGain(); g.gain.value = o.rev; n.connect(g); g.connect(B.conv); }
+}
+let VOLK = 1;
+function env(g, at, vol, a, d) { vol *= VOLK; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(a + 0.01, d)); }
+/* oscillator: type, start/end frequency, duration, volume; o = {a: attack, vib: [hz, depth], pan, rev, glide} */
+function sO(at, type, f0, f1, d, vol, o = {}) {
+  const os = actx.createOscillator(), g = actx.createGain(); os.type = type; os.frequency.setValueAtTime(f0, at);
+  if (f1) os.frequency.exponentialRampToValueAtTime(Math.max(1, f1), at + (o.glide || d));
+  if (o.vib) { const l = actx.createOscillator(), lg = actx.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(os.frequency); l.start(at); l.stop(at + d + 0.05); }
+  env(g, at, vol, o.a || 0.004, d); os.connect(g); sOut(g, o); os.start(at); os.stop(at + d + 0.05);
+}
+/* filtered noise with a filter sweep; o = {a, q, am: [hz, depth 0..1], pan, rev} */
+function sN(at, d, type, f0, f1, vol, o = {}) {
+  const B = sfxBus(), s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = B.nb; f.type = type; f.frequency.setValueAtTime(f0, at); if (f1) f.frequency.exponentialRampToValueAtTime(f1, at + d); f.Q.value = o.q || 0.9;
+  env(g, at, vol, o.a || 0.003, d);
+  let tail = g;
+  if (o.am) { const am = actx.createGain(), l = actx.createOscillator(), lg = actx.createGain(); am.gain.value = 1 - o.am[1]; l.frequency.value = o.am[0]; lg.gain.value = o.am[1]; l.connect(lg); lg.connect(am.gain); g.connect(am); tail = am; l.start(at); l.stop(at + d + 0.05); }
+  s.connect(f); f.connect(g); sOut(tail, o); s.start(at, Math.random() * 1.5, d + 0.05);
+}
+const SFX2 = {
+  /* ---- items ---- */
+  u_magnifier: t => { sN(t, 0.16, 'bandpass', 2600, 6000, 0.16, {q: 2}); sO(t + 0.13, 'triangle', 380, 950, 0.22, 0.07); sO(t + 0.3, 'sine', 2637, 0, 0.7, 0.12, {rev: 0.5}); sO(t + 0.31, 'sine', 3951, 0, 0.55, 0.06, {rev: 0.5}); },
+  u_beer: t => { sO(t, 'square', 2200, 1200, 0.02, 0.18); sN(t + 0.01, 0.4, 'highpass', 7000, 2500, 0.32, {a: 0.006});
+    for (let i = 0; i < 4; i++) { sO(t + 0.5 + i * 0.17, 'sine', 210 - i * 18, 95, 0.13, 0.32, {a: 0.012}); sN(t + 0.52 + i * 0.17, 0.08, 'bandpass', 500, 300, 0.12, {q: 4}); } },
+  u_rack: t => { sN(t, 0.07, 'bandpass', 1500, 900, 0.45, {q: 3}); sO(t, 'square', 700, 380, 0.05, 0.16); sN(t + 0.12, 0.08, 'bandpass', 2200, 1200, 0.4, {q: 3}); sO(t + 0.13, 'square', 900, 600, 0.04, 0.16);
+    for (let k = 0; k < 3; k++) sO(t + 0.32 + k * 0.11 - k * k * 0.012, 'triangle', 2600 - k * 260, 0, 0.09, 0.12 - k * 0.03, {pan: 0.3, rev: 0.25}); },
+  u_saw: t => { for (let i = 0; i < 5; i++) { const pull = i % 2; sN(t + i * 0.16, 0.15, 'bandpass', pull ? 3400 : 2300, pull ? 2300 : 3600, 0.42, {q: 3, am: [70 + i * 6, 0.65]}); sO(t + i * 0.16, 'sawtooth', 150, 130, 0.12, 0.035); }
+    sO(t + 0.82, 'triangle', 1900, 0, 0.4, 0.05, {rev: 0.4}); },
+  u_smoke: t => { sO(t, 'square', 3200, 0, 0.018, 0.2); sN(t + 0.005, 0.06, 'highpass', 6000, 0, 0.35); sN(t + 0.07, 0.45, 'lowpass', 350, 1300, 0.28, {a: 0.06});
+    sN(t + 0.55, 0.75, 'bandpass', 800, 1500, 0.2, {a: 0.35, q: 1.4}); sN(t + 1.35, 0.9, 'bandpass', 1300, 450, 0.22, {a: 0.04, rev: 0.3}); },
+  u_cuffs: t => { for (let i = 0; i < 6; i++) { sN(t + i * 0.045, 0.035, 'highpass', 4500, 0, 0.22); sO(t + i * 0.045, 'triangle', 2400 + Math.random() * 1400, 0, 0.05, 0.05); }
+    for (let i = 0; i < 5; i++) sO(t + 0.32 + i * 0.035, 'square', 1700, 1500, 0.012, 0.14); sO(t + 0.52, 'sine', 150, 70, 0.22, 0.55); sN(t + 0.52, 0.12, 'lowpass', 600, 0, 0.4); sO(t + 0.53, 'triangle', 1800, 1200, 0.2, 0.1, {rev: 0.3}); },
+  u_inverter: t => { sO(t, 'sawtooth', 180, 1700, 0.4, 0.08, {vib: [18, 40]}); sO(t + 0.42, 'square', 2600, 0, 0.012, 0.25); sN(t + 0.42, 0.25, 'bandpass', 4000, 500, 0.25, {q: 3});
+    sO(t + 0.45, 'sine', 1100, 110, 0.35, 0.3, {rev: 0.35}); },
+  u_phone: t => { sO(t, 'square', 1400, 0, 0.012, 0.2); sN(t, 0.04, 'bandpass', 1800, 0, 0.25, {q: 4});
+    [[697, 1209], [852, 1477], [941, 1336]].forEach(([a, b], i) => { sO(t + 0.15 + i * 0.12, 'sine', a, 0, 0.08, 0.1); sO(t + 0.15 + i * 0.12, 'sine', b, 0, 0.08, 0.1); });
+    for (let i = 0; i < 6; i++) sO(t + 0.6 + i * 0.06, 'square', i % 2 ? 1320 : 1760, 0, 0.05, 0.07); },
+  u_phone2: t => { sN(t, 0.9, 'bandpass', 1100, 1500, 0.22, {q: 5, am: [8, 0.8], a: 0.05, pan: -0.2}); sN(t, 0.9, 'highpass', 3000, 0, 0.05, {a: 0.1}); sO(t + 0.9, 'square', 900, 0, 0.012, 0.15); },
+  u_pills: t => { for (let i = 0; i < 9; i++) { sN(t + i * 0.055, 0.03, 'highpass', 3500 + (i % 3) * 700, 0, 0.22); sO(t + i * 0.055, 'triangle', 1800 + Math.random() * 900, 0, 0.03, 0.05); }
+    sO(t + 0.58, 'sine', 650, 280, 0.07, 0.3); sN(t + 0.58, 0.05, 'bandpass', 1200, 0, 0.3, {q: 2}); sO(t + 0.85, 'sine', 170, 85, 0.2, 0.35, {a: 0.02}); },
+  u_jammer: t => { sN(t, 1.0, 'bandpass', 700, 3800, 0.24, {q: 6, am: [13, 0.75]}); sN(t, 1.0, 'highpass', 5000, 0, 0.06);
+    for (let i = 0; i < 3; i++) sO(t + 0.15 + i * 0.2, 'square', 1500, 0, 0.06, 0.08); sO(t + 0.85, 'sine', 4200, 900, 0.3, 0.06); },
+  u_mirror: t => { [523, 622, 784, 932, 1046, 1245].forEach((f, i) => sO(t + i * 0.07, 'sine', f * 2, 0, 0.7, 0.07, {rev: 0.7, pan: (i % 2 ? 0.3 : -0.3)}));
+    sN(t, 0.6, 'bandpass', 1500, 6000, 0.12, {a: 0.5, q: 3, rev: 0.6}); sO(t + 0.55, 'triangle', 3136, 0, 0.9, 0.06, {rev: 0.8}); },
+  /* ---- events ---- */
+  e_overheat: t => { sN(t, 1.4, 'highpass', 2800, 5000, 0.2, {a: 0.15, am: [27, 0.5]}); sO(t, 'sine', 55, 45, 1.2, 0.25, {a: 0.2});
+    for (let i = 0; i < 4; i++) sO(t + 0.2 + i * 0.27 + Math.random() * 0.08, 'triangle', 1700 + Math.random() * 900, 0, 0.12, 0.08, {rev: 0.3}); },
+  e_blood: t => { for (let b = 0; b < 2; b++) { sO(t + b * 0.75, 'sine', 64, 38, 0.16, 0.8); sO(t + b * 0.75 + 0.2, 'sine', 56, 34, 0.18, 0.6); }
+    sO(t, 'sawtooth', 73, 69, 1.6, 0.05, {a: 0.4, rev: 0.4}); sN(t, 1.6, 'lowpass', 300, 200, 0.18, {a: 0.5}); },
+  e_supply: t => { sO(t, 'sine', 1900, 450, 0.75, 0.08, {a: 0.05}); sO(t + 0.78, 'sine', 95, 40, 0.35, 0.8); sN(t + 0.78, 0.25, 'lowpass', 500, 0, 0.6);
+    for (let i = 0; i < 3; i++) sN(t + 0.95 + i * 0.09, 0.07, 'bandpass', 900 - i * 100, 0, 0.3, {q: 3}); },
+  e_vision: t => { sO(t, 'sine', 280, 2400, 0.6, 0.12, {vib: [30, 15], rev: 0.4}); for (let i = 0; i < 2; i++) sO(t + 0.7 + i * 0.12, 'square', 2093, 0, 0.05, 0.08); sO(t + 0.7, 'sine', 120, 0, 0.9, 0.1, {a: 0.1}); },
+  e_fog: t => { sN(t, 2.2, 'bandpass', 380, 700, 0.3, {a: 0.7, q: 0.8, am: [0.6, 0.5], pan: -0.3}); sN(t + 0.4, 1.8, 'bandpass', 600, 300, 0.2, {a: 0.6, q: 0.8, pan: 0.3});
+    sO(t + 0.3, 'triangle', 98, 92, 1.3, 0.12, {a: 0.25, rev: 0.6}); },
+  e_golden: t => { [1047, 1319, 1568, 2093, 2637].forEach((f, i) => sO(t + i * 0.07, 'sine', f, 0, 0.9, 0.08, {rev: 0.6})); sO(t + 0.4, 'square', 2093, 0, 0.08, 0.08); sO(t + 0.48, 'square', 2637, 0, 0.25, 0.08, {rev: 0.4}); },
+  e_swap: t => { sN(t, 0.35, 'bandpass', 500, 3000, 0.35, {q: 2, a: 0.1, pan: -0.7}); sN(t + 0.35, 0.35, 'bandpass', 3000, 500, 0.35, {q: 2, a: 0.1, pan: 0.7}); sO(t + 0.7, 'triangle', 880, 1320, 0.15, 0.08); },
+  e_stakes: t => { for (let i = 0; i < 16; i++) sN(t + i * 0.05, 0.05, 'lowpass', 900, 0, 0.12 + i * 0.02); sO(t + 0.85, 'sine', 90, 45, 0.3, 0.7); sN(t + 0.85, 1.2, 'highpass', 3500, 6000, 0.35, {rev: 0.4}); },
+  e_misfire: t => { sO(t, 'square', 2300, 0, 0.012, 0.25); sO(t + 0.18, 'square', 2100, 0, 0.012, 0.22); sN(t + 0.3, 0.45, 'bandpass', 1200, 700, 0.3, {q: 3, am: [42, 0.7]}); sO(t + 0.3, 'sawtooth', 90, 70, 0.4, 0.06); },
+  e_echo: t => { for (let r = 0; r < 4; r++) { const v = 0.12 * Math.pow(0.55, r); sO(t + r * 0.28, 'sine', 880, 0, 0.6, v, {rev: 0.7, pan: r % 2 ? 0.4 : -0.4}); sO(t + r * 0.28, 'sine', 1760, 0, 0.4, v * 0.5, {rev: 0.7}); } },
+  e_ammo: t => { for (let i = 0; i < 4; i++) sO(t + i * 0.09, 'triangle', 2400 + i * 180, 0, 0.1, 0.1); sO(t + 0.4, 'sawtooth', 110, 220, 0.5, 0.06, {vib: [9, 8]}); sN(t + 0.4, 0.5, 'bandpass', 1500, 3000, 0.12, {q: 4}); }
+};
+/* loudness trim per sound so they sit at a similar level (measured offline) */
+const SFX_TRIM = {e_stakes: 0.42, e_supply: 0.5, e_blood: 0.66, u_cuffs: 0.7, u_pills: 0.75, e_overheat: 0.85, u_beer: 1, u_inverter: 1.1, u_phone: 1.6, e_misfire: 1.6, u_magnifier: 1.8,
+  e_vision: 1.9, e_golden: 1.9, u_saw: 1.9, u_rack: 2, u_phone2: 2.2, u_smoke: 2.4, e_fog: 2.4, u_jammer: 3, e_ammo: 3.2, e_swap: 3, u_mirror: 3.4, e_echo: 3.8};
+function sfx2(kind, t0) { const f = SFX2[kind]; if (!f) return; VOLK = SFX_TRIM[kind] || 1; try { f(t0 + 0.01); } catch (e) {} VOLK = 1; }
+
+/* ===== event animations, played while the event banner is up ===== */
+function eventFx(ev, L) {
+  if (!FXON() || SPEED < 0.5) return;
+  const at = P => toApp(P) || {x: (window.innerWidth || 360) / 2, y: 240};
+  const gun = at([0.25, 0.8, 0.35]), mid = at([0, 0.76, -0.2]), boss = at([0, 1.45, -1.45]), front = at([-0.25, 0.76, 0.55]);
+  const layer = cls => { const d = document.createElement('div'); d.className = 'evfx ' + cls; L.appendChild(d); return d; };
+  switch (ev) {
+    case 'overheat':
+      SC.temp = {pos: [0.3, 0.85, 0.3], c: [1, 0.42, 0.12], i: 2.6, k: 3}; setTimeout(() => { if (SC.temp && SC.temp.c[1] === 0.42) SC.temp = null; }, 1500);
+      for (let i = 0; i < 14; i++) pf({type: 'smoke', x: gun.x + (Math.random() - 0.5) * 60, y: gun.y, vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 50, size: 14 + Math.random() * 10, grow: 2.2, alpha: 0.35, tint: '120,110,100', life: 1.6, delay: i * 0.07});
+      for (let i = 0; i < 10; i++) pf({type: 'spark', x: gun.x + (Math.random() - 0.5) * 80, y: gun.y, vx: (Math.random() - 0.5) * 120, vy: -120 - Math.random() * 120, g: 260, size: 2.5, hue: 25, life: 0.7, delay: Math.random() * 0.6});
+      layer('heat'); break;
+    case 'blood': layer('blood'); for (let i = 0; i < 6; i++) { const d = layer('drip'); d.style.left = (8 + Math.random() * 84) + '%'; d.style.animationDelay = (Math.random() * 0.5) + 's'; } break;
+    case 'supply': {
+      const d = layer('drop'); d.textContent = '📦'; d.style.left = front.x + 'px'; d.style.top = front.y + 'px';
+      setTimeout(() => { for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 160; pf({type: 'star', x: front.x, y: front.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: 200, drag: 1.5, size: 10, n: 4, rot: a, vr: 4, life: 0.8}); }
+        for (let i = 0; i < 10; i++) pf({type: 'smoke', x: front.x + (Math.random() - 0.5) * 90, y: front.y + 10, vx: (Math.random() - 0.5) * 80, vy: -10, size: 16, grow: 1.6, alpha: 0.3, tint: '160,140,110', life: 0.9}); }, 720);
+      break; }
+    case 'vision': layer('scan'); for (let i = 0; i < 3; i++) pf({type: 'ring', x: mid.x, y: mid.y, size: 140, tint: '90,255,170', life: 0.9, delay: 0.25 + i * 0.18}); pf({type: 'glyph', ch: '👁️', x: boss.x, y: boss.y - 30, size: 46, life: 1.3, delay: 0.3}); break;
+    case 'fog': layer('fog f1'); layer('fog f2'); break;
+    case 'golden':
+      pf({type: 'flash', x: mid.x, y: mid.y, size: 260, life: 0.5});
+      for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 200; pf({type: 'star', x: mid.x, y: mid.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, drag: 2, size: 8 + Math.random() * 10, n: 4, rot: a, vr: 3, life: 1.1, delay: Math.random() * 0.2}); }
+      layer('shine'); break;
+    case 'swap':
+      pf({type: 'glyph', ch: '🔄', x: mid.x, y: mid.y, size: 64, vr: 7, life: 1.2});
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; pf({type: 'spark', x: mid.x + Math.cos(a) * 70, y: mid.y + Math.sin(a) * 40, vx: -Math.sin(a) * 260, vy: Math.cos(a) * 150, drag: 2, size: 3, hue: 200, life: 0.6, delay: i * 0.02}); }
+      break;
+    case 'stakes': {
+      const W = (L.getBoundingClientRect().width || 360), cols = ['#c0392b', '#e8c25a', '#1c1c1c', '#2e86de'];
+      for (let i = 0; i < 34; i++) pf({type: 'chip', x: Math.random() * W, y: -20 - Math.random() * 120, vx: (Math.random() - 0.5) * 40, vy: 60 + Math.random() * 80, g: 420, size: 12 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, color: cols[i % 4], life: 1.8, delay: Math.random() * 0.7});
+      break; }
+    case 'misfire':
+      pf({type: 'glyph', ch: '⚙️', x: gun.x - 30, y: gun.y - 30, size: 44, vr: 5, life: 1.3});
+      for (let i = 0; i < 8; i++) pf({type: 'smoke', x: gun.x + (Math.random() - 0.5) * 40, y: gun.y - 10, vx: (Math.random() - 0.5) * 50, vy: -30, size: 12, grow: 2.5, alpha: 0.4, tint: '90,90,90', life: 1.2, delay: 0.35 + i * 0.04});
+      break;
+    case 'echo': for (let i = 0; i < 4; i++) pf({type: 'ring', x: mid.x, y: mid.y, size: 220, tint: '255,214,120', life: 1.1, delay: i * 0.28}); pf({type: 'glyph', ch: '🔔', x: mid.x, y: mid.y - 40, size: 44, life: 1.2, rot: -0.2, vr: 0.6}); break;
+    case 'ammo':
+      for (let b = 0; b < 4; b++) setTimeout(() => sparkAt([(Math.random() - 0.5) * 1.4, 0.8, 0.45 + (Math.random() - 0.5) * 0.3], 16, [0, 50, 120, 280][b]), b * 160);
+      break;
+  }
 }
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};

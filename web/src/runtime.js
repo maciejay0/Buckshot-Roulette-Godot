@@ -374,7 +374,7 @@ async function itemFxCore(fx) {
     case 'magnifier': {
       const ch = CHAMBER(), at = V3.add(ch, [0, 0.13, 0.02]);
       await popIn(o, A); faceCam(o); o.rot[0] = -0.9;
-      await flyTo(o, at, 420); sfx('tick');
+      sfx('u_magnifier'); await flyTo(o, at, 420);
       if (fx.reveal !== undefined) SC.temp = {pos: V3.add(ch, [0, 0.05, 0.03]), c: fx.reveal ? [1, 0.15, 0.1] : [0.2, 0.5, 1], i: 2.5, k: 6, glow: true};
       else SC.temp = {pos: V3.add(ch, [0, 0.05, 0.03]), c: [1, 0.9, 0.6], i: 1.2, k: 6, glow: true};
       await tween(650, k => { o.pos = V3.add(at, [Math.sin(k * 9) * 0.012, Math.sin(k * 6) * 0.008, 0]); });
@@ -382,10 +382,10 @@ async function itemFxCore(fx) {
     }
     case 'beer': {
       const m = mouthOf(pid); await flyTo(o, V3.add(m, [0.06, -0.04, 0.02]), 300);
-      sfx('gulp');
+      sfx('u_beer');
       await tween(520, k => { o.rot = [0, o.rot[1], (topSeat(pid) ? 1 : -1) * 1.9 * Math.sin(Math.min(1, k * 1.4) * Math.PI / 2)]; });
       const p = SC.gun.pump; await tween(110, k => { p.pos = [0.36 - 0.1 * k, -0.03, 0]; });
-      sfx('cock');
+      sfx('u_rack');
       const port = mApply(gunMat(), [0.02, 0.03, 0.03]);
       spawnSpent(!!fx.live, port, [0.6 * (Math.random() < 0.5 ? -1 : 1), 2.4, 0.4]);
       await tween(120, k => { p.pos = [0.26 + 0.1 * k, -0.03, 0]; });
@@ -398,7 +398,7 @@ async function itemFxCore(fx) {
       let p = V3.norm(V3.cross([0, 1, 0], axis)); if ((p[2] > 0) === !!topSeat(pid)) p = V3.mul(p, -1);
       const at = V3.add(V3.add(cutP, [0, 0.074, 0]), V3.mul(p, 0.06));
       o.rot = [0, Math.atan2(-p[2], p[0]), 0]; await popIn(o, at);
-      sfx('saw');
+      sfx('u_saw');
       await tween(800, k => { o.pos = V3.add(at, V3.mul(p, Math.sin(k * Math.PI * 6) * 0.07)); if (Math.random() < 0.6) sparkAt(mid, 3, 30); });
       const cut = buildShell(true); cut.mesh = mesh(); add(cut.mesh, gCyl(0.023, 0.023, 0.26, 8), mRZ(-Math.PI / 2), COL.steel);
       cut.pos = mApply(m, [0.66, 0.012, 0]); cut.rot = SC.gun.g.rot.slice(); cut.v = [0.3, 0.6, 0.6]; cut.spin = [0, 2, 6]; cut.rest = false; SC.spent.push(cut);
@@ -407,7 +407,7 @@ async function itemFxCore(fx) {
     }
     case 'smoke': {
       const m = mouthOf(pid); await flyTo(o, m, 320); o.rot = [0, o.rot[1], topSeat(pid) ? 1.35 : -1.2];
-      sfx('inhale');
+      sfx('u_smoke');
       const tip = () => V3.add(o.pos, [topSeat(pid) ? 0.05 : -0.05, 0.02, 0]);
       SC.temp = {pos: tip(), c: [1, 0.45, 0.1], i: 1.4, k: 10, glow: true};
       for (let i = 0; i < 6; i++) { smokeAt(tip(), 2); await wait(140); }
@@ -416,24 +416,24 @@ async function itemFxCore(fx) {
     case 'cuffs': {
       SC.cuffsAnim = true; SC.cuffs.vis = false;
       const to = topSeat(3 - pid) ? [0, 0.83, -0.84] : [0, 1.12, 0.95];
-      await flyTo(o, to, 480, 8); sfx('clank'); sparkAt(to, 8, 50);
+      sfx('u_cuffs'); await flyTo(o, to, 480, 8); sparkAt(to, 8, 50);
       SC.cuffsAnim = false; killProp(o); break;
     }
     case 'inverter': {
       const ch = CHAMBER(), at = V3.add(ch, [0, 0.14, 0]);
-      await popIn(o, A); await flyTo(o, at, 380); sfx('zap');
+      await popIn(o, A); sfx('u_inverter'); await flyTo(o, at, 380);
       await tween(760, k => { o.rot = [0.4, k * 30, 0]; const red = Math.floor(k * 12) % 2 === 0; SC.temp = {pos: V3.add(ch, [0, 0.06, 0]), c: red ? [1, 0.15, 0.1] : [0.2, 0.45, 1], i: 2.2, k: 6, glow: true}; }, ease.lin);
       SC.temp = null; sparkAt(at, 10, 200); await popOut(o); break;
     }
     case 'phone': {
-      sfx('ring');
+      sfx('u_phone');
       SC.temp = {pos: V3.add(o.pos, [0, 0.06, 0.05]), c: [0.4, 1, 0.6], i: 1, k: 12, glow: true};
       const p = o.pos.slice();
-      await tween(950, k => { o.pos = V3.add(p, [(Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.008, 0]); if (k > 0.5 && !o.r2) { o.r2 = 1; sfx('ring'); } }, ease.lin);
+      await tween(950, k => { o.pos = V3.add(p, [(Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.008, 0]); if (k > 0.5 && !o.r2) { o.r2 = 1; sfx('u_phone2'); } }, ease.lin);
       SC.temp = null; await popOut(o); break;
     }
     case 'pills': {
-      sfx('rattle'); const p = o.pos.slice();
+      sfx('u_pills'); const p = o.pos.slice();
       await tween(450, k => { o.rot = [0, o.rot[1], Math.sin(k * 30) * 0.4]; o.pos = V3.add(p, [0, Math.abs(Math.sin(k * 15)) * 0.02, 0]); }, ease.lin);
       const pill = spawnProp('pill'); pill.pos = V3.add(p, [0, 0.06, 0]);
       await flyTo(pill, mouthOf(pid), 380, 10); killProp(pill);
@@ -442,7 +442,7 @@ async function itemFxCore(fx) {
       await popOut(o); break;
     }
     case 'jammer': {
-      sfx('static');
+      sfx('u_jammer');
       const tgtTop = topSeat(3 - pid);
       if (tgtTop) SC.noise = {pos: [0, 1.55, -1.4], w: 70, h: 80}; else retrigger($('hand'), 'static');
       const p = o.pos.slice();
@@ -451,7 +451,7 @@ async function itemFxCore(fx) {
     }
     case 'mirror': {
       await flyTo(o, [0, 1.2, -0.2], 360);
-      sfx('shimmer');
+      sfx('u_mirror');
       await tween(500, k => { o.rot = [0, Math.PI * 2 * k, 0]; o.tint = [255, 255, 255, Math.sin(k * Math.PI) * 0.8]; });
       o.tint = null;
       if (fx.stolen) flyIcon(fx.stolen, topSeat(pid));
