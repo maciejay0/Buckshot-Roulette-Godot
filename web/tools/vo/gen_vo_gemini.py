@@ -211,6 +211,7 @@ def main():
     ap.add_argument('--voice', action='append', default=[], help='换声音，例如 digger=Rasalgethi')
     ap.add_argument('--model', default='', help='指定模型名')
     ap.add_argument('--out', default='vo_raw')
+    ap.add_argument('--no-download', action='store_true', help='在 Colab 里不自动存 Drive、不弹下载')
     ap.add_argument('--pause', type=float, default=21.0, help='每次调用之间的间隔秒数')
     a, _ = ap.parse_known_args()
     for v in a.voice:
@@ -293,6 +294,7 @@ def finish(a, root):
         for p in sorted(root.rglob('*')):
             if p.is_file() and '_whole' not in p.parts: zf.write(p, p.relative_to(root.parent))
     print(f'打包完成：{z.resolve()}（{z.stat().st_size // 1024} KB）')
+    if getattr(a, 'no_download', False): return
     try:
         from google.colab import files, drive  # noqa
         try:
