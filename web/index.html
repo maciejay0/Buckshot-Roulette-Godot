@@ -10156,15 +10156,15 @@ function mgClaw(c, ex, ey, x, y, hit) {
    played through a speech-friendly effect chain per demon. A line plays when its text matches a clip exactly; otherwise the
    synthesized voice or the system voice is used as before ===== */
 const VO_FX = {
-  butcher:   {rate: 0.93, drive: 2.2, low: 5, lp: 6000, rev: 0.14},
-  gambler:   {rate: 1.04, nasal: 4, slap: 0.07, lp: 9000, rev: 0.16},
-  doctor:    {rate: 0.97, hp: 320, lp: 2600, mask: 1, rev: 0.4, breath: 0.035},
-  tactician: {rate: 1.0, ring: 34, ringMix: 0.4, crush: 1, lp: 7000, rev: 0.08},
-  digger:    {rate: 0.9, echo: 0.19, echoFb: 0.32, low: 4, lp: 3800, rev: 0.45},
-  collector: {rate: 1.0, chorus: 1, lp: 8000, rev: 0.24},
-  dealer:    {rate: 0.98, low: 2, lp: 9000, rev: 0.2},
-  mimic:     {rate: 1.0, double: 1.12, flange: 1, lp: 9000, rev: 0.28},
-  pale:      {rate: 0.95, chorus: 3, hp: 220, lp: 7000, rev: 0.72},
+  butcher:   {gain: 0.62, rate: 0.93, drive: 2.2, low: 5, lp: 6000, rev: 0.14},
+  gambler:   {gain: 1.0, rate: 1.04, nasal: 4, slap: 0.07, lp: 9000, rev: 0.16},
+  doctor:    {gain: 1.75, rate: 0.97, hp: 320, lp: 2600, mask: 1, rev: 0.4, breath: 0.035},
+  tactician: {gain: 1.1, rate: 1.0, ring: 34, ringMix: 0.4, crush: 1, lp: 7000, rev: 0.08},
+  digger:    {gain: 0.9, rate: 0.9, echo: 0.19, echoFb: 0.32, low: 4, lp: 3800, rev: 0.45},
+  collector: {gain: 1.2, rate: 1.0, chorus: 1, lp: 8000, rev: 0.24},
+  dealer:    {gain: 1.1, rate: 0.98, low: 2, lp: 9000, rev: 0.2},
+  mimic:     {gain: 1.0, rate: 1.0, double: 1.12, flange: 1, lp: 9000, rev: 0.28},
+  pale:      {gain: 1.1, rate: 0.95, chorus: 3, hp: 220, lp: 7000, rev: 0.72},
   p2:        {rate: 1, lp: 9000, rev: 0.15}
 };
 const VO = {idx: {}, buf: {}, load: {}, until: 0, last: null, src: null};
@@ -10191,7 +10191,7 @@ const VOC = {};
 function voChain(id) {
   const F = VO_FX[id] || VO_FX.p2;
   if (VOC[id] && VOC[id].ctx === actx) return VOC[id];
-  const B = sfxBus(), inp = actx.createGain(), out = actx.createGain(); out.gain.value = 1.1;
+  const B = sfxBus(), inp = actx.createGain(), out = actx.createGain(); out.gain.value = 1.1 * (F.gain || 1);
   let n = inp; const mk = (type, f, q, g) => { const b = actx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
   const chain = node => { n.connect(node); n = node; };
   if (F.hp) chain(mk('highpass', F.hp, 0.7));
