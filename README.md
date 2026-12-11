@@ -95,8 +95,8 @@ cd web && ./build.sh
 | 路径 | 内容 |
 | :--- | :--- |
 | `web/` | **当前网页版 v48**：`index.html`、`src/` 源码、`vo/` 配音、`tools/` 工具 |
-| `恶魔轮盘/buckshot-roguelike/` | 早期 Godot 原型 |
-| `恶魔轮盘日志/` | 早期网页版本、玩法笔记、素材 |
+| `archive/godot-prototype/` | 早期 Godot 原型 |
+| `archive/early-web-devlog/` | 早期网页版本、玩法笔记、素材 |
 
 ---
 

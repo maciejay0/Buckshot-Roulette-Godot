@@ -91,6 +91,14 @@ git clone https://github.com/maciejay0/last-shell.git
 cd web && ./build.sh
 ```
 
+
+## 📁 構成
+| パス | 内容 |
+| :--- | :--- |
+| `web/` | **現行のウェブ版 v48**：`index.html`、`src/` ソース、`vo/` ボイス、`tools/` |
+| `archive/godot-prototype/` | 初期の Godot 試作 |
+| `archive/early-web-devlog/` | 初期のウェブ版、設計メモ、素材 |
+
 ---
 
 *ゲームプレイは Mike Klubnika 氏の『Buckshot Roulette』に着想を得ています。本プロジェクトは原作およびそのパブリッシャーとは関係ありません。*

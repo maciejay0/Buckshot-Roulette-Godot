@@ -1,6 +1,6 @@
 # 更新日志 / Changelog
 
-网页版（`web/`）的版本记录，新版本在上。早期的单文件原型保存在 `恶魔轮盘日志/` 文件夹中，Godot 原型在 `恶魔轮盘/` 文件夹中。
+网页版（`web/`）的版本记录，新版本在上。早期的单文件原型保存在 `archive/early-web-devlog/` 文件夹中，Godot 原型在 `archive/godot-prototype/` 文件夹中。
 
 ## v48 · 2026-12-11
 

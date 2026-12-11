@@ -91,6 +91,14 @@ Rebuild after editing sources:
 cd web && ./build.sh
 ```
 
+
+## 📁 Layout
+| Path | Contents |
+| :--- | :--- |
+| `web/` | **Current web version v48**: `index.html`, `src/` sources, `vo/` voices, `tools/` |
+| `archive/godot-prototype/` | Early Godot prototype |
+| `archive/early-web-devlog/` | Early web builds, design notes, assets |
+
 ---
 
 *Gameplay inspired by Mike Klubnika's "Buckshot Roulette". This project is not affiliated with the original game or its publisher.*
