@@ -26,13 +26,13 @@ function menuHTML(has) {
   const sv = has ? store.get(SAVE_KEY, null) : null, dk = dayKey(), dr = stats.dailies[dk];
   const chalN = CHALLENGES.filter(c => stats.chal[c.id]).length;
   const item = (id, ic, label, desc, cls) => `<button class="mitem ${cls || ''}" id="${id}">${SHELL_IC}<span class="mic">${mi(ic)}</span><span class="mtx"><b>${label}</b><small>${desc}</small></span><span class="mch">${mi('chev')}</span></button>`;
-  const ttl = lang === 'zh' ? '恶魔轮盘' : 'BUCKSHOT';
+  const ttl = lang === 'zh' ? '最后一发' : 'LAST SHELL';
   const contDesc = sv && sv.stage ? t('mm_cont_d', {n: sv.stage}) : t('mm_cont_d0');
   return `
     <canvas id="menucv"></canvas>
     <div class="mtop">
       <div class="mlogo ${lang === 'zh' ? 'cjk' : 'lat'}">${EMBLEM}<h1 class="mtitle${lang === 'zh' ? '' : ' h'}" data-t="${ttl}">${ttl}</h1>
-        <div class="msubt h"><i></i>${lang === 'zh' ? 'BUCKSHOT REBORN' : 'REBORN'}<i></i></div></div>
+        <div class="msubt h"><i></i>${lang === 'zh' ? 'LAST SHELL' : lang === 'ja' ? '最後の一発' : 'ONE MORE ROUND'}<i></i></div></div>
       <p class="mtag">${t('m_tag')}</p>
     </div>
     <div class="mpress" id="m-press"><span class="h">${t('mm_press')}</span></div>

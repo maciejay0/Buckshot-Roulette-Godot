@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0a0909"><title>恶魔轮盘 · Buckshot Reborn</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="恶魔轮盘"><meta name="format-detection" content="telephone=no">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0a0909"><title>最后一发 · Last Shell</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="最后一发"><meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
@@ -908,6 +908,20 @@ body.vet .act{min-height:0}
 #info{transition:opacity .8s}
 #info.stale{opacity:.0}
 #boss #hp2{display:none}
+/* v48: QTE panel — tighter header, short description, a framed play area and a glowing timer */
+.qte .qbox{background:linear-gradient(180deg,#1b1613,#110e0c);border-color:#5a4a3c;box-shadow:0 14px 50px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+.qte .qhd{gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.qte .qhd .qi{width:46px;height:46px;display:grid;place-items:center;font-size:28px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#3a2e25,#14100d);border:1px solid #4a3c30}
+.qte .qhd b{font-size:16px;letter-spacing:.04em}
+.qte .qhd small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#b9ae9b;cursor:pointer}
+.qte .qhd small.open{-webkit-line-clamp:unset}
+.qte .qins{font-size:13.5px;padding:6px 10px;border-radius:8px;background:rgba(255,211,107,.07);border:1px solid rgba(255,211,107,.18);color:#ffe6ad}
+.qte.atk .qins{background:rgba(229,56,59,.08);border-color:rgba(229,56,59,.25);color:#ffc4c4}
+.qte .qkb{font-size:11px;opacity:.75}
+.qte .qcv{border:1px solid #4a3c30;box-shadow:0 0 0 3px #0c0a09,0 0 0 4px #2c241e,inset 0 0 20px #000}
+.qte .qtime{height:7px;background:#1d1815;border:1px solid #2e2620;border-radius:4px}
+.qte .qtime i{background:linear-gradient(90deg,#b8862e,#ffd36b);box-shadow:0 0 10px rgba(255,211,107,.6);border-radius:3px}
+.qte.atk .qtime i{background:linear-gradient(90deg,#8e1f22,#ff5a5d);box-shadow:0 0 10px rgba(229,56,59,.6)}
 </style></head><body>
 <div id="app">
   <div class="top">
@@ -984,7 +998,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const SAVE_KEY = 'br_save_v23';
-const VERSION = 'v47';
+const VERSION = 'v48';
 
 /* ---------- items: tier 0 white · 1 blue · 2 purple · 3 gold (rarer = stronger) ---------- */
 const ITEMS = ['magnifier','beer','saw','smoke','cuffs','inverter','phone','pills','jammer','mirror'];
@@ -3039,7 +3053,7 @@ Object.assign(TEXT.zh, {
   qi_catch: '左右移动托盘，接住落下的 3 枚弹壳', qi_whack: '老鼠探头就敲它，别乱敲空洞', qi_lockpick: '左右移动撬棍找位置（越热越近），然后按住「转锁」；转不动时别硬拧，撬棍会断', qi_dodge: '看地上的红影，换到安全的那一列', qi_stack: '筹码滑到正上方时点一下放下，歪出去的部分会掉；叠满 5 枚', qi_simon: '先听它按顺序亮起，再照着按出来', qi_knives: '低处的刀跳过去，高处的刀蹲下躲', qi_cups: '盯住骰子在哪个盅下，洗完后选出来', qi_tug: '左右交替快速按，把针推回去', qi_chess: '你的王被将军了：把它走到不被攻击的相邻格', qi_rhythm: '铲子落到圈上时按对应的一侧', qi_slap: '手从哪边伸过来就往哪边拍', qi_memory: '记住两张 A♠ 的位置（会有两张换位），然后翻出它们', qi_balance: '按住上浮、松开下沉，让眼睛待在暗影里，直到左边的条满',
   qkb_catch: '← → 或 A D', qkb_whack: '数字 1–6 或 Q W E / A S D', qkb_lockpick: '← → 移动，按住空格转锁', qkb_dodge: '← → 或 1 2 3', qkb_stack: '空格 / 回车', qkb_simon: '方向键或 WASD', qkb_knives: '↑ / 空格 跳，↓ 蹲', qkb_cups: '1 2 3，或 ← → 加空格', qkb_tug: '← → 交替（或 A D）', qkb_chess: '方向键选格 + 空格，或小键盘 1–9', qkb_rhythm: '← →（或 F J）', qkb_slap: '方向键或 WASD', qkb_memory: '数字 1–6 或 Q W E / A S D', qkb_balance: '按住空格 / ↑',
   mg_ready: '准备', mg_turn: '按住 转锁', mg_nice: '完美!', mg_listen: '听……', mg_you: '轮到你！', mg_jump: '跳', mg_duck: '蹲', mg_pick: '在哪个下面？', mg_watch: '看好了', mg_alt: '要交替按！', mg_check: '将军!', mg_perf: '完美', mg_ok: '挡住', mg_miss: '漏', mg_remember: '记住 A♠', mg_find2: '翻出两张 A♠', mg_hold_rise: '按住上浮 · 松开下沉',
-  mg_arcade: '小游戏练习', mg_arcade_s: '已玩 {n}/{m}', mg_arcade_d: '对局里的 14 个 QTE 小游戏都在这里，可以随便练。练习没有奖励也没有惩罚，只记录你的最好成绩（⭐⭐ 完美 · ⭐ 成功）。', mg_hidden: '还没遇到它。',
+  mg_arcade: '小游戏练习', mg_arcade_s: '已玩 {n}/{m}', mg_arcade_d: '对局里的 15 个 QTE 小游戏都在这里，可以随便练。练习没有奖励也没有惩罚，只记录你的最好成绩（⭐⭐ 完美 · ⭐ 成功）。', mg_hidden: '还没遇到它。',
   qd_shellcatch: '一枚弹壳从桌上弹起，还有两枚跟着飞出来。接住：3 枚全接 +2 道具，接到 2 枚 +1 道具；接不到什么也不发生。',
   qd_rat: '老鼠从桌下的洞里钻出来，要叼走你的道具。挨个敲回去：全中（最多敲空 1 次）还能从鼠窝翻出 1 个道具；敲中太少会丢 1 个道具。',
   qd_crate: '桌下有个生锈的补给箱。撬开它：成功 +1 护甲；一根撬棍都没断就是完美，再 +1 道具。断两根就失败。',
@@ -3065,7 +3079,7 @@ Object.assign(TEXT.en, {
   qi_catch: 'Move the tray to catch all 3 falling shells', qi_whack: 'Bonk each rat as it pops up — don\'t whack empty holes', qi_lockpick: 'Slide the pick to find the spot (warmer = closer), then hold TURN. If it won\'t turn, let go or the pick snaps', qi_dodge: 'Watch the red shadows and move to the safe lane', qi_stack: 'Tap to drop the chip when it\'s over the stack; overhang falls off. Stack 5', qi_simon: 'Watch the order the pads light up, then repeat it', qi_knives: 'Jump the low knives, duck the high ones', qi_cups: 'Keep your eye on the cup with the die, then pick it', qi_tug: 'Alternate left and right fast to push the needle back', qi_chess: 'Your king is in check: move it to a neighbouring square that isn\'t attacked', qi_rhythm: 'Hit the matching side as each shovel lands on its ring', qi_slap: 'Slap toward whichever side a hand reaches from', qi_memory: 'Remember where the two A♠ are (two cards swap), then flip them', qi_balance: 'Hold to rise, release to sink — keep the eye inside the shadow until the bar fills',
   qkb_catch: '← → or A D', qkb_whack: '1–6 or Q W E / A S D', qkb_lockpick: '← → to move, hold Space to turn', qkb_dodge: '← → or 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: 'Arrow keys or WASD', qkb_knives: '↑ / Space jump, ↓ duck', qkb_cups: '1 2 3, or ← → then Space', qkb_tug: 'Alternate ← → (or A D)', qkb_chess: 'Arrows + Space, or numpad 1–9', qkb_rhythm: '← → (or F J)', qkb_slap: 'Arrow keys or WASD', qkb_memory: '1–6 or Q W E / A S D', qkb_balance: 'Hold Space / ↑',
   mg_ready: 'READY', mg_turn: 'Hold to TURN', mg_nice: 'Perfect!', mg_listen: 'Listen…', mg_you: 'Your turn!', mg_jump: 'jump', mg_duck: 'duck', mg_pick: 'Which cup?', mg_watch: 'Watch closely', mg_alt: 'Alternate!', mg_check: 'Check!', mg_perf: 'Perfect', mg_ok: 'Block', mg_miss: 'Miss', mg_remember: 'Remember the A♠', mg_find2: 'Find both A♠', mg_hold_rise: 'hold = rise · release = sink',
-  mg_arcade: 'Mini-game Arcade', mg_arcade_s: 'Played {n}/{m}', mg_arcade_d: 'All 14 QTE mini-games from the duels, free to practise. No rewards or penalties — only your best result is kept (⭐⭐ perfect · ⭐ success).', mg_hidden: 'Not met yet.',
+  mg_arcade: 'Mini-game Arcade', mg_arcade_s: 'Played {n}/{m}', mg_arcade_d: 'All 15 QTE mini-games from the duels, free to practise. No rewards or penalties — only your best result is kept (⭐⭐ perfect · ⭐ success).', mg_hidden: 'Not met yet.',
   qd_shellcatch: 'A shell bounces off the table and two more follow. Catch all 3 for +2 items, 2 for +1 item; miss and nothing happens.',
   qd_rat: 'Rats pop out of the holes under the table to steal your items. Bonk them back: all of them (at most 1 whiff) and you also dig 1 item out of the nest; too few and you lose 1 item.',
   qd_crate: 'A rusty supply crate under the table. Pick the lock: success gives +1 armor; no pick snapped is perfect and adds +1 item. Snap two and you fail.',
@@ -3091,7 +3105,7 @@ Object.assign(TEXT.ja, {
   qi_catch: 'トレイを左右に動かして、落ちてくる薬莢3つを受け止める', qi_whack: '顔を出したネズミをたたく。空の穴はたたかない', qi_lockpick: 'ピックを左右に動かして位置を探し（熱いほど近い）、「回す」を長押し。回らないときに粘るとピックが折れる', qi_dodge: '床の赤い影を見て、安全な列へ移る', qi_stack: 'チップが真上に来たらタップで落とす。はみ出た分は落ちる。5枚積む', qi_simon: '光る順番を覚えて、同じ順に押す', qi_knives: '低いナイフは跳び、高いナイフはしゃがむ', qi_cups: 'サイコロの入ったカップを目で追い、最後に選ぶ', qi_tug: '左右を交互にすばやく押して、針を押し返す', qi_chess: 'キングが王手：攻撃されていない隣のマスへ動かす', qi_rhythm: 'シャベルが輪に重なった瞬間、その側を押す', qi_slap: '手が伸びてきた方向をはたく', qi_memory: '2枚の A♠ の位置を覚える（2枚が入れ替わる）。その後めくる', qi_balance: '押すと上昇、離すと下降。目を影の中に保ち、左のバーを満たす',
   qkb_catch: '← → か A D', qkb_whack: '1〜6 か Q W E / A S D', qkb_lockpick: '← → で移動、Space 長押しで回す', qkb_dodge: '← → か 1 2 3', qkb_stack: 'Space / Enter', qkb_simon: '矢印キーか WASD', qkb_knives: '↑ / Space でジャンプ、↓ でしゃがむ', qkb_cups: '1 2 3、または ← → と Space', qkb_tug: '← → を交互に（A D でも可）', qkb_chess: '矢印キー + Space、またはテンキー 1〜9', qkb_rhythm: '← →（F J でも可）', qkb_slap: '矢印キーか WASD', qkb_memory: '1〜6 か Q W E / A S D', qkb_balance: 'Space / ↑ を長押し',
   mg_ready: 'READY', mg_turn: '長押しで回す', mg_nice: 'パーフェクト!', mg_listen: '聞いて……', mg_you: 'きみの番！', mg_jump: 'ジャンプ', mg_duck: 'しゃがむ', mg_pick: 'どのカップ？', mg_watch: 'よく見て', mg_alt: '交互に押す！', mg_check: '王手!', mg_perf: 'パーフェクト', mg_ok: 'ガード', mg_miss: 'ミス', mg_remember: 'A♠ を覚えて', mg_find2: 'A♠ を2枚めくれ', mg_hold_rise: '押す＝上昇 · 離す＝下降',
-  mg_arcade: 'ミニゲーム練習', mg_arcade_s: 'プレイ済み {n}/{m}', mg_arcade_d: '対戦に出てくる QTE ミニゲーム14種をここで自由に練習できる。報酬もペナルティもなく、ベスト結果だけが記録される（⭐⭐ パーフェクト · ⭐ 成功）。', mg_hidden: 'まだ出会っていない。',
+  mg_arcade: 'ミニゲーム練習', mg_arcade_s: 'プレイ済み {n}/{m}', mg_arcade_d: '対戦に出てくる QTE ミニゲーム15種をここで自由に練習できる。報酬もペナルティもなく、ベスト結果だけが記録される（⭐⭐ パーフェクト · ⭐ 成功）。', mg_hidden: 'まだ出会っていない。',
   qd_shellcatch: '薬莢が卓から跳ね、さらに2つ続く。3つ全部で アイテム+2、2つで +1。取り逃しても何も起きない。',
   qd_rat: '卓の下の穴からネズミが出てきてアイテムを狙う。たたき戻せ：全部（空振り1回まで）なら巣からアイテムを1つ見つける。少なすぎるとアイテムを1つ失う。',
   qd_crate: '卓の下に錆びた補給箱。錠を開けろ：成功でアーマー+1。ピックを1本も折らなければパーフェクトで、さらにアイテム+1。2本折ると失敗。',
@@ -3626,6 +3640,9 @@ Object.assign(TEXT.ja, {sub: 'v47 · ステージごとのイベント・新イ�
 TEXT.zh.rb_ev_note = '每一关（每场对决）只抽一次事件，这一关的每次装填都按它来，换下一只恶魔时重新抽。第 1 关，以及还没通关过或简单难度的前 2 关，只会出现平静、补给空投、全息瞄准、黄金子弹、回声、以牙还牙这些直观事件。庄家暴走后，这一关同时有两个事件。';
 TEXT.en.rb_ev_note = ' Each stage (duel) rolls one event and every load of that duel uses it; the next demon rolls again. Stage 1 — and stages 1–2 until you clear once, or on Easy — only uses gentle events (Calm, Supply Drop, Holo-Sight, Golden Shell, Echo, Payback). Once the Dealer enrages, the stage has two events at once.';
 TEXT.ja.rb_ev_note = ' イベントはステージ（対戦）ごとに1回抽選され、その対戦の装填すべてに適用。次の悪魔で抽き直し。ステージ1（初クリア前・イージーはステージ1〜2）は分かりやすいイベントのみ。ディーラー暴走後はそのステージに2つのイベント。';
+Object.assign(TEXT.zh, {sub: 'LAST SHELL · v48', title: '最后<br>一发', mg_go: '开始!', mg_ok2: '成功', mg_fail2: '失败', vo_blip: '恶魔语音'});
+Object.assign(TEXT.en, {sub: 'LAST SHELL · v48', title: 'LAST<br>SHELL', mg_go: 'GO!', mg_ok2: 'Success', mg_fail2: 'Failed', vo_blip: 'Demon voice'});
+Object.assign(TEXT.ja, {sub: 'LAST SHELL · v48', title: 'LAST<br>SHELL', mg_go: 'スタート!', mg_ok2: '成功', mg_fail2: '失敗', vo_blip: '悪魔の声'});
 let lang = store.get('br_lang', (() => { const n = (navigator.language || 'zh').toLowerCase(); return n.startsWith('ja') ? 'ja' : n.startsWith('zh') ? 'zh' : 'en'; })());
 let sound = store.get('br_sound', true);
 let ach = store.get('br_ach_v18', []);
@@ -6983,7 +7000,7 @@ const GRID6 = {KeyQ: 1, KeyW: 2, KeyE: 3, KeyA: 4, KeyS: 5, KeyD: 6};
 const key6 = c => digit(c) || GRID6[c] || 0;
 function mgTone(f, d, ty, v) { if (!sound || !actx || SPEED < 0.5) return; try { tone(actx.currentTime, f, d || 0.08, ty || 'triangle', v || 0.2); } catch (e) {} }
 let mgReact = null;
-const mgOk = n => { mgTone(700 + n * 140, 0.07, 'triangle', 0.2); if (mgReact) mgReact(true); }, mgBad = () => { mgTone(150, 0.18, 'sawtooth', 0.18); if (mgReact) mgReact(false); };
+const mgOk = n => { mgTone(700 + n * 140, 0.07, 'triangle', 0.2); if (typeof mgJuice === 'function') mgJuice(true); if (mgReact) mgReact(true); }, mgBad = () => { mgTone(150, 0.18, 'sawtooth', 0.18); if (typeof mgJuice === 'function') mgJuice(false); if (mgReact) mgReact(false); };
 
 /* drawing helpers (logical 300×200) */
 function mgBg(c, a, b) { const g = c.createLinearGradient(0, 0, 0, MGH); g.addColorStop(0, a || '#1f1915'); g.addColorStop(1, b || '#0b0908'); c.fillStyle = g; c.fillRect(0, 0, MGW, MGH); }
@@ -7031,8 +7048,11 @@ function mgRun(id, h) {
     if (live()) { if (G.step) G.step(g, dt); if (!g.ended && g.e >= g.T) g.end(G.timeout ? G.timeout(g) : 'fail'); }
     bar.style.width = (100 * clampN(1 - Math.max(0, g.ended ? g.endE : g.e) / g.T, 0, 1)) + '%';
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, MGW, MGH);
+    const sk = typeof mgShake === 'function' ? mgShake(g) : null; if (sk) c.setTransform(2, 0, 0, 2, sk[0] * 2, sk[1] * 2);
     G.draw(g, c); mgPops(g, c);
-    if (g.e < 0) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, MGW, MGH); mgTx(c, t('mg_ready'), 150, 100, 30, '#ffd36b', 'center', 900); }
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    if (typeof mgPost === 'function') mgPost(g, c, dt);
+    else if (g.e < 0) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, MGW, MGH); mgTx(c, t('mg_ready'), 150, 100, 30, '#ffd36b', 'center', 900); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -7207,7 +7227,7 @@ MG.dodge = {
       if (dt <= 0 && dt > -320) { const k = -dt / 320; c.fillStyle = `rgba(207,232,255,${1 - k})`; for (let j = 0; j < 7; j++) { const a = j * 0.9; c.fillRect(x + Math.cos(a) * 30 * k, 184 - Math.abs(Math.sin(a)) * 26 * k, 3, 3); } }
     }
     const hurt = g.e - g.hurt < 300;
-    mgEm(c, hurt ? '😣' : '🧍', g.px, 168, 34);
+    if (typeof mgPerson === 'function') mgPerson(c, g.px, 186, 40, {hurt, look: -1}); else mgEm(c, hurt ? '😣' : '🧍', g.px, 168, 34);
     if (hurt) { c.fillStyle = 'rgba(229,56,59,.25)'; c.fillRect(0, 0, MGW, MGH); }
     mgTx(c, '💔 ' + g.hits, 12, 14, 13, '#ff9a9a', 'left');
   }
@@ -7310,10 +7330,8 @@ MG.knives = {
     const air = this.air(g), duck = !air && this.ducking(g), hy = air ? Math.sin(Math.PI * (g.e - g.jump) / 540) * 50 : 0, X = 62, foot = 178 - hy, hurt = g.e - g.hurt < 300;
     c.strokeStyle = hurt ? '#ff6b6b' : '#eadfca'; c.lineWidth = 4; c.lineCap = 'round';
     const H = duck ? 30 : 56, head = foot - H;
-    c.beginPath(); c.arc(X, head + 7, 7, 0, 7); c.stroke();
-    c.beginPath(); c.moveTo(X, head + 14); c.lineTo(X, foot - (duck ? 10 : 22)); c.stroke();
-    c.beginPath(); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X - 8, foot); c.moveTo(X, foot - (duck ? 10 : 22)); c.lineTo(X + 8, foot); c.stroke();
-    c.beginPath(); c.moveTo(X - 10, head + 22); c.lineTo(X + 10, head + 22); c.stroke();
+    if (typeof mgPerson === 'function') mgPerson(c, X, foot, H, {duck, hurt: g.e - (g.hurt || -1e9) < 300, face: 1});
+    else { c.beginPath(); c.arc(X, head + 7, 7, 0, 7); c.stroke(); }
     for (const n of g.kn) {
       const p = (g.e - n.t0) / g.fly, y = n.hi ? 128 : 166;
       if (p < 0 && p > -0.35) { c.globalAlpha = 0.5 + 0.5 * Math.sin(g.e / 40); mgTx(c, '!', 290, y, 16, '#ff6b6b'); c.globalAlpha = 1; }
@@ -7526,8 +7544,8 @@ MG.slap = {
       let [x, y] = this.hpos(g, h); const [vx, vy] = this.V[h.d];
       if (h.st === 1) { const k = (g.e - h.at) / 220; x += vx * k * 80; y += vy * k * 60; }
       const ex = 150 + vx * 170, ey = 100 + vy * 120;
-      c.strokeStyle = '#3b2f45'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke();
-      mgEm(c, '🖐', x, y, 26, [Math.PI / 2, Math.PI, -Math.PI / 2, 0][h.d]);
+      if (typeof mgClaw === 'function') mgClaw(c, ex, ey, x, y, h.st === 1);
+      else { c.strokeStyle = '#3b2f45'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); mgEm(c, '🖐', x, y, 26, [Math.PI / 2, Math.PI, -Math.PI / 2, 0][h.d]); }
     }
     mgTx(c, '✗ ' + g.miss, 288, 14, 13, '#ff9a9a', 'right');
   }
@@ -8930,13 +8948,13 @@ function menuHTML(has) {
   const sv = has ? store.get(SAVE_KEY, null) : null, dk = dayKey(), dr = stats.dailies[dk];
   const chalN = CHALLENGES.filter(c => stats.chal[c.id]).length;
   const item = (id, ic, label, desc, cls) => `<button class="mitem ${cls || ''}" id="${id}">${SHELL_IC}<span class="mic">${mi(ic)}</span><span class="mtx"><b>${label}</b><small>${desc}</small></span><span class="mch">${mi('chev')}</span></button>`;
-  const ttl = lang === 'zh' ? '恶魔轮盘' : 'BUCKSHOT';
+  const ttl = lang === 'zh' ? '最后一发' : 'LAST SHELL';
   const contDesc = sv && sv.stage ? t('mm_cont_d', {n: sv.stage}) : t('mm_cont_d0');
   return `
     <canvas id="menucv"></canvas>
     <div class="mtop">
       <div class="mlogo ${lang === 'zh' ? 'cjk' : 'lat'}">${EMBLEM}<h1 class="mtitle${lang === 'zh' ? '' : ' h'}" data-t="${ttl}">${ttl}</h1>
-        <div class="msubt h"><i></i>${lang === 'zh' ? 'BUCKSHOT REBORN' : 'REBORN'}<i></i></div></div>
+        <div class="msubt h"><i></i>${lang === 'zh' ? 'LAST SHELL' : lang === 'ja' ? '最後の一発' : 'ONE MORE ROUND'}<i></i></div></div>
       <p class="mtag">${t('m_tag')}</p>
     </div>
     <div class="mpress" id="m-press"><span class="h">${t('mm_press')}</span></div>
@@ -9964,6 +9982,266 @@ render = function (...a) {
   try { const el = $('info'), h = el.innerHTML; if (h !== INFO_LAST) { INFO_LAST = h; el.classList.remove('stale'); clearTimeout(INFO_T); INFO_T = setTimeout(() => el.classList.add('stale'), 4500); } } catch (e) {}
   return r;
 };
+/* ---------- v48: every demon speaks with its own synthesized voice; QTE mini-games get finer art and feedback ---------- */
+
+/* ===== voice: a tiny formant synthesizer. Each syllable is a pitched (or whispered) source through three vowel formants,
+   then a per-demon effect chain gives the timbre: the butcher growls, the tactician is a ring-modulated machine, the doctor
+   whispers through its mask, the digger echoes from a pit, the pale one is a thin choir ===== */
+const VOW = [[800, 1200, 2500], [500, 1900, 2550], [300, 2300, 3000], [500, 900, 2400], [350, 800, 2300], [600, 1500, 2500]];
+const VOICE2 = {
+  butcher:   {f0: 76,  src: 'saw',   dur: 0.12, fk: 0.84, sub: 0.6, drive: 6,  lp: 2200, rev: 0.15, glide: -0.12, jit: 0.25, vol: 0.37},
+  gambler:   {f0: 178, src: 'saw',   dur: 0.075, fk: 1.08, nasal: 1, lp: 4200, rev: 0.2, glide: 0.16, jit: 0.45, vol: 0.39},
+  doctor:    {f0: 140, src: 'noise', dur: 0.13, fk: 0.95, breath: 1, lp: 1800, rev: 0.45, glide: -0.04, jit: 0.1, vol: 0.78},
+  tactician: {f0: 124, src: 'square', dur: 0.07, fk: 1.0, ring: 38, crush: 1, lp: 3600, rev: 0.08, glide: 0, jit: 0, vol: 0.46},
+  digger:    {f0: 60,  src: 'saw',   dur: 0.16, fk: 0.8, echo: 0.11, lp: 1400, rev: 0.5, glide: -0.2, jit: 0.15, vol: 0.57},
+  collector: {f0: 150, src: 'saw',   dur: 0.1,  fk: 1.05, vib: [6, 0.045], rasp: 0.35, lp: 3200, rev: 0.25, glide: 0.06, jit: 0.2, vol: 0.47},
+  dealer:    {f0: 102, src: 'saw',   dur: 0.1,  fk: 0.92, lp: 2000, rev: 0.22, glide: -0.05, jit: 0.15, vol: 0.4},
+  mimic:     {f0: 165, src: 'saw',   dur: 0.09, fk: 1.15, dual: 1.5, flange: 1, lp: 5200, rev: 0.3, glide: 0.1, jit: 0.3, vol: 0.36},
+  pale:      {f0: 220, src: 'choir', dur: 0.17, fk: 1.2, lp: 4800, rev: 0.75, glide: -0.02, jit: 0.05, vol: 0.35},
+  p2:        {f0: 130, src: 'saw',   dur: 0.1,  fk: 1.0, lp: 2600, rev: 0.3, glide: 0, jit: 0.2, vol: 0.4}
+};
+/* the effect chain for one demon, built once per audio context */
+const VFX = {};
+function voiceChain(id) {
+  const V = VOICE2[id] || VOICE2.dealer;
+  if (VFX[id] && VFX[id].ctx === actx) return VFX[id];
+  const B = sfxBus(), inp = actx.createGain(), out = actx.createGain(); out.gain.value = V.vol;
+  let n = inp;
+  if (V.drive) { const ws = actx.createWaveShaper(), cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cu[i] = Math.tanh(x * V.drive) * 0.8; } ws.curve = cu; n.connect(ws); n = ws; }
+  if (V.crush) { const ws = actx.createWaveShaper(), cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cu[i] = Math.round(x * 6) / 6; } ws.curve = cu; n.connect(ws); n = ws; }
+  if (V.ring) { const rg = actx.createGain(); rg.gain.value = 0; const lfo = actx.createOscillator(); lfo.frequency.value = V.ring; lfo.connect(rg.gain); lfo.start(); n.connect(rg); n = rg; }
+  if (V.flange) { const d = actx.createDelay(0.02), dg = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain(); d.delayTime.value = 0.004; lfo.frequency.value = 0.7; lg.gain.value = 0.003; lfo.connect(lg); lg.connect(d.delayTime); lfo.start(); dg.gain.value = 0.7; const mix = actx.createGain(); n.connect(mix); n.connect(d); d.connect(dg); dg.connect(mix); n = mix; }
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = V.lp; lp.Q.value = 0.5; n.connect(lp); n = lp;
+  if (V.echo) { const d = actx.createDelay(0.5), fb = actx.createGain(); d.delayTime.value = V.echo; fb.gain.value = 0.42; n.connect(d); d.connect(fb); fb.connect(d); d.connect(out); }
+  n.connect(out); out.connect(B.dry);
+  const send = actx.createGain(); send.gain.value = V.rev; out.connect(send); send.connect(B.conv);
+  return VFX[id] = {ctx: actx, inp};
+}
+/* one syllable: vowel from the character, pitch from the voice plus a falling line over the sentence and a little jitter */
+const VLAST = {};
+function voiceSyl(id, ch, i, opts = {}) {
+  const V = VOICE2[id] || VOICE2.dealer, t0 = opts.at !== undefined ? opts.at : actx.currentTime + 0.005;
+  if (VLAST[id] && t0 - VLAST[id] < V.dur * 0.7 && !opts.force) return; VLAST[id] = t0;
+  const C = voiceChain(id), code = ch.codePointAt(0) || 65, low = ch.toLowerCase();
+  const vi = 'aeiou'.includes(low) ? 'aeiou'.indexOf(low) : code % VOW.length, F = VOW[vi].map(f => f * V.fk);
+  const decl = 1 - Math.min(0.18, i * 0.006), f0 = V.f0 * decl * (1 + (((code * 7) % 11) / 11 - 0.5) * V.jit * 0.5) * (opts.emph ? 1.18 : 1);
+  const d = V.dur * (0.85 + ((code % 5) / 5) * 0.35) * (opts.emph ? 1.4 : 1);
+  const env = actx.createGain(); env.gain.setValueAtTime(0.0001, t0); env.gain.exponentialRampToValueAtTime(1, t0 + 0.012); env.gain.setValueAtTime(1, t0 + d * 0.6); env.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  const srcs = [], mk = (f, type, g) => { const o = actx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f * (1 + V.glide)), t0 + d); if (V.vib) { const l = actx.createOscillator(), lg = actx.createGain(); l.frequency.value = V.vib[0]; lg.gain.value = f * V.vib[1]; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + d + 0.05); } const og = actx.createGain(); og.gain.value = g; o.connect(og); srcs.push([o, og]); };
+  if (V.src === 'noise' || V.breath) { const b = actx.createBufferSource(); b.buffer = sfxBus().nb; b.loop = true; const ng = actx.createGain(); ng.gain.value = V.src === 'noise' ? 1.4 : 0.25; srcs.push([b, ng]); }
+  if (V.src === 'saw') mk(f0, 'sawtooth', 1);
+  if (V.src === 'square') mk(f0, 'square', 0.8);
+  if (V.src === 'choir') { mk(f0, 'triangle', 0.7); mk(f0 * 1.007, 'triangle', 0.6); mk(f0 * 1.498, 'sine', 0.4); mk(f0 * 0.5, 'sine', 0.3); }
+  if (V.sub) mk(f0 / 2, 'square', V.sub);
+  if (V.dual) mk(f0 * V.dual, 'sawtooth', 0.6);
+  if (V.rasp) { const b = actx.createBufferSource(); b.buffer = sfxBus().nb; b.loop = true; const ng = actx.createGain(); ng.gain.value = V.rasp; srcs.push([b, ng]); }
+  const mix = actx.createGain();
+  for (const [s, g] of srcs) { s.connect(g); g.connect(mix); s.start(t0, s.buffer ? Math.random() * 1.5 : undefined); s.stop(t0 + d + 0.05); }
+  const fg = [1, 0.55, 0.25];
+  F.forEach((f, k) => { const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = f / [90, 110, 150][k]; const g = actx.createGain(); g.gain.value = fg[k] * 3.2; mix.connect(bp); bp.connect(g); g.connect(env); });
+  if (V.nasal) { const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 12; const g = actx.createGain(); g.gain.value = 1.2; mix.connect(bp); bp.connect(g); g.connect(env); }
+  env.connect(C.inp);
+}
+voiceBlip = function (id, ch, i) {
+  if (!sound || !actx || SPEED < 0.5 || voiceMode !== 'blip') return;
+  if (/[\s，。、…,.—「」：:'"()（）]/.test(ch)) return;
+  if (/[！!？?]/.test(ch)) return;
+  try { voiceSyl(id, ch, i); } catch (e) {}
+};
+/* read-aloud mode: each demon gets its own system voice where the device has several, plus its own pitch and speed */
+const TTS_PREF = {butcher: ['m', 0.3, 0.78], gambler: ['m', 1.45, 1.18], doctor: ['f', 0.75, 0.82], tactician: ['m', 1.0, 1.08], digger: ['m', 0.1, 0.7], collector: ['m', 1.25, 0.92], dealer: ['m', 0.65, 0.92], mimic: ['f', 1.6, 1.05], pale: ['f', 0.4, 0.72], p2: ['m', 1, 1]};
+const MALE_RX = /male(?!.*female)|man\b|otoya|hattori|ichiro|keita|kangkang|yunxi|yunjian|yunyang|daniel|alex|fred|aaron|arthur|thomas|rishi|tom\b|bruce|gordon|lee\b|reed|eddy|rocko|grandpa/i, FEM_RX = /female|kyoko|o-ren|nanami|ting-?ting|mei-?jia|sin-?ji|xiaoxiao|xiaoyi|huihui|yaoyao|samantha|victoria|karen|moira|tessa|fiona|zira|ava|allison|susan|serena|sandy|shelley|grandma/i;
+function ttsVoiceFor(id) {
+  const all = (speechSynthesis.getVoices() || []).filter(v => (v.lang || '').toLowerCase().startsWith(({zh: 'zh', en: 'en', ja: 'ja'})[lang] || 'en'));
+  if (!all.length) return null;
+  const [sex] = TTS_PREF[id] || ['m'], rx = sex === 'f' ? FEM_RX : MALE_RX, pool = all.filter(v => rx.test(v.name));
+  const list = pool.length ? pool : all, k = BOSS_IDS.indexOf(id) + 7;
+  return list[k % list.length];
+}
+voiceSpeak = function (id, text) {
+  if (!sound || voiceMode !== 'tts' || SPEED < 0.5 || !('speechSynthesis' in window)) return;
+  try {
+    const P = TTS_PREF[id] || TTS_PREF.p2, u = new SpeechSynthesisUtterance(text.replace(/[…]+/g, '，'));
+    u.lang = {zh: 'zh-CN', en: 'en-US', ja: 'ja-JP'}[lang] || 'en-US'; const v = ttsVoiceFor(id); if (v) u.voice = v;
+    u.pitch = P[1]; u.rate = P[2]; u.volume = 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+};
+if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
+
+/* ===== QTE mini-games: a shared finish over every game — vignette, grain, inner frame, a proper ready/go, hit flashes,
+   sparks, a little shake on mistakes, and a stamp for the result ===== */
+let MGJ = null;
+function mgJuice(ok) {
+  const M = window.__mg; if (!M || !M.g) return; const g = M.g;
+  g.fl = {ok, t: g.e}; if (!ok) g.shk = g.e;
+  const x = g.hitX !== undefined ? g.hitX : 150, y = g.hitY !== undefined ? g.hitY : 100;
+  (g.parts = g.parts || []);
+  for (let i = 0; i < (ok ? 16 : 10); i++) { const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * (ok ? 140 : 90); g.parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (ok ? 40 : 0), life: 0.45 + Math.random() * 0.3, t: 0, ok, sz: 1 + Math.random() * 2}); }
+}
+function mgShake(g) { if (g.shk === undefined || g.e - g.shk > 220) return null; const k = 1 - (g.e - g.shk) / 220; return [(Math.random() - 0.5) * 8 * k, (Math.random() - 0.5) * 6 * k]; }
+function mgPost(g, c, dt) {
+  if (!MGJ || MGJ.c !== c) {
+    const n = document.createElement('canvas'); n.width = n.height = 64; const x = n.getContext('2d'), d = x.createImageData(64, 64);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 18; }
+    x.putImageData(d, 0, 0); MGJ = {c, grain: c.createPattern(n, 'repeat')};
+  }
+  /* sparks */
+  if (g.parts && g.parts.length) {
+    const s = (dt || 16) / 1000;
+    g.parts = g.parts.filter(p => (p.t += s) < p.life);
+    for (const p of g.parts) { p.x += p.vx * s; p.y += p.vy * s; p.vy += 260 * s; p.vx *= 0.97; const k = 1 - p.t / p.life; c.globalAlpha = k; c.fillStyle = p.ok ? `hsl(${42 + Math.random() * 12},100%,${62 + k * 20}%)` : `hsl(0,90%,${50 + k * 15}%)`; c.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); }
+    c.globalAlpha = 1;
+  }
+  /* hit flash */
+  if (g.fl && g.e - g.fl.t < 260) { const k = 1 - (g.e - g.fl.t) / 260; c.fillStyle = g.fl.ok ? `rgba(255,214,110,${0.16 * k})` : `rgba(229,56,59,${0.3 * k})`; c.fillRect(0, 0, MGW, MGH); }
+  /* vignette, grain, inner frame */
+  const vg = c.createRadialGradient(150, 100, 70, 150, 100, 190); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, MGW, MGH);
+  if (!LOWPOWER) { c.save(); c.globalCompositeOperation = 'overlay'; c.translate(Math.random() * 64 | 0, Math.random() * 64 | 0); c.fillStyle = MGJ.grain; c.fillRect(-64, -64, MGW + 64, MGH + 64); c.restore(); }
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; c.strokeRect(3.5, 3.5, MGW - 7, MGH - 7);
+  /* ready → go */
+  if (g.e < 0) {
+    c.fillStyle = 'rgba(6,4,4,.62)'; c.fillRect(0, 0, MGW, MGH);
+    const p = 1 + 0.06 * Math.sin(performance.now() / 120);
+    c.save(); c.translate(150, 96); c.scale(p, p); mgTx(c, t('mg_ready'), 0, 0, 30, '#ffd36b', 'center', 900); c.restore();
+    c.strokeStyle = 'rgba(255,211,107,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(150, 96, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, 1 + g.e / 900)); c.stroke();
+  } else if (g.e < 420 && !g.ended) { const k = g.e / 420; c.globalAlpha = 1 - k; c.save(); c.translate(150, 96); c.scale(1 + k * 0.8, 1 + k * 0.8); mgTx(c, t('mg_go'), 0, 0, 34, '#fff3d6', 'center', 900); c.restore(); c.globalAlpha = 1; }
+  /* the result stamp */
+  if (g.ended && g.res) {
+    const k = Math.min(1, (g.e - g.endE) / 180), s = 1.6 - 0.6 * k, txt = g.res === 'perfect' ? t('mg_nice') : g.res === 'fail' ? t('mg_fail2') : t('mg_ok2'), col = g.res === 'perfect' ? '#ffd36b' : g.res === 'fail' ? '#ff6b6b' : '#9ff0bf';
+    c.fillStyle = `rgba(0,0,0,${0.35 * k})`; c.fillRect(0, 0, MGW, MGH);
+    c.save(); c.globalAlpha = k; c.translate(150, 100); c.rotate(-0.12); c.scale(s, s);
+    c.strokeStyle = col; c.lineWidth = 3; mgRR(c, -70, -24, 140, 48, 8); c.stroke();
+    mgTx(c, txt, 0, 1, 28, col, 'center', 900); c.restore(); c.globalAlpha = 1;
+  }
+}
+/* a hooded figure for the dodge games (instead of an emoji or a stick figure) */
+function mgPerson(c, x, foot, H, o = {}) {
+  const duck = o.duck, h = duck ? H * 1.0 : H, w = h * 0.42, top = foot - h, hurt = o.hurt, sx = hurt ? (Math.random() - 0.5) * 3 : 0;
+  c.save(); c.translate(x + sx, 0);
+  c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, foot + 1, w * 0.7, 3, 0, 0, 7); c.fill();
+  const g1 = c.createLinearGradient(-w / 2, 0, w / 2, 0); g1.addColorStop(0, hurt ? '#5a1414' : '#2a1d26'); g1.addColorStop(0.5, hurt ? '#a02a2a' : '#4b3542'); g1.addColorStop(1, hurt ? '#4a1010' : '#1c141a');
+  c.fillStyle = g1; c.beginPath(); c.moveTo(-w * 0.5, foot); c.lineTo(-w * 0.32, top + h * 0.36); c.quadraticCurveTo(0, top + h * 0.28, w * 0.32, top + h * 0.36); c.lineTo(w * 0.5, foot); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, top + h * 0.4); c.lineTo(0, foot - 2); c.stroke();
+  const hr = h * 0.17, hy = top + hr * 1.05;
+  const g2 = c.createRadialGradient(-hr * 0.3, hy - hr * 0.3, hr * 0.2, 0, hy, hr * 1.3); g2.addColorStop(0, hurt ? '#b03030' : '#5a4252'); g2.addColorStop(1, hurt ? '#3a0c0c' : '#1a1218');
+  c.fillStyle = g2; c.beginPath(); c.arc(0, hy, hr * 1.15, Math.PI, 0); c.lineTo(hr * 1.15, hy + hr * 0.9); c.lineTo(-hr * 1.15, hy + hr * 0.9); c.closePath(); c.fill();
+  c.fillStyle = '#07050a'; c.beginPath(); c.ellipse((o.face || 0) * hr * 0.2, hy + hr * 0.2, hr * 0.72, hr * 0.62, 0, 0, 7); c.fill();
+  c.fillStyle = hurt ? '#ffb0b0' : '#ffe9b8'; const ex = (o.face || o.look || 0) * hr * 0.25;
+  for (const s of [-1, 1]) { c.beginPath(); c.arc(ex + s * hr * 0.28, hy + hr * 0.15, Math.max(0.9, hr * 0.11), 0, 7); c.fill(); }
+  c.restore();
+}
+document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('.qte .qhd small'); if (s) s.classList.toggle('open'); });
+/* the collector's reaching arm: a velvet sleeve with a lace cuff and a long-fingered grey hand */
+function mgClaw(c, ex, ey, x, y, hit) {
+  const a = Math.atan2(y - ey, x - ex), L = Math.hypot(x - ex, y - ey);
+  c.save(); c.translate(ex, ey); c.rotate(a);
+  const sg = c.createLinearGradient(0, -9, 0, 9); sg.addColorStop(0, '#2a1838'); sg.addColorStop(0.5, '#4d2f63'); sg.addColorStop(1, '#1c1026');
+  c.fillStyle = sg; c.beginPath(); c.moveTo(0, -11); c.lineTo(L - 22, -8); c.lineTo(L - 22, 8); c.lineTo(0, 11); c.closePath(); c.fill();
+  c.fillStyle = '#d9cfbf'; for (let i = -3; i <= 3; i++) { c.beginPath(); c.arc(L - 21, i * 2.6, 2.2, 0, 7); c.fill(); }
+  c.fillStyle = '#c9a54a'; c.fillRect(L - 26, -8.5, 2.5, 17);
+  const hg = c.createLinearGradient(L - 20, 0, L + 6, 0); hg.addColorStop(0, hit ? '#a04848' : '#8a8494'); hg.addColorStop(1, hit ? '#e07a7a' : '#bdb6c6');
+  c.fillStyle = hg; c.beginPath(); c.ellipse(L - 12, 0, 9, 7, 0, 0, 7); c.fill();
+  c.strokeStyle = hg; c.lineCap = 'round';
+  [[-5, -0.35, 15], [-1.8, -0.1, 18], [1.8, 0.1, 17], [5, 0.35, 13]].forEach(([oy, ang, len]) => {
+    const bx = L - 5, by = oy, mx = bx + Math.cos(ang) * len * 0.55, my = by + Math.sin(ang) * len * 0.55, tx = mx + Math.cos(ang + 0.35) * len * 0.5, ty = my + Math.sin(ang + 0.35) * len * 0.5;
+    c.lineWidth = 2.6; c.beginPath(); c.moveTo(bx, by); c.lineTo(mx, my); c.lineTo(tx, ty); c.stroke();
+    c.fillStyle = '#2a2230'; c.beginPath(); c.arc(tx, ty, 1.1, 0, 7); c.fill();
+  });
+  c.lineWidth = 3; c.beginPath(); c.moveTo(L - 16, -6); c.quadraticCurveTo(L - 8, -14, L - 2, -12); c.stroke();
+  c.restore();
+}
+
+/* ===== recorded voice packs: real spoken lines, one audio sprite per demon and language (vo/<lang>/<id>.mp3 + vo/<lang>/index.json),
+   played through a speech-friendly effect chain per demon. A line plays when its text matches a clip exactly; otherwise the
+   synthesized voice or the system voice is used as before ===== */
+const VO_FX = {
+  butcher:   {gain: 0.62, rate: 0.93, drive: 2.2, low: 5, lp: 6000, rev: 0.14},
+  gambler:   {gain: 1.0, rate: 1.04, nasal: 4, slap: 0.07, lp: 9000, rev: 0.16},
+  doctor:    {gain: 1.75, rate: 0.97, hp: 320, lp: 2600, mask: 1, rev: 0.4, breath: 0.035},
+  tactician: {gain: 1.1, rate: 1.0, ring: 34, ringMix: 0.4, crush: 1, lp: 7000, rev: 0.08},
+  digger:    {gain: 0.9, rate: 0.9, echo: 0.19, echoFb: 0.32, low: 4, lp: 3800, rev: 0.45},
+  collector: {gain: 1.2, rate: 1.0, chorus: 1, lp: 8000, rev: 0.24},
+  dealer:    {gain: 1.1, rate: 0.98, low: 2, lp: 9000, rev: 0.2},
+  mimic:     {gain: 1.0, rate: 1.0, double: 1.12, flange: 1, lp: 9000, rev: 0.28},
+  pale:      {gain: 1.1, rate: 0.95, chorus: 3, hp: 220, lp: 7000, rev: 0.72},
+  p2:        {rate: 1, lp: 9000, rev: 0.15}
+};
+const VO = {idx: {}, buf: {}, load: {}, until: 0, last: null, src: null};
+function voIndex(L) {
+  if (VO.idx[L] !== undefined) return VO.idx[L];
+  VO.idx[L] = null;
+  if (typeof fetch !== 'function' || location.protocol === 'file:' && !window.__VO_FILE) return null;
+  fetch(`vo/${L}/index.json`, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { VO.idx[L] = j || false; }).catch(() => { VO.idx[L] = false; });
+  return null;
+}
+function voPrefetch(id) {
+  const L = lang, I = VO.idx[L]; if (!I || !I[id] || !actx) return;
+  const k = L + '/' + id; if (VO.buf[k] || VO.load[k]) return;
+  VO.load[k] = fetch(`vo/${L}/${id}.mp3`).then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => actx.decodeAudioData(a, res, rej))).then(b => {
+    VO.buf[k] = b; const keys = Object.keys(VO.buf); if (keys.length > 3) delete VO.buf[keys[0]];
+  }).catch(() => {}).finally(() => { delete VO.load[k]; });
+}
+function voClip(id, text) {
+  const I = VO.idx[lang]; if (!I || !I[id]) return null;
+  const c = Array.isArray(I[id]) && I[id].find(x => x[0] === text); if (!c) return null;
+  const b = VO.buf[lang + '/' + id]; return b ? [b, c[1], c[2]] : null;
+}
+const VOC = {};
+function voChain(id) {
+  const F = VO_FX[id] || VO_FX.p2;
+  if (VOC[id] && VOC[id].ctx === actx) return VOC[id];
+  const B = sfxBus(), inp = actx.createGain(), out = actx.createGain(); out.gain.value = 1.1 * (F.gain || 1);
+  let n = inp; const mk = (type, f, q, g) => { const b = actx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
+  const chain = node => { n.connect(node); n = node; };
+  if (F.hp) chain(mk('highpass', F.hp, 0.7));
+  if (F.low) chain(mk('lowshelf', 220, 0, F.low));
+  if (F.nasal) chain(mk('peaking', 1800, 3, F.nasal));
+  if (F.mask) { chain(mk('peaking', 1100, 1.5, 5)); chain(mk('peaking', 3200, 2, -6)); }
+  if (F.drive) { const ws = actx.createWaveShaper(), cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cu[i] = Math.tanh(x * F.drive) / Math.tanh(F.drive); } ws.curve = cu; ws.oversample = '2x'; chain(ws); }
+  if (F.crush) { const ws = actx.createWaveShaper(), cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cu[i] = Math.round(x * 14) / 14; } ws.curve = cu; const dry = actx.createGain(), wet = actx.createGain(), m = actx.createGain(); dry.gain.value = 0.65; wet.gain.value = 0.35; n.connect(dry); n.connect(ws); ws.connect(wet); dry.connect(m); wet.connect(m); n = m; }
+  if (F.ring) { const rg = actx.createGain(); rg.gain.value = 0; const lfo = actx.createOscillator(); lfo.frequency.value = F.ring; lfo.connect(rg.gain); lfo.start(); const dry = actx.createGain(), wet = actx.createGain(), m = actx.createGain(); dry.gain.value = 1 - F.ringMix; wet.gain.value = F.ringMix * 1.6; n.connect(dry); n.connect(rg); rg.connect(wet); dry.connect(m); wet.connect(m); n = m; }
+  const delays = (cnt, base, depth, rate, wet) => { const m = actx.createGain(); n.connect(m); for (let k = 0; k < cnt; k++) { const d = actx.createDelay(0.05), lfo = actx.createOscillator(), lg = actx.createGain(), g = actx.createGain(); d.delayTime.value = base + k * 0.006; lfo.frequency.value = rate * (1 + k * 0.37); lg.gain.value = depth; lfo.connect(lg); lg.connect(d.delayTime); lfo.start(); g.gain.value = wet; n.connect(d); d.connect(g); g.connect(m); } n = m; };
+  if (F.chorus) delays(F.chorus, 0.014, 0.0025, 0.9, 0.5);
+  if (F.flange) delays(1, 0.003, 0.0022, 0.35, 0.6);
+  chain(mk('lowpass', F.lp, 0.6));
+  if (F.slap) { const d = actx.createDelay(0.3), g = actx.createGain(); d.delayTime.value = F.slap; g.gain.value = 0.22; n.connect(d); d.connect(g); g.connect(out); }
+  if (F.echo) { const d = actx.createDelay(1), fb = actx.createGain(), g = actx.createGain(); d.delayTime.value = F.echo; fb.gain.value = F.echoFb; g.gain.value = 0.5; n.connect(d); d.connect(fb); fb.connect(d); d.connect(g); g.connect(out); }
+  n.connect(out); out.connect(B.dry);
+  const send = actx.createGain(); send.gain.value = F.rev; out.connect(send); send.connect(B.conv);
+  return VOC[id] = {ctx: actx, inp, F};
+}
+function voPlay(id, text) {
+  if (!sound || !actx || voiceMode === 'off' || SPEED < 0.5) return false;
+  const c = voClip(id, text); if (!c) return false;
+  try {
+    const [buf, a, b] = c, C = voChain(id), F = C.F, t0 = actx.currentTime + 0.01, dur = b - a, LG = ((VO.idx[lang] || {})._gain || {})[id] || 1;
+    if (VO.src) try { VO.src.forEach(s => s.stop()); } catch (e) {}
+    const play = (rate, gain, delay) => { const s = actx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; const g = actx.createGain(); g.gain.setValueAtTime(0, t0 + delay); g.gain.linearRampToValueAtTime(gain, t0 + delay + 0.01); g.gain.setValueAtTime(gain, t0 + delay + dur / rate - 0.03); g.gain.linearRampToValueAtTime(0, t0 + delay + dur / rate); s.connect(g); g.connect(C.inp); s.start(t0 + delay, a, dur); return s; };
+    const srcs = [play(F.rate, LG, 0)];
+    if (F.double) srcs.push(play(F.rate * F.double, 0.45 * LG, 0.025));
+    if (F.breath) { const nb = actx.createBufferSource(); nb.buffer = sfxBus().nb; nb.loop = true; const g = actx.createGain(); g.gain.value = F.breath; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.8; nb.connect(bp); bp.connect(g); g.connect(C.inp); nb.start(t0); nb.stop(t0 + dur / F.rate); srcs.push(nb); }
+    VO.src = srcs; VO.until = performance.now() + (dur / F.rate) * 1000 + 80;
+    if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+/* hooks: remember the line a demon is about to say; its first typed character starts the recording and mutes the babble */
+const _bossLine48 = bossLine;
+bossLine = function (ev) { const l = _bossLine48(ev); if (l && S && S.boss) VO.last = {id: S.boss.id, line: l}; return l; };
+const _voiceBlip48 = voiceBlip;
+voiceBlip = function (id, ch, i) {
+  if (i === 0 && VO.last && VO.last.id === id && [...VO.last.line][0] === ch && voPlay(id, VO.last.line)) { VO.last = null; return; }
+  if (performance.now() < VO.until) return;
+  _voiceBlip48(id, ch, i);
+};
+const _voiceSpeak48 = voiceSpeak;
+voiceSpeak = function (id, text) { if (voPlay(id, text)) return; _voiceSpeak48(id, text); };
+/* fetch the index for the current language at start and the demon's clips as soon as it is chosen */
+voIndex(lang);
+const _setBoss48 = setBoss;
+setBoss = function (...a) { const r = _setBoss48.apply(this, a); try { voIndex(lang); if (typeof a[0] === "string") voPrefetch(a[0]); } catch (e) {} return r; };
+setInterval(() => { try { voIndex(lang); if (S && S.boss && actx) voPrefetch(S.boss.id); } catch (e) {} }, 1500);
 /* ---------- v29: curses, special ammo, demon memory, dealer phases, route map, daily, challenges, history ---------- */
 let runCfg = {kind: 'camp'};
 const si = () => Math.max(0, Math.min(4, S.stage - 1));

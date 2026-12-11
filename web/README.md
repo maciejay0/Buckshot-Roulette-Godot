@@ -1,8 +1,8 @@
-# 恶魔轮盘 Buckshot Reborn · 网页版 v33
+# 最后一发 Last Shell · 网页版
 
 单文件 HTML 游戏，手机竖屏优先。直接用浏览器打开 `index.html` 就能玩，不依赖任何引擎或外部资源。
 
-- **在线试玩**（开启 GitHub Pages 后）：https://maciejay0.github.io/Buckshot-Roulette-Godot/web/
+- **在线试玩**（开启 GitHub Pages 后）：https://maciejay0.github.io/last-shell/web/
 - **详细玩法**：游戏主菜单「玩法」页。它由游戏数据自动生成，所以总是和当前版本一致。
 
 ## 内容
