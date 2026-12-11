@@ -4,6 +4,7 @@ its line's expected length (from character count) and longer pauses are preferre
 Usage: python3 split_whole.py lines.json zh whole.wav boss out_dir/   → out_dir/<boss>/NNN.wav + updates out_dir/manifest.json"""
 import json, sys, wave, pathlib, re, numpy as np
 SYL_W = 6.0
+TAIL = False
 def run(lines_path, L, wav_path, boss, out_dir):
     items = json.load(open(lines_path))[L][boss]; n = len(items)
     with wave.open(str(wav_path)) as w:
@@ -19,7 +20,20 @@ def run(lines_path, L, wav_path, boss, out_dir):
             if k > 0 and j < m and j - k >= 12: runs.append(((k + j) // 2, j - k))
             k = j
         else: k += 1
-    weight = lambda t: len(re.sub(r'[\W_]', '', t)) or 1
+    def weight(t):  # expected syllables: one per CJK character / kana (small kana and long marks merge), vowel groups for English
+        if L == 'en':
+            n = 0
+            for w in re.findall(r"[A-Za-z']+", t):
+                v = len(re.findall(r'[aeiouy]+', w.lower()))
+                if w.lower().endswith('e') and v > 1 and not w.lower().endswith(('le', 'ee')): v -= 1
+                n += max(1, v)
+            n += sum(len(d) for d in re.findall(r'\d+', t))
+            return n or 1
+        if L == 'ja':
+            k = re.sub(r'[ゃゅょぁぃぅぇぉャュョァィゥェォーッっ]', '', t)
+            kana = len(re.findall(r'[\u3040-\u30ff]', k)); kanji = len(re.findall(r'[\u4e00-\u9fff]', k))
+            return int(round(kana + kanji * 1.7 + len(re.findall(r'[A-Za-z0-9]', k)) * 0.8)) or 1
+        return len(re.sub(r'[\W_]', '', t)) or 1
     chars = np.array([weight(t) for t, *_ in items], float)
     speech = (~sil).sum(); per = speech / chars.sum()          # frames of speech per character
     pos = [0] + [r[0] for r in runs] + [m]; gap = [0] + [r[1] for r in runs] + [0]
@@ -38,16 +52,22 @@ def run(lines_path, L, wav_path, boss, out_dir):
         sy = cp[pos[b]] - cp[pos[a]]
         return ((got - exp) / (exp + 25)) ** 2 * 4 + syl_w * ((sy - chars[i]) / (chars[i] + 2)) ** 2 - (min(gap[b], 200) / 100 if b < K - 1 else 0)
     D = np.full((n + 1, K), INF); P = np.zeros((n + 1, K), int); D[0][0] = 0
+    if TAIL:   # ... or start late (the model read an aside before the first line)
+        for a in range(1, K): D[0][a] = sp[pos[a]] / 100 * 0.04
     for i in range(n):
         for b in range(1, K):
-            if i == n - 1 and b != K - 1: continue
+            if i == n - 1 and b != K - 1 and not TAIL: continue
             best, arg = INF, 0
             for a in range(0, b):
                 if D[i][a] >= INF: continue
                 c = D[i][a] + cost(i, a, b)
                 if c < best: best, arg = c, a
             D[i + 1][b] = best; P[i + 1][b] = arg
-    cuts = [K - 1]
+    end = K - 1
+    if TAIL:   # the reading may run on after the last line (a repeat or an aside): allow dropping it, at a small price per second of speech
+        tail = lambda b: (sp[m] - sp[pos[b]]) / 100 * 0.04
+        end = min(range(1, K), key=lambda b: D[n][b] + tail(b))
+    cuts = [end]
     for i in range(n, 0, -1): cuts.append(P[i][cuts[-1]])
     cuts = cuts[::-1]
     out = pathlib.Path(out_dir); (out / boss).mkdir(parents=True, exist_ok=True)

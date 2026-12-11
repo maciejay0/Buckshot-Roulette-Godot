@@ -200,7 +200,7 @@ function voPrefetch(id) {
 }
 function voClip(id, text) {
   const I = VO.idx[lang]; if (!I || !I[id]) return null;
-  const c = I[id].find(x => x[0] === text); if (!c) return null;
+  const c = Array.isArray(I[id]) && I[id].find(x => x[0] === text); if (!c) return null;
   const b = VO.buf[lang + '/' + id]; return b ? [b, c[1], c[2]] : null;
 }
 const VOC = {};
@@ -231,11 +231,11 @@ function voPlay(id, text) {
   if (!sound || !actx || voiceMode === 'off' || SPEED < 0.5) return false;
   const c = voClip(id, text); if (!c) return false;
   try {
-    const [buf, a, b] = c, C = voChain(id), F = C.F, t0 = actx.currentTime + 0.01, dur = b - a;
+    const [buf, a, b] = c, C = voChain(id), F = C.F, t0 = actx.currentTime + 0.01, dur = b - a, LG = ((VO.idx[lang] || {})._gain || {})[id] || 1;
     if (VO.src) try { VO.src.forEach(s => s.stop()); } catch (e) {}
     const play = (rate, gain, delay) => { const s = actx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; const g = actx.createGain(); g.gain.setValueAtTime(0, t0 + delay); g.gain.linearRampToValueAtTime(gain, t0 + delay + 0.01); g.gain.setValueAtTime(gain, t0 + delay + dur / rate - 0.03); g.gain.linearRampToValueAtTime(0, t0 + delay + dur / rate); s.connect(g); g.connect(C.inp); s.start(t0 + delay, a, dur); return s; };
-    const srcs = [play(F.rate, 1, 0)];
-    if (F.double) srcs.push(play(F.rate * F.double, 0.45, 0.025));
+    const srcs = [play(F.rate, LG, 0)];
+    if (F.double) srcs.push(play(F.rate * F.double, 0.45 * LG, 0.025));
     if (F.breath) { const nb = actx.createBufferSource(); nb.buffer = sfxBus().nb; nb.loop = true; const g = actx.createGain(); g.gain.value = F.breath; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.8; nb.connect(bp); bp.connect(g); g.connect(C.inp); nb.start(t0); nb.stop(t0 + dur / F.rate); srcs.push(nb); }
     VO.src = srcs; VO.until = performance.now() + (dur / F.rate) * 1000 + 80;
     if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
