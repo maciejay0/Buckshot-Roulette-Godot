@@ -8,18 +8,21 @@
      - Colab：左侧钥匙图标 → 新建密钥 GEMINI_API_KEY（或 GOOGLE_API_KEY），打开「笔记本访问」；
        上传本文件后在单元格里用 %run gen_vo_gemini.py --test 运行（用 %run 而不是 !python，才能读到密钥和弹出下载）。
      - 本机：export GEMINI_API_KEY=你的key
-  2. 先试听：  python gen_vo_gemini.py --test        （每只恶魔只生成 1 句，共 9 次调用）
-     全量：    python gen_vo_gemini.py               （默认中文，360 句，一句一次调用）
+  2. 默认（推荐）：python gen_vo_gemini.py         每只恶魔调用 1 次、一口气念完它的全部台词，再按停顿切成单句。
+                   中文共 9 次调用，免费层（每个 TTS 模型每天 10 次）一天内能做完。
+     逐句模式：   python gen_vo_gemini.py --per-line 一句一次调用（360 次），需要付费额度；也可以只补录个别句子：
+                   python gen_vo_gemini.py --per-line --only doctor
+     试听：       python gen_vo_gemini.py --per-line --test   每只恶魔 1 句（9 次调用，会用掉当天额度）
      其他语言：python gen_vo_gemini.py --lang en     （en 361 句，ja 361 句）
      换声音：  python gen_vo_gemini.py --voice digger=Rasalgethi --voice pale=Sulafat
      只做某几只：python gen_vo_gemini.py --only butcher,doctor
   3. 结果：vo_raw/<语言>/<恶魔>/NNN.wav + vo_raw/<语言>/manifest.json，最后打包成 vo_raw_<语言>.zip。
      把 zip 交回来即可（Colab 里会自动弹下载，也会尝试存到 Google Drive 根目录）。
 
-可以随时中断、重跑：已经生成的句子会跳过。碰到限流（429）会等待后重试；
-如果当天额度用完，脚本会停下并提示，第二天再跑同一条命令接着做。
+可以随时中断、重跑：已经生成的句子会跳过。一个模型当天额度用完会自动换下一个 TTS 模型；
+全部用完时脚本会停下并提示，第二天再跑同一条命令接着做。整段念完但切出来的句数不对的恶魔会列出来，重跑会再试。
 """
-import argparse, base64, io, json, os, random, sys, time, wave, zipfile, pathlib, subprocess
+import argparse, array, base64, io, json, os, random, sys, time, wave, zipfile, pathlib, subprocess
 
 def ensure_sdk():
     try:
@@ -109,6 +112,34 @@ def call_old(client, model, text, style, voice):   # 旧版：风格写在提示
 def is_quota(e):
     s = str(e); return '429' in s or 'RESOURCE_EXHAUSTED' in s or 'quota' in s.lower()
 
+def is_daily(e):
+    s = str(e).lower(); return 'perday' in s.replace('_', '').replace(' ', '') or 'per day' in s or 'daily' in s or 'rpd' in s
+
+class Backend:
+    """按顺序用各个 TTS 模型；某个模型当天额度用完就换下一个。接口写法在第一次成功调用时确定。"""
+    def __init__(s, client, forced):
+        s.client = client; s.models = [forced] if forced else list(MODELS); s.fn = {}; s.dead = set()
+    def say(s, text, style, voice, prefer=None):
+        order = ([prefer] if prefer and prefer in s.models else []) + [m for m in s.models if m != prefer]
+        last = None
+        for m in order:
+            if m in s.dead: continue
+            fns = [s.fn[m]] if m in s.fn else [call_new, call_old]
+            for fn in fns:
+                for attempt in range(4):
+                    try:
+                        wav = fn(s.client, m, text, style, voice); s.fn[m] = fn; return wav, m
+                    except Exception as e:
+                        last = e
+                        if is_quota(e):
+                            if is_daily(e) or attempt == 3: print(f'  {m} 今天的额度用完了，换下一个模型'); s.dead.add(m); break
+                            print('  每分钟限流，等 25 秒…'); time.sleep(25); continue
+                        print(f'  {m} 调用失败：{str(e)[:140]}'); break
+                if m in s.dead: break
+            else:
+                continue
+        raise RuntimeError(f'所有 TTS 模型都不可用或额度用完：{str(last)[:200]}')
+
 def pick_backend(client, forced):
     models = [forced] if forced else MODELS
     test = ('坐下。', 'dealer')
@@ -122,19 +153,70 @@ def pick_backend(client, forced):
                 print(f'  {m} / {name} 不可用：{str(e)[:120]}')
     sys.exit('没有可用的 TTS 模型。用 --model 指定一个（例如在 AI Studio 里能看到的 TTS 模型名）。')
 
+def pcm_of(wav):
+    with wave.open(io.BytesIO(wav)) as w:
+        rate = w.getframerate(); a = array.array('h'); a.frombytes(w.readframes(w.getnframes()))
+    return a, rate
+
+def wav_of(a, rate):
+    b = io.BytesIO()
+    with wave.open(b, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(a.tobytes())
+    return b.getvalue()
+
+def split_lines(wav, n):
+    """在最长的 n-1 个停顿处切开，返回 n 段 wav；切不出 n 段时返回 None"""
+    a, rate = pcm_of(wav); fr = rate // 100; m = len(a) // fr
+    if m < n * 20: return None
+    import math
+    db = []
+    for k in range(m):
+        seg = a[k * fr:(k + 1) * fr]; e = sum(v * v for v in seg) / fr
+        db.append(10 * math.log10(e + 1e-3))
+    top = max(db); srt = sorted(db); floor = srt[len(srt) // 5]
+    th = max(top - 42, floor + 6); sil = [v < th for v in db]
+    runs, k = [], 0
+    while k < m:
+        if sil[k]:
+            j = k
+            while j < m and sil[j]: j += 1
+            if k > 0 and j < m: runs.append((j - k, k, j))
+            k = j
+        else: k += 1
+    runs.sort(reverse=True)
+    if len(runs) < n - 1: return None
+    cut = sorted(runs[:n - 1], key=lambda r: r[1])
+    if n > 1 and cut[-1][0] < 30: return None          # 用到的停顿短于 0.3 秒，多半句子之间没停够
+    if n < len(runs) and runs[n - 1][0] > cut[-1][0] * 0.85 and runs[n - 1][0] >= 30: return None   # 第 n 长的停顿和最短切点差不多，分不清
+    bounds = [0] + [(x + y) // 2 for _, x, y in cut] + [m]; out = []
+    for x, y in zip(bounds, bounds[1:]):
+        idx = [k for k in range(x, y) if not sil[k]]
+        if not idx: return None
+        x2, y2 = max(x, idx[0] - 4), min(y, idx[-1] + 8)
+        out.append(wav_of(a[x2 * fr:y2 * fr], rate))
+    return out
+
+def batch_text(items, lang):
+    return '\n\n'.join(t for t, _ in items)
+
+def batch_style(boss, lang):
+    return (f'用{LANG_NAME[lang]}说。{ROLE[boss]}这是一组互不相关的独立台词，每段一句；'
+            f'每句念完后停顿整整两秒再念下一句，句与句之间绝不连读。按每句的意思带上相应的情绪（得意、恼火、嘲讽、暴怒、虚弱等）。')
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--lang', default='zh', choices=['zh', 'en', 'ja'])
-    ap.add_argument('--test', action='store_true', help='每只恶魔只生成 1 句试听')
+    ap.add_argument('--test', action='store_true', help='每只恶魔只生成 1 句试听（配合 --per-line）')
+    ap.add_argument('--per-line', action='store_true', help='一句一次调用（需要较多额度）')
     ap.add_argument('--only', default='', help='只做这些恶魔，逗号分隔')
     ap.add_argument('--voice', action='append', default=[], help='换声音，例如 digger=Rasalgethi')
     ap.add_argument('--model', default='', help='指定模型名')
     ap.add_argument('--out', default='vo_raw')
-    ap.add_argument('--pause', type=float, default=1.0, help='每次调用之间的间隔秒数')
+    ap.add_argument('--pause', type=float, default=21.0, help='每次调用之间的间隔秒数')
     a, _ = ap.parse_known_args()
     for v in a.voice:
         k, _, n = v.partition('='); VOICE[k.strip()] = n.strip()
     client = genai.Client(api_key=api_key())
+    if not a.per_line: return run_batch(a, client)
     model, fn = pick_backend(client, a.model)
     root = pathlib.Path(a.out) / a.lang; root.mkdir(parents=True, exist_ok=True)
     mpath = root / 'manifest.json'
@@ -175,11 +257,41 @@ def main():
     if fails: print('这些句子没生成成功，重跑会再试：', *[f'{b} #{i} {t}' for b, i, t in fails], sep='\n  ')
     finish(a, root)
 
+def run_batch(a, client):
+    be = Backend(client, a.model)
+    root = pathlib.Path(a.out) / a.lang; root.mkdir(parents=True, exist_ok=True)
+    mpath = root / 'manifest.json'
+    manifest = json.loads(mpath.read_text('utf-8')) if mpath.exists() else {}
+    bosses = [b for b in LINES[a.lang] if not a.only or b in a.only.split(',')]
+    bad = []
+    for b in bosses:
+        items = LINES[a.lang][b]
+        if all((root / b / f'{i:03d}.wav').exists() and manifest.get(f'{b}/{i:03d}', {}).get('text') == t for i, (t, _) in enumerate(items)):
+            print(f'{b}：已完成，跳过'); continue
+        print(f'{b}：{len(items)} 句，声音 {VOICE[b]}，生成中…')
+        try:
+            wav, m = be.say(batch_text(items, a.lang), batch_style(b, a.lang), VOICE[b])
+        except RuntimeError as e:
+            print(e); print('已完成的部分都保存了，明天重跑同一条命令接着做。'); break
+        (root / '_whole').mkdir(exist_ok=True); (root / '_whole' / f'{b}.wav').write_bytes(wav)
+        segs = split_lines(wav, len(items))
+        if not segs:
+            print(f'  {b}：整段 {wav_seconds(wav):.0f} 秒，但切不出 {len(items)} 句（句间停顿不明显）。整段已存到 _whole/{b}.wav，重跑会再试。')
+            bad.append(b); time.sleep(a.pause); continue
+        for i, ((t, ev), seg) in enumerate(zip(items, segs)):
+            f = root / b / f'{i:03d}.wav'; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(seg)
+            manifest[f'{b}/{i:03d}'] = {'boss': b, 'i': i, 'text': t, 'ev': ev, 'voice': VOICE[b], 'model': m, 'sec': round(wav_seconds(seg), 2)}
+        mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), 'utf-8')
+        print(f'  {b}：完成，{len(items)} 句（模型 {m}，整段 {wav_seconds(wav):.0f} 秒）')
+        time.sleep(a.pause)
+    if bad: print('没切成功的恶魔：', ', '.join(bad))
+    finish(a, root)
+
 def finish(a, root):
     z = pathlib.Path(f'{a.out}_{a.lang}{"_test" if a.test else ""}.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for p in sorted(root.rglob('*')):
-            if p.is_file(): zf.write(p, p.relative_to(root.parent))
+            if p.is_file() and '_whole' not in p.parts: zf.write(p, p.relative_to(root.parent))
     print(f'打包完成：{z.resolve()}（{z.stat().st_size // 1024} KB）')
     try:
         from google.colab import files, drive  # noqa
